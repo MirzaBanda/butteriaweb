@@ -28,8 +28,8 @@
 <span class="size-one" *ngIf="g.variants.length===1&&v.weightGrams">{{v.weightGrams}} g</span>
 <details *ngIf="full&&(v.ingredients||v.allergens)"><summary>{{tr('Sastav i alergeni')}}</summary><p *ngIf="v.ingredients">{{tr('Sastojci:')}} {{v.ingredients}}</p><p *ngIf="v.allergens"><strong>{{tr('Alergeni:')}}</strong> {{v.allergens}}</p></details>
 <div class="pcard-foot"><strong class="price">{{v.price|number:'1.2-2'}} KM</strong>
-<button type="button" class="addbtn" *ngIf="!quantity(v)" (click)="add(v)" [attr.aria-label]="tr('Dodaj u korpu')+': '+label(v)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-<div class="quantity" *ngIf="quantity(v)"><button type="button" (click)="remove(v)" [attr.aria-label]="tr('Ukloni ')+label(v)">−</button><b>{{quantity(v)}}</b><button type="button" (click)="add(v)" [attr.aria-label]="tr('Dodaj ')+label(v)">+</button></div></div>
+<button type="button" class="cartbtn" *ngIf="!quantity(v)" (click)="add(v)" [attr.aria-label]="tr('Dodaj u korpu')+': '+label(v)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>{{tr('Dodaj u korpu')}}</button>
+<div class="stepper" *ngIf="quantity(v)"><button type="button" (click)="remove(v)" [attr.aria-label]="tr('Ukloni ')+label(v)">−</button><span>{{quantity(v)}} {{tr('u korpi')}}</span><button type="button" (click)="add(v)" [attr.aria-label]="tr('Dodaj ')+label(v)">+</button></div></div>
 </div></article></ng-template>
 
 <!-- ================= POČETNA ================= -->

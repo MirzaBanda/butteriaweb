@@ -430,6 +430,7 @@ export const translations:Record<string,{en:string;ar?:string}>={
 Object.assign(translations, {
   "Bez registracije. Potvrda i informacije o paketu stižu na email.": { "en": "No registration needed. Confirmation and parcel details arrive by email." },
   "Dodaj u korpu": { "en": "Add to cart" },
+  "u korpi": { "en": "in cart" },
   "Domaći proizvod, napravljen od probranih plodova.": { "en": "A local product made from hand-picked nuts." },
   "Glavni meni": { "en": "Main menu" },
   "Iza svake tegle stoji žena i njen mali, domaći biznis.": { "en": "Every jar is made by a woman and her small local business." },
