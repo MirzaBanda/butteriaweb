@@ -20,7 +20,7 @@
 
 <main class="bt-main" *ngIf="mode==='store'">
 <!-- Kartica proizvoda: jedan puter, prekidač 200 g / 650 g -->
-<ng-template #productCard let-g let-full="full"><article class="pcard" *ngIf="variantOf(g) as v">
+<ng-template #productCard let-g let-full="full"><article class="pcard" *ngIf="variantOf(g) as v" [style]="cardStyle(g)">
 <div class="pcard-img"><img *ngIf="v.imageUrl;else placeholder" [src]="v.imageUrl" [alt]="label(v)" loading="lazy" referrerpolicy="no-referrer"><ng-template #placeholder><div class="placeholder">butteria.</div></ng-template></div>
 <div class="pcard-body"><h3>{{g.name}}</h3>
 <p class="pdesc" *ngIf="full&&v.description">{{v.description}}</p>

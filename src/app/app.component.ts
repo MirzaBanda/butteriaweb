@@ -4,6 +4,7 @@ import { REVIEWS } from './reviews';
 import { RECIPES, RECIPE_HERO_IMAGE, LocalText } from './recipes';
 import { FEATURED_PRODUCTS } from './featured';
 import { LOCATIONS, MY_MAPS_EMBED_URL } from './locations';
+import { butterColor } from './colors';
 import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -102,6 +103,8 @@ export class AppComponent implements OnInit {
   /* ---------- Proizvodi i veličine tegle ---------- */
   variantOf(g:ProductGroup):Product{return g.variants.find(v=>v.id===this.selectedSize[g.key])??g.variants[0];}
   pick(g:ProductGroup,p:Product){this.selectedSize[g.key]=p.id;}
+  /** Boja putera sa etikete (colors.ts) kao CSS varijabla --c na kartici. */
+  cardStyle(g:ProductGroup){return '--c:'+butterColor(g.name);}
   label(p:Product){return p.weightGrams?`${p.name} · ${p.weightGrams} g`:p.name;}
   private buildGroups(){
     this.groups=groupProducts(this.products);

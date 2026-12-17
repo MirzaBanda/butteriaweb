@@ -248,5 +248,12 @@ h3{font-size:20px}
   .size-img{flex-direction:column}
 }
 @media(max-width:420px){.bt-nav{gap:8px}.bt-logo img{height:32px}.bt-right{gap:4px}.bt-burger,.bt-cart-mobile .bt-cart-ico{width:40px;height:40px}.language-choice{padding:4px 7px;font-size:.7rem}}
+/* Boja putera na kartici (--c dolazi iz colors.ts) */
+.pcard{--c:var(--brand);border-top:4px solid var(--c)}
+.pcard-body h3{color:var(--c);font-family:var(--body);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:1rem}
+.pcard .sizes button.on{color:#fff;background:var(--c)}
+.pcard .addbtn{background:var(--c)}.pcard .addbtn:hover{background:var(--c);filter:brightness(.88)}
+.pcard .quantity button{color:var(--c)}
+.pcard details{color:var(--c)}
 @media print{.bt-header,.bt-footer,.bt-modal{display:none!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.pcard,.pcard-img img,.addbtn,.bt-hero-actions svg{transition:none}.bt-modal{animation:none}}
