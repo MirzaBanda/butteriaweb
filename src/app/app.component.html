@@ -53,6 +53,17 @@
 <div class="bt-center bt-shop-cta"><a class="button big" href="#shop">{{tr('Idi u shop')}} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
 </div></section>
 
+<section class="bt-stories" (mouseenter)="revPause(true)" (mouseleave)="revPause(false)" (focusin)="revPause(true)" (focusout)="revPause(false)"><div class="bt-wrap">
+<div class="bt-stories-head"><h2>{{tr('Priče iz tegle')}}</h2><p>{{tr('Šta kažu oni koji su već zagrabili kašikom.')}}</p></div>
+<div class="bt-stories-track" aria-live="polite">
+<figure class="story" *ngFor="let r of reviews; let i=index" [attr.data-pos]="revPos(i)" [style]="revColor(r.product)" [attr.aria-hidden]="revPos(i)==='x'||revPos(i)==='m2'||revPos(i)==='2'">
+<div class="story-top"><span class="story-prod">{{r.product}}</span><span class="story-demo" *ngIf="r.demo">{{tr('Primjer')}}</span></div>
+<blockquote>{{r.text}}</blockquote>
+<figcaption><span class="story-av">{{r.name.charAt(0)}}</span><span><b>{{r.name}}</b><small *ngIf="r.role">{{r.role}}</small></span></figcaption></figure>
+</div>
+<div class="bt-stories-nav"><button type="button" class="story-arrow" (click)="revPrev()" [attr.aria-label]="tr('Prethodna')">←</button><div class="story-dots"><button type="button" *ngFor="let r of reviews; let i=index" [class.on]="i===revIndex" (click)="revIndex=i" [attr.aria-label]="(i+1)+'/'+reviews.length"></button></div><button type="button" class="story-arrow" (click)="revNext()" [attr.aria-label]="tr('Sljedeća')">→</button></div>
+</div></section>
+
 <section class="bt-sec bt-sec-tight"><div class="bt-wrap"><div class="bt-feature-split">
 <div class="bt-feature-text"><div class="bt-eyebrow">{{tr('Recepti')}}</div><h2>{{tr('Otkrijte čarobne recepte sa Butteria puterima')}}</h2>
 <p>{{tr('Od brzog doručka do slatkih zalogaja bez pečenja. Jednostavne ideje u kojima puter od orašastih plodova igra glavnu ulogu.')}}</p>
@@ -94,8 +105,7 @@
 <div class="bt-cards"><div class="bt-card"><div class="num">01</div><h3>{{tr('Uvijek svježe')}}</h3><p>{{tr('Puter pravimo po narudžbi, tek kad ga naručite. Ne držimo velike zalihe na skladištu, pa u teglu stiže svježe samljeven plod, bez čekanja na polici.')}}</p></div>
 <div class="bt-card"><div class="num">02</div><h3>{{tr('Kameni mlin')}}</h3><p>{{tr('Mljevemo na kamenom mlinu, nekomercijalnoj mašini koja radi polako i nježno. Zato su naši puteri glatki, mirisni i s karakterom koji se ne dobije industrijski.')}}</p></div>
 <div class="bt-card"><div class="num">03</div><h3>{{tr('Podržavate ženski biznis')}}</h3><p>{{tr('Iza Butterie stoji žena, a svaka tegla je ručno rađena s pažnjom. Vašom narudžbom podržavate mali, domaći, ženski biznis.')}}</p></div></div></div></section>
-<section class="bt-sec"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Recenzije')}}</div><h2>{{tr('Šta kažu naši kupci')}}</h2>
-<div class="bt-reviews"><figure class="bt-review" *ngFor="let r of reviews" [style.background]="r.color" [style.color]="r.textColor"><div class="rev-top"><span class="rev-prod">{{r.product}}</span><span class="rev-demo" *ngIf="r.demo">{{tr('Primjer')}}</span></div><blockquote>“{{r.text}}”</blockquote><figcaption><span class="avatar">{{r.name.charAt(0)}}</span><span class="who"><strong>{{r.name}}</strong><small *ngIf="r.role">{{r.role}}</small></span></figcaption></figure></div></div></section>
+
 </ng-container>
 
 <!-- ================= KORPA (1. korpa, 2. podaci za dostavu) ================= -->

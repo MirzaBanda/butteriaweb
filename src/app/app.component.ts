@@ -5,7 +5,7 @@ import { RECIPES, RECIPE_HERO_IMAGE, LocalText } from './recipes';
 import { FEATURED_PRODUCTS } from './featured';
 import { LOCATIONS, MY_MAPS_EMBED_URL } from './locations';
 import { butterColor } from './colors';
-import { Component, HostListener, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -40,7 +40,7 @@ const blankProduct = () => ({name:'',description:'',ingredients:'',allergens:'',
 const blankSettings = () => ({shopName:'Butteria',shopEmail:'',shippingPrice:null as number|null,freeShippingFrom:null as number|null,minimumOrderAmount:0,deliveryDaysMin:2,deliveryDaysMax:5,isActive:false});
 
 @Component({selector:'app-root',standalone:true,imports:[CommonModule,FormsModule,EmailEditorComponent],templateUrl:'./app.component.html'})
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
   readonly reviews = REVIEWS;
   readonly recipes = RECIPES;
   readonly recipeHeroImage = RECIPE_HERO_IMAGE;
@@ -100,7 +100,18 @@ export class AppComponent implements OnInit {
   checkout=blankCheckout(); draft=blankProduct(); editKey:string|null=null;
   activeOrder:Order|null=null; statusDraft='New'; deliveryDraft=''; trackingDraft='';
   receipt:{id:string;total:number;estimatedDeliveryDate?:string;emailSent:boolean}|null=null;
-  ngOnInit(){this.initLanguage();this.loadCart();void this.refreshStore();this.applyHash();}
+  ngOnInit(){this.initLanguage();this.loadCart();void this.refreshStore();this.applyHash();this.startReviews();}
+  ngOnDestroy(){if(this.revTimer)clearInterval(this.revTimer);}
+
+  /* ---------- "Priče iz tegle": kružni slajd, 3 u fokusu ---------- */
+  revIndex=0; private revTimer:ReturnType<typeof setInterval>|null=null; private revPaused=false;
+  private startReviews(){if(this.reviews.length<2)return;const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;if(reduce)return;this.revTimer=setInterval(()=>{if(!this.revPaused&&this.view==='home'&&!document.hidden)this.revNext();},5000);}
+  revNext(){this.revIndex=(this.revIndex+1)%this.reviews.length;}
+  revPrev(){this.revIndex=(this.revIndex-1+this.reviews.length)%this.reviews.length;}
+  revPause(p:boolean){this.revPaused=p;}
+  /** Položaj kartice u odnosu na srednju: -2..2, ostale su skrivene. */
+  revPos(i:number){const n=this.reviews.length;let d=(i-this.revIndex+n)%n;if(d>n/2)d-=n;return d<-2||d>2?'x':String(d).replace('-','m');}
+  revColor(product:string){return '--c:'+butterColor(product);}
 
   /* ---------- Proizvodi i veličine tegle ---------- */
   variantOf(g:ProductGroup):Product{return g.variants.find(v=>v.id===this.selectedSize[g.key])??g.variants[0];}
