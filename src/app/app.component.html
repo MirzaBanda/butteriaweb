@@ -34,12 +34,10 @@
 
 <!-- ================= POČETNA ================= -->
 <ng-container *ngIf="view==='home'">
-<section class="bt-hero"><div class="bt-hero-img"><picture><source media="(min-width: 901px)" srcset="img/hero-wide.jpg"><img src="img/hero-badem.jpg" [alt]="tr('Tegla Butteria putera od badema i bijele čokolade')" width="1440" height="1265"></picture></div>
-<div class="bt-wrap bt-hero-panel"><div class="bt-hero-text">
-<h1><span class="big">{{tr('Probrani plodovi')}}</span><span class="script">{{tr('Puterizacija')}}</span><span class="big">{{tr('Ispod kamena')}}</span></h1>
-<p class="bt-hero-lead">{{tr('Puteri od orašastih plodova, polako mljeveni na kamenom mlinu i pravljeni tek kad ih naručite.')}}</p>
-<div class="bt-hero-actions"><a class="button" href="#shop">{{tr('Probaj odmah')}} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button type="button" class="button ghost" (click)="openMap()">{{tr('Gdje kupiti?')}}</button></div>
-</div></div></section>
+<section class="bt-hero3"><img src="img/hero-pistacija.jpg" [alt]="tr('Tegla Butteria putera od pistacije na drvenoj dasci sa pistacijama')" width="2200" height="1467">
+<div class="bt-hero3-text"><div class="bt-hero3-eyebrow">{{tr('Probrani plodovi')}}</div><h1>{{tr('Puterizacija')}}<small>{{tr('Ispod kamena')}}</small></h1>
+<p>{{tr('Puteri od orašastih plodova, polako mljeveni na kamenom mlinu i pravljeni tek kad ih naručite.')}}</p>
+<div class="bt-hero-actions"><a class="button btn-light" href="#shop">{{tr('Probaj odmah')}} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button type="button" class="button btn-outline-light" (click)="openMap()">{{tr('Gdje kupiti?')}}</button></div></div></section>
 
 <div class="bt-wrap"><div class="bt-perks">
 <div class="bt-perk"><span class="ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></svg></span><div><b>{{tr('Ženski biznis')}}</b><span>{{tr('Iza svake tegle stoji žena i njen mali, domaći biznis.')}}</span></div></div>

@@ -475,6 +475,7 @@ Object.assign(translations, {
   "Unesite cijenu za teglu od": { "en": "Enter a price for the jar of" },
   "Uredi puter": { "en": "Edit butter" },
   "Veličina tegle": { "en": "Jar size" },
+  "Tegla Butteria putera od pistacije na drvenoj dasci sa pistacijama": { "en": "Jar of Butteria pistachio butter on a wooden board with pistachios" },
   "Zobena kaša s bananom, malinama i puterom od badema": { "en": "Oatmeal with banana, raspberries and almond butter" },
   "ili URL slike (opcionalno)": { "en": "or image URL (optional)" },
   "plaćanje pouzećem": { "en": "cash on delivery" },
