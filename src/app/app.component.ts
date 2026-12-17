@@ -17,6 +17,10 @@ const blankSettings = () => ({shopName:'Butteria',shopEmail:'',shippingPrice:nul
 
 @Component({selector:'app-root',standalone:true,imports:[CommonModule,FormsModule,EmailEditorComponent],templateUrl:'./app.component.html'})
 export class AppComponent implements OnInit {
+
+  scrollTo(x: number, y: number): void {
+    window.scrollTo(x, y);
+  }
   readonly reviews = REVIEWS;
   readonly year = new Date().getFullYear();
   language:'bs'|'en'='bs';
