@@ -19,3 +19,13 @@ Izgled (HTML/CSS) je zamijenjen novim Butteria dizajnom; logika u `app.component
 - `src/app/reviews.ts` – recenzije kupaca na početnoj (boja kvadrata = boja putera). Primjere s `demo: true` zamijeniti pravim.
 - "Najpoznatiji proizvodi" = prva 4 proizvoda iz liste; ostali se otvaraju na "Pogledaj sve putere". Redoslijed se određuje redoslijedom proizvoda.
 - Jedina izmjena u `app.component.ts`: `import { REVIEWS }`, `reviews` i `year`.
+
+## Dizajn (v3)
+Svijetla bež paleta po uzoru na Pinterest primjer; logika za narudžbe i admin ostaje ista.
+- Stranice preko `#`: početna, `#shop`, `#o-nama`, `#recepti`, `#korpa`. "Gdje kupiti?" otvara prozor s Google mapom.
+- 200 g / 650 g: svaka veličina je zaseban proizvod na serveru, s istim nazivom. Stranica ih spaja u jednu karticu s prekidačem. U adminu se jedan puter unosi jednom, a cijena i slika posebno za 200 g i 650 g.
+- `src/app/featured.ts`: nazivi 4 putera za "Najpopularniji ovog mjeseca" (prazno = prva 4).
+- `src/app/recipes.ts`: recepti (tekst bs/en + slika iz `public/img/recepti/`).
+- `src/app/locations.ts`: prodajna mjesta za mapu (opcionalno Google My Maps link za sve pinove na jednoj mapi).
+- Korpa ima 2 koraka: 1. korpa (izmjena količina), 2. podaci za dostavu. Korpa se pamti u pregledniku.
+- Besplatna dostava i minimalna narudžba su ukinute: admin uvijek šalje `freeShippingFrom: null` i `minimumOrderAmount: 0`.

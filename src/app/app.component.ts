@@ -1,32 +1,78 @@
 import { EmailEditorComponent } from './email-editor.component';
 import { translations } from './translations';
 import { REVIEWS } from './reviews';
-import { Component, OnInit, inject } from '@angular/core';
+import { RECIPES, RECIPE_HERO_IMAGE, LocalText } from './recipes';
+import { FEATURED_PRODUCTS } from './featured';
+import { LOCATIONS, MY_MAPS_EMBED_URL } from './locations';
+import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { firstValueFrom } from 'rxjs';
 import { ApiService, errorText } from './api';
 
 interface Product { id:string; name:string; description:string; price:number; imageUrl?:string|null; isActive:boolean; weightGrams?:number|null; ingredients?:string|null; allergens?:string|null; }
+/** Jedan puter (isti naziv) sa svim veličinama tegle (npr. 200 g i 650 g). Svaka veličina je zaseban proizvod na serveru. */
+interface ProductGroup { key:string; name:string; variants:Product[]; }
 interface Settings { shopName:string; shopEmail?:string|null; currency:string; shippingPrice:number|null; freeShippingFrom:number|null; minimumOrderAmount:number|null; deliveryDaysMin:number|null; deliveryDaysMax:number|null; cashOnDelivery:boolean; isActive:boolean; }
 interface Item { productName:string; quantity:number; unitPrice:number; }
 interface Order { id:string; customerName:string; customerPhone:string; customerEmail?:string; address:string; city?:string; postalCode?:string; note?:string; total:number; shippingPrice:number; status:string; createdAtUtc:string; estimatedDeliveryDate?:string; trackingNumber?:string; items:Item[]; }
+type View = 'home'|'shop'|'recepti'|'o-nama'|'korpa';
+type SizeKey = 's200'|'s650';
+interface SizeDraft { enabled:boolean; wasActive:boolean; id:string|null; price:number|null; imageUrl:string; file:File|null; }
+
+const VIEWS: View[] = ['shop','recepti','o-nama','korpa'];
+const SIZES: readonly {key:SizeKey;grams:number}[] = [{key:'s200',grams:200},{key:'s650',grams:650}];
+const cartKey = 'butteria-web-cart';
+const norm = (s:string) => s.trim().toLocaleLowerCase('bs');
+/** Tegle do 400 g idu u "200 g" mjesto, veće u "650 g". */
+const slotOf = (p:Product):SizeKey => (p.weightGrams ?? 200) > 400 ? 's650' : 's200';
+function groupProducts(list:Product[]):ProductGroup[] {
+  const map = new Map<string,ProductGroup>();
+  for (const p of list) { const k = norm(p.name); let g = map.get(k); if (!g) { g = {key:k, name:p.name.trim(), variants:[]}; map.set(k, g); } g.variants.push(p); }
+  for (const g of map.values()) g.variants.sort((a,b) => (a.weightGrams ?? 0) - (b.weightGrams ?? 0));
+  return [...map.values()];
+}
 const blankCheckout = () => ({customerName:'',customerPhone:'',customerEmail:'',address:'',city:'',postalCode:'',note:''});
-const blankProduct = () => ({name:'',description:'',price:0,imageUrl:'',isActive:true,weightGrams:null as number|null,ingredients:'',allergens:''});
+const blankSize = (enabled:boolean):SizeDraft => ({enabled,wasActive:false,id:null,price:null,imageUrl:'',file:null});
+const blankProduct = () => ({name:'',description:'',ingredients:'',allergens:'',isActive:true,sizes:{s200:blankSize(true),s650:blankSize(true)} as Record<SizeKey,SizeDraft>});
 const blankSettings = () => ({shopName:'Butteria',shopEmail:'',shippingPrice:null as number|null,freeShippingFrom:null as number|null,minimumOrderAmount:0,deliveryDaysMin:2,deliveryDaysMax:5,isActive:false});
 
 @Component({selector:'app-root',standalone:true,imports:[CommonModule,FormsModule,EmailEditorComponent],templateUrl:'./app.component.html'})
 export class AppComponent implements OnInit {
-
-  scrollTo(x: number, y: number): void {
-    window.scrollTo(x, y);
-  }
   readonly reviews = REVIEWS;
+  readonly recipes = RECIPES;
+  readonly recipeHeroImage = RECIPE_HERO_IMAGE;
+  readonly locations = LOCATIONS;
+  readonly sizeKeys = SIZES;
   readonly year = new Date().getFullYear();
+  private sanitizer = inject(DomSanitizer);
+  readonly myMapsUrl:SafeResourceUrl|null = MY_MAPS_EMBED_URL.startsWith('https://www.google.com/maps/d/') ? this.sanitizer.bypassSecurityTrustResourceUrl(MY_MAPS_EMBED_URL) : null;
+  readonly mapUrls:SafeResourceUrl[] = LOCATIONS.map(l => this.sanitizer.bypassSecurityTrustResourceUrl('https://maps.google.com/maps?q='+encodeURIComponent(`${l.name}, ${l.address}, ${l.city}`)+'&z=15&output=embed'));
+  mapLink(i:number){const l=LOCATIONS[i];return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(`${l.address}, ${l.city}`);}
+
   language:'bs'|'en'='bs';
   setLanguage(value:'bs'|'en'){this.language=value;localStorage.setItem('butteria-web-lang',value);document.documentElement.lang=value;document.documentElement.dir='ltr';}
   private initLanguage(){const v=localStorage.getItem('butteria-web-lang');this.setLanguage(v==='en'?'en':'bs');}
   tr(value:string):string {return this.language==='bs'?value:(translations[value]?.[this.language]??value);}
+  t(text:LocalText|undefined):string {return text?text[this.language]:'';}
+
+  /* ---------- Stranice (#shop, #recepti, #o-nama, #korpa) ---------- */
+  view:View='home'; step:1|2=1; mapOpen=false; activeLocation=0;
+  @HostListener('window:hashchange') onHashChange(){this.applyHash();}
+  @HostListener('document:keydown.escape') onEscape(){this.mapOpen=false;}
+  private applyHash(){
+    const h=location.hash.slice(1);
+    if(h==='admin'){if(this.mode!=='admin')void this.openAdmin();return;}
+    if(h==='kontakt')return;
+    if(h==='gdje-kupiti'){this.openMap();return;}
+    if(this.mode==='admin'){this.mode='store';void this.refreshStore();}
+    const v:View=(VIEWS as string[]).includes(h)?h as View:'home';
+    if(v!==this.view){this.view=v;if(v==='korpa')this.step=1;window.scrollTo({top:0});}
+  }
+  openMap(){this.mapOpen=true;}
+  closeMap(){this.mapOpen=false;}
+  goStep(s:1|2){this.step=s;window.scrollTo({top:0});}
 
   private api=inject(ApiService);
   private readonly base='/api/public/butteria/shop';
@@ -45,31 +91,54 @@ export class AppComponent implements OnInit {
   authenticated=false; email=''; password=''; busy=false; loading=true; error='';
   adminError=''; adminNotice=''; adminBusy=false;
   products:Product[]=[]; adminProducts:Product[]=[]; orders:Order[]=[];
-  settings:Settings|null=null; settingsDraft=blankSettings(); cart:Record<string,number>={}; search='';
-  checkout=blankCheckout(); draft=blankProduct(); editId:string|null=null; imageFile:File|null=null;
+  groups:ProductGroup[]=[]; featuredGroups:ProductGroup[]=[]; adminGroups:ProductGroup[]=[];
+  selectedSize:Record<string,string>={};
+  settings:Settings|null=null; settingsDraft=blankSettings(); cart:Record<string,number>={};
+  checkout=blankCheckout(); draft=blankProduct(); editKey:string|null=null;
   activeOrder:Order|null=null; statusDraft='New'; deliveryDraft=''; trackingDraft='';
   receipt:{id:string;total:number;estimatedDeliveryDate?:string;emailSent:boolean}|null=null;
-  ngOnInit(){this.initLanguage();void this.refreshStore();if(location.hash==='#admin')void this.openAdmin();}
-  get visibleProducts(){const q=this.search.trim().toLocaleLowerCase();return this.products.filter(p=>!q||(p.name+' '+p.description).toLocaleLowerCase().includes(q));}
+  ngOnInit(){this.initLanguage();this.loadCart();void this.refreshStore();this.applyHash();}
+
+  /* ---------- Proizvodi i veličine tegle ---------- */
+  variantOf(g:ProductGroup):Product{return g.variants.find(v=>v.id===this.selectedSize[g.key])??g.variants[0];}
+  pick(g:ProductGroup,p:Product){this.selectedSize[g.key]=p.id;}
+  label(p:Product){return p.weightGrams?`${p.name} · ${p.weightGrams} g`:p.name;}
+  private buildGroups(){
+    this.groups=groupProducts(this.products);
+    const wanted=FEATURED_PRODUCTS.map(norm);
+    const picked=wanted.map(k=>this.groups.find(g=>g.key===k)).filter((g):g is ProductGroup=>!!g);
+    for(const g of this.groups){if(picked.length>=4)break;if(!picked.includes(g))picked.push(g);}
+    this.featuredGroups=picked.slice(0,4);
+  }
+
+  /* ---------- Korpa ---------- */
   get cartProducts(){return this.products.filter(p=>this.quantity(p)>0);}
   get cartCount(){return this.cartProducts.reduce((n,p)=>n+this.quantity(p),0);}
   get subtotal(){return this.cartProducts.reduce((n,p)=>n+p.price*this.quantity(p),0);}
-  get shipping(){const s=this.settings;if(!s||s.shippingPrice===null)return null;return s.freeShippingFrom!==null&&this.subtotal>=s.freeShippingFrom?0:s.shippingPrice;}
+  get shipping(){const s=this.settings;if(!s||s.shippingPrice===null)return null;return s.shippingPrice;}
   get total(){return this.subtotal+(this.shipping??0);}
-  get canCheckout(){return !!this.settings?.isActive&&this.settings.cashOnDelivery&&this.shipping!==null&&this.cartCount>0&&this.subtotal>=(this.settings.minimumOrderAmount??0);}
+  get canCheckout(){return !!this.settings?.isActive&&this.settings.cashOnDelivery&&this.shipping!==null&&this.cartCount>0;}
   quantity(p:Product){return this.cart[p.id]||0;}
-  add(p:Product){this.cart[p.id]=Math.min(99,this.quantity(p)+1);this.receipt=null;}
-  remove(p:Product){this.cart[p.id]=Math.max(0,this.quantity(p)-1);}
+  add(p:Product){this.cart[p.id]=Math.min(99,this.quantity(p)+1);this.receipt=null;this.saveCart();}
+  remove(p:Product){this.cart[p.id]=Math.max(0,this.quantity(p)-1);this.saveCart();}
+  removeAll(p:Product){delete this.cart[p.id];this.saveCart();}
+  private saveCart(){try{localStorage.setItem(cartKey,JSON.stringify(this.cart));}catch{/* privatni način rada */}}
+  private loadCart(){try{const c=JSON.parse(localStorage.getItem(cartKey)||'{}');if(c&&typeof c==='object')for(const [k,v] of Object.entries(c))if(typeof v==='number'&&v>0)this.cart[k]=Math.min(99,Math.floor(v));}catch{/* ignoriši */}}
+
   async refreshStore(){this.loading=true;this.error='';try{
     this.products=await firstValueFrom(this.api.get<Product[]>(this.base+'/products'));
     try{this.settings=await firstValueFrom(this.api.get<Settings>(this.base+'/settings'));}catch(e){this.settings=null;if((e as {status?:number}).status!==404)this.error=errorText(e);}
-  }catch(e){this.error=errorText(e);this.products=[];this.settings=null;}finally{this.loading=false;}}
+  }catch(e){this.error=errorText(e);this.products=[];this.settings=null;}finally{this.buildGroups();this.loading=false;}}
   async placeOrder(){if(!this.canCheckout||this.busy)return;this.busy=true;this.error='';this.receipt=null;try{
     const items=this.cartProducts.map(p=>({productId:p.id,quantity:this.quantity(p)}));
     this.receipt=await firstValueFrom(this.api.post<{id:string;total:number;estimatedDeliveryDate?:string;emailSent:boolean}>(this.base+'/orders',{...this.checkout,items}));
-    this.cart={};this.checkout=blankCheckout();
+    this.cart={};this.saveCart();this.checkout=blankCheckout();window.scrollTo({top:0});
   }catch(e){this.error=errorText(e);}finally{this.busy=false;}}
-  openStore(){this.mode='store';history.replaceState(null,'',location.pathname+location.search);void this.refreshStore();}
+
+  /* ---------- Administracija ---------- */
+  openStore(){this.mode='store';this.view='home';history.replaceState(null,'',location.pathname+location.search);void this.refreshStore();}
+  /** Logo i "Početna": uvijek na početnu, na vrh stranice. */
+  goHome(e:Event){e.preventDefault();this.openStore();window.scrollTo({top:0});}
   async openAdmin(){this.mode='admin';location.hash='admin';this.adminError='';if(this.api.isLoggedIn()){try{await this.verifyTenant();this.authenticated=true;await this.loadAdmin();}catch(e){this.logout();this.adminError=errorText(e);}}}
   private async verifyTenant(){const r=await firstValueFrom(this.api.get<{slug:string}>('/api/admin/shop/identity'));if(r.slug!=='butteria')throw new Error(this.tr('Ovaj račun nije administrator Butteria prodavnice.'));}
   async login(){if(this.adminBusy)return;this.adminBusy=true;this.adminError='';try{
@@ -77,24 +146,42 @@ export class AppComponent implements OnInit {
     if(r.role!=='CompanyAdmin')throw new Error(this.tr('Potreban je račun administratora Butteria prodavnice.'));
     this.api.setToken(r.token);await this.verifyTenant();this.authenticated=true;this.password='';await this.loadAdmin();
   }catch(e){this.api.clearToken();this.authenticated=false;this.adminError=e instanceof Error&&!(e as {status?:number}).status?e.message:errorText(e);}finally{this.adminBusy=false;}}
-  logout(){this.api.clearToken();this.authenticated=false;this.adminProducts=[];this.orders=[];this.reportRows=[];this.activeOrder=null;this.settingsDraft=blankSettings();this.resetDraft();this.password='';}
+  logout(){this.api.clearToken();this.authenticated=false;this.adminProducts=[];this.adminGroups=[];this.orders=[];this.reportRows=[];this.activeOrder=null;this.settingsDraft=blankSettings();this.resetDraft();this.password='';}
   async loadAdmin(){this.adminError='';try{
     const [products,orders]=await Promise.all([firstValueFrom(this.api.get<Product[]>('/api/admin/shop/products')),firstValueFrom(this.api.get<Order[]>('/api/admin/shop/orders'))]);
-    this.adminProducts=products;this.orders=orders;
-    try{const s=await firstValueFrom(this.api.get<Settings>('/api/admin/shop/settings'));this.settingsDraft={shopName:s.shopName,shopEmail:s.shopEmail??'',shippingPrice:s.shippingPrice,freeShippingFrom:s.freeShippingFrom,minimumOrderAmount:s.minimumOrderAmount??0,deliveryDaysMin:s.deliveryDaysMin??2,deliveryDaysMax:s.deliveryDaysMax??5,isActive:s.isActive};}catch(e){if((e as {status?:number}).status!==404)throw e;}
+    this.adminProducts=products;this.adminGroups=groupProducts(products);this.orders=orders;
+    // Besplatna dostava i minimalna narudžba su ukinute: uvijek šaljemo null / 0.
+    try{const s=await firstValueFrom(this.api.get<Settings>('/api/admin/shop/settings'));this.settingsDraft={shopName:s.shopName,shopEmail:s.shopEmail??'',shippingPrice:s.shippingPrice,freeShippingFrom:null,minimumOrderAmount:0,deliveryDaysMin:s.deliveryDaysMin??2,deliveryDaysMax:s.deliveryDaysMax??5,isActive:s.isActive};}catch(e){if((e as {status?:number}).status!==404)throw e;}
   }catch(e){if([401,403].includes((e as {status?:number}).status??0))this.logout();this.adminError=errorText(e);}}
-  edit(p:Product){this.editId=p.id;this.draft={name:p.name,description:p.description??'',price:p.price,imageUrl:p.imageUrl??'',isActive:p.isActive,weightGrams:p.weightGrams??null,ingredients:p.ingredients??'',allergens:p.allergens??''};this.imageFile=null;this.tab='products';}
-  resetDraft(){this.editId=null;this.draft=blankProduct();this.imageFile=null;}
-  selectImage(event:Event){const input=event.target as HTMLInputElement;const file=input.files?.[0];this.imageFile=null;if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5_000_000)){this.adminError=this.tr('Odaberite JPG, PNG ili WebP do 5 MB.');input.value='';return;}this.imageFile=file??null;}
-  async saveProduct(){if(this.adminBusy)return;this.adminBusy=true;this.adminError='';this.adminNotice='';try{
-    const payload={...this.draft,imageUrl:this.draft.imageUrl.trim()||null};
-    const p=await firstValueFrom(this.editId?this.api.put<Product>('/api/admin/shop/products/'+this.editId,payload):this.api.post<Product>('/api/admin/shop/products',payload));
-    this.editId=p.id;
-    if(this.imageFile){const form=new FormData();form.append('file',this.imageFile);await firstValueFrom(this.api.post<Product>('/api/admin/shop/products/'+p.id+'/image',form));}
-    this.adminNotice=this.tr('Proizvod je sačuvan.');this.resetDraft();await this.loadAdmin();void this.refreshStore();
-  }catch(e){this.adminError=errorText(e);if(this.editId)this.adminNotice=this.tr('Ako je proizvod već sačuvan, pokušajte ponovo učitati sliku.');}finally{this.adminBusy=false;}}
-  async hide(p:Product){if(!confirm(this.tr('Sakriti proizvod ')+p.name+'?'))return;try{await firstValueFrom(this.api.delete('/api/admin/shop/products/'+p.id));await this.loadAdmin();void this.refreshStore();}catch(e){this.adminError=errorText(e);}}
-  async saveSettings(){if(this.adminBusy||this.settingsDraft.shippingPrice===null)return;this.adminBusy=true;this.adminError='';this.adminNotice='';try{await firstValueFrom(this.api.put('/api/admin/shop/settings',this.settingsDraft));this.adminNotice=this.tr('Postavke su sačuvane.');void this.refreshStore();}catch(e){this.adminError=errorText(e);}finally{this.adminBusy=false;}}
+  sizeActive(g:ProductGroup){return g.variants.some(v=>v.isActive);}
+  edit(g:ProductGroup){
+    const first=g.variants[0];const d=blankProduct();
+    d.name=g.name;d.description=first.description??'';d.ingredients=first.ingredients??'';d.allergens=first.allergens??'';d.isActive=this.sizeActive(g);
+    d.sizes.s200.enabled=false;d.sizes.s650.enabled=false;
+    for(const v of g.variants){const s=d.sizes[slotOf(v)];if(s.id)continue;s.id=v.id;s.enabled=v.isActive;s.wasActive=v.isActive;s.price=v.price;s.imageUrl=v.imageUrl??'';}
+    this.draft=d;this.editKey=g.key;this.tab='products';window.scrollTo({top:0});
+  }
+  resetDraft(){this.editKey=null;this.draft=blankProduct();}
+  selectImage(event:Event,key:SizeKey){const input=event.target as HTMLInputElement;const file=input.files?.[0];const s=this.draft.sizes[key];s.file=null;if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5_000_000)){this.adminError=this.tr('Odaberite JPG, PNG ili WebP do 5 MB.');input.value='';return;}s.file=file??null;}
+  async saveProduct(){
+    if(this.adminBusy)return;const d=this.draft;this.adminError='';this.adminNotice='';
+    const enabled=SIZES.filter(s=>d.sizes[s.key].enabled);
+    if(!enabled.length){this.adminError=this.tr('Uključite barem jednu veličinu tegle.');return;}
+    const noPrice=enabled.find(s=>d.sizes[s.key].price===null||d.sizes[s.key].price!<0);
+    if(noPrice){this.adminError=this.tr('Unesite cijenu za teglu od')+' '+noPrice.grams+' g.';return;}
+    this.adminBusy=true;try{
+      for(const s of SIZES){const v=d.sizes[s.key];
+        if(!v.enabled){if(v.id&&v.wasActive){await firstValueFrom(this.api.delete('/api/admin/shop/products/'+v.id));}continue;}
+        const payload={name:d.name.trim(),description:d.description,price:v.price,imageUrl:v.imageUrl.trim()||null,isActive:d.isActive,weightGrams:s.grams,ingredients:d.ingredients,allergens:d.allergens};
+        const p=await firstValueFrom(v.id?this.api.put<Product>('/api/admin/shop/products/'+v.id,payload):this.api.post<Product>('/api/admin/shop/products',payload));
+        v.id=p.id;
+        if(v.file){const form=new FormData();form.append('file',v.file);await firstValueFrom(this.api.post<Product>('/api/admin/shop/products/'+p.id+'/image',form));v.file=null;}
+      }
+      this.adminNotice=this.tr('Proizvod je sačuvan.');this.resetDraft();await this.loadAdmin();void this.refreshStore();
+    }catch(e){this.adminError=errorText(e);this.adminNotice=this.tr('Ako je proizvod već sačuvan, pokušajte ponovo učitati sliku.');}finally{this.adminBusy=false;}
+  }
+  async hideGroup(g:ProductGroup){if(!confirm(this.tr('Ukloniti iz shopa puter')+' '+g.name+'?'))return;this.adminError='';try{for(const v of g.variants)if(v.isActive)await firstValueFrom(this.api.delete('/api/admin/shop/products/'+v.id));if(this.editKey===g.key)this.resetDraft();await this.loadAdmin();void this.refreshStore();}catch(e){this.adminError=errorText(e);}}
+  async saveSettings(){if(this.adminBusy||this.settingsDraft.shippingPrice===null)return;this.adminBusy=true;this.adminError='';this.adminNotice='';try{await firstValueFrom(this.api.put('/api/admin/shop/settings',{...this.settingsDraft,freeShippingFrom:null,minimumOrderAmount:0}));this.adminNotice=this.tr('Postavke su sačuvane.');void this.refreshStore();}catch(e){this.adminError=errorText(e);}finally{this.adminBusy=false;}}
   async viewOrder(o:Order){this.adminError='';try{this.activeOrder=await firstValueFrom(this.api.get<Order>('/api/admin/shop/orders/'+o.id));this.statusDraft=this.activeOrder.status;this.deliveryDraft=this.activeOrder.estimatedDeliveryDate??'';this.trackingDraft=this.activeOrder.trackingNumber??'';}catch(e){this.adminError=errorText(e);}}
   async saveStatus(){const o=this.activeOrder;if(!o||this.adminBusy)return;this.adminBusy=true;this.adminError='';this.adminNotice='';try{
     await firstValueFrom(this.api.patch('/api/admin/shop/orders/'+o.id+'/status',{status:this.statusDraft,estimatedDeliveryDate:this.deliveryDraft||null,trackingNumber:this.trackingDraft||null}));this.adminNotice=this.tr('Status sačuvan. Pri prvom slanju backend pokušava poslati email.');await this.loadAdmin();await this.viewOrder(o);
