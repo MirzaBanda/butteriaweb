@@ -109,8 +109,8 @@ export class AppComponent implements OnInit, OnDestroy {
   revNext(){this.revIndex=(this.revIndex+1)%this.reviews.length;}
   revPrev(){this.revIndex=(this.revIndex-1+this.reviews.length)%this.reviews.length;}
   revPause(p:boolean){this.revPaused=p;}
-  /** Položaj kartice u odnosu na srednju: -2..2, ostale su skrivene. */
-  revPos(i:number){const n=this.reviews.length;let d=(i-this.revIndex+n)%n;if(d>n/2)d-=n;return d<-2||d>2?'x':String(d).replace('-','m');}
+  /** Položaj kartice u odnosu na srednju: m2,m1,0,1,2; skrivene čekaju lijevo (xl) ili desno (xr). */
+  revPos(i:number){const n=this.reviews.length;let d=(i-this.revIndex+n)%n;if(d>n/2)d-=n;return d<-2?'xl':d>2?'xr':String(d).replace('-','m');}
   revColor(product:string){return '--c:'+butterColor(product);}
 
   /* ---------- Proizvodi i veličine tegle ---------- */

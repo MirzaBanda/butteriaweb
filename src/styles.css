@@ -305,7 +305,8 @@ h3{font-size:20px}
 .story[data-pos="m1"]{transform:translateX(calc(-50% - 106%))}
 .story[data-pos="2"]{transform:translateX(calc(-50% + 212%)) scale(.9);opacity:.3;filter:blur(1px)}
 .story[data-pos="m2"]{transform:translateX(calc(-50% - 212%)) scale(.9);opacity:.3;filter:blur(1px)}
-.story[data-pos="x"]{transform:translateX(-50%) scale(.8);opacity:0}
+.story[data-pos="xr"]{transform:translateX(calc(-50% + 318%)) scale(.8);opacity:0}
+.story[data-pos="xl"]{transform:translateX(calc(-50% - 318%)) scale(.8);opacity:0}
 .story-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .story-prod{font-weight:700;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
 .story-demo{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 8px}
