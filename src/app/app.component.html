@@ -3,15 +3,15 @@
 <input #navToggle type="checkbox" id="bt-nav-toggle" class="bt-toggle" [attr.aria-label]="tr('Meni')">
 <nav class="bt-links" [attr.aria-label]="tr('Glavni meni')">
 <ng-container *ngIf="mode==='store';else adminNav">
-<a href="#" [class.active]="view==='home'" (click)="goHome($event);navToggle.checked=false">{{tr('Početna')}}</a>
-<a href="#shop" [class.active]="view==='shop'" (click)="navToggle.checked=false">Shop</a>
-<a href="#o-nama" [class.active]="view==='o-nama'" (click)="navToggle.checked=false">{{tr('O nama')}}</a>
-<a href="#recepti" [class.active]="view==='recepti'" (click)="navToggle.checked=false">{{tr('Recepti')}}</a>
-<button type="button" class="bt-linkbtn" (click)="openMap();navToggle.checked=false">{{tr('Gdje kupiti?')}}</button>
-<a href="#kontakt" (click)="navToggle.checked=false">{{tr('Kontakt')}}</a>
-<a href="#korpa" class="bt-cart" [class.active]="view==='korpa'" (click)="navToggle.checked=false"><span>{{tr('Korpa')}}</span><span class="bt-cart-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><b *ngIf="cartCount">{{cartCount}}</b></span></a>
+<a href="#" [class.active]="view==='home'" (click)="goHome($event);closeNav(navToggle)">{{tr('Početna')}}</a>
+<a href="#shop" [class.active]="view==='shop'" (click)="closeNav(navToggle)">Shop</a>
+<a href="#o-nama" [class.active]="view==='o-nama'" (click)="closeNav(navToggle)">{{tr('O nama')}}</a>
+<a href="#recepti" [class.active]="view==='recepti'" (click)="closeNav(navToggle)">{{tr('Recepti')}}</a>
+<button type="button" class="bt-linkbtn" (click)="openMap();closeNav(navToggle)">{{tr('Gdje kupiti?')}}</button>
+<a href="#kontakt" (click)="closeNav(navToggle)">{{tr('Kontakt')}}</a>
+<a href="#korpa" class="bt-cart" [class.active]="view==='korpa'" (click)="closeNav(navToggle)"><span>{{tr('Korpa')}}</span><span class="bt-cart-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><b *ngIf="cartCount">{{cartCount}}</b></span></a>
 </ng-container>
-<ng-template #adminNav><button type="button" class="bt-linkbtn" (click)="openStore();navToggle.checked=false">← {{tr('Prodavnica')}}</button></ng-template>
+<ng-template #adminNav><button type="button" class="bt-linkbtn" (click)="openStore();closeNav(navToggle)">← {{tr('Prodavnica')}}</button></ng-template>
 </nav>
 <div class="bt-right"><div class="language-switch" role="group" aria-label="Language"><button type="button" class="language-choice" [class.active-language]="language==='bs'" [attr.aria-pressed]="language==='bs'" (click)="setLanguage('bs')" aria-label="Bosanski">BS</button><button type="button" class="language-choice" [class.active-language]="language==='en'" [attr.aria-pressed]="language==='en'" (click)="setLanguage('en')" aria-label="English">EN</button></div>
 <a href="#korpa" class="bt-cart-mobile" *ngIf="mode==='store'" [attr.aria-label]="tr('Korpa')"><span class="bt-cart-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><b *ngIf="cartCount">{{cartCount}}</b></span></a>

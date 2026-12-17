@@ -71,6 +71,8 @@ export class AppComponent implements OnInit {
     const v:View=(VIEWS as string[]).includes(h)?h as View:'home';
     if(v!==this.view){this.view=v;if(v==='korpa')this.step=1;window.scrollTo({top:0});}
   }
+  /** Zatvara mobilni meni. Ne vraća false, jer Angular tada poništi klik na link. */
+  closeNav(t:HTMLInputElement):void{t.checked=false;}
   openMap(){this.mapOpen=true;}
   closeMap(){this.mapOpen=false;}
   goStep(s:1|2){this.step=s;window.scrollTo({top:0});}

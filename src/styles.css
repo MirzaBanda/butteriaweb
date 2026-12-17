@@ -278,5 +278,10 @@ h3{font-size:20px}
 .button.btn-light{background:#fff;color:var(--ink);border-color:#fff}.button.btn-light:not(:disabled):hover{background:#f3e9de;border-color:#f3e9de}
 .button.btn-outline-light{background:transparent;color:#fff;border:2px solid #fff}.button.btn-outline-light:not(:disabled):hover{background:#fff;color:var(--ink)}
 @media(max-width:600px){.bt-hero3{min-height:560px}.bt-hero3>img{object-position:72% 50%}.bt-hero3 h1 small{letter-spacing:.35em}}
+/* Veličine tegle: veće i centrirane */
+.pcard .sizes{align-self:center;padding:4px;margin:2px 0}
+.pcard .sizes button{padding:9px 22px;font-size:.95rem}
+.pcard .size-one{align-self:center;padding:9px 22px;font-size:.95rem}
+@media(max-width:600px){.pcard .sizes button,.pcard .size-one{padding:8px 14px;font-size:.88rem}}
 @media print{.bt-header,.bt-footer,.bt-modal{display:none!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.pcard,.pcard-img img,.addbtn,.bt-hero-actions svg{transition:none}.bt-modal{animation:none}}
