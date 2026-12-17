@@ -247,5 +247,6 @@ h3{font-size:20px}
   .bt-map,.bt-map iframe{min-height:300px}
   .size-img{flex-direction:column}
 }
+@media(max-width:420px){.bt-nav{gap:8px}.bt-logo img{height:32px}.bt-right{gap:4px}.bt-burger,.bt-cart-mobile .bt-cart-ico{width:40px;height:40px}.language-choice{padding:4px 7px;font-size:.7rem}}
 @media print{.bt-header,.bt-footer,.bt-modal{display:none!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.pcard,.pcard-img img,.addbtn,.bt-hero-actions svg{transition:none}.bt-modal{animation:none}}
