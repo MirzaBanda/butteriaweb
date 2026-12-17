@@ -292,5 +292,7 @@ h3{font-size:20px}
 .pcard .stepper button:hover{filter:brightness(.88)}
 .pcard .stepper span{font:700 .95rem var(--body);color:var(--c)}
 @media(max-width:600px){.pcard .cartbtn{font-size:.85rem;gap:6px;padding:10px 8px}.pcard .cartbtn svg{width:18px;height:18px}.pcard .stepper span{font-size:.85rem}.pcard .stepper button{width:34px}}
+.pcard .sizes button,.pcard .size-one{white-space:nowrap}
+@media(max-width:400px){.bt-grid{grid-template-columns:minmax(0,1fr)}}
 @media print{.bt-header,.bt-footer,.bt-modal{display:none!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.pcard,.pcard-img img,.addbtn,.bt-hero-actions svg{transition:none}.bt-modal{animation:none}}
