@@ -48,7 +48,7 @@
 </div></div>
 
 <section class="bt-sec"><div class="bt-wrap">
-<div class="bt-sec-head"><h2>{{tr('Najpopularniji ovog mjeseca')}}</h2><a class="bt-more" href="#shop">{{tr('Pogledaj sve')}} <span aria-hidden="true">→</span></a></div>
+<div class="bt-sec-head"><h2>{{tr('Najprodavaniji puteri')}}</h2><a class="bt-more" href="#shop">{{tr('Pogledaj sve')}} <span aria-hidden="true">→</span></a></div>
 <p *ngIf="loading" class="message">{{tr('Učitavamo ponudu…')}}</p><div *ngIf="error&&!loading" class="message bad">{{error}} <button class="link" (click)="refreshStore()">{{tr('Pokušaj ponovo')}}</button></div>
 <div class="bt-grid"><ng-container *ngFor="let g of featuredGroups"><ng-container *ngTemplateOutlet="productCard;context:{$implicit:g,full:false}"></ng-container></ng-container></div>
 <p class="message" *ngIf="!loading&&!error&&!groups.length">{{tr('Ponuda će uskoro biti dostupna.')}}</p>

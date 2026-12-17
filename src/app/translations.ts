@@ -436,7 +436,7 @@ Object.assign(translations, {
   "Jedan puter može imati teglu od 200 g i od 650 g. Svaka veličina ima svoju cijenu i svoju sliku.": { "en": "One butter can come in a 200 g and a 650 g jar. Each size has its own price and image." },
   "Jednostavni recepti s Butteria puterima.": { "en": "Simple recipes with Butteria butters." },
   "Mapa prodajnih mjesta": { "en": "Map of shops" },
-  "Najpopularniji ovog mjeseca": { "en": "Most popular this month" },
+  "Najprodavaniji puteri": { "en": "Best-selling butters" },
   "Naručite online, dostava na adresu i plaćanje pouzećem.": { "en": "Order online, home delivery, cash on delivery." },
   "Nastavi kupovinu": { "en": "Continue shopping" },
   "Nastavi na podatke za dostavu": { "en": "Continue to delivery details" },
