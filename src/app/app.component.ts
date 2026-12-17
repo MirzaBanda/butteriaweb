@@ -61,7 +61,7 @@ export class AppComponent implements OnInit, OnDestroy {
   /* ---------- Stranice (#shop, #recepti, #o-nama, #korpa) ---------- */
   view:View='home'; step:1|2=1; mapOpen=false; activeLocation=0;
   @HostListener('window:hashchange') onHashChange(){this.applyHash();}
-  @HostListener('document:keydown.escape') onEscape(){this.mapOpen=false;}
+  @HostListener('document:keydown.escape') onEscape(){this.mapOpen=false;this.reviewOpen=false;}
   private applyHash(){
     const h=location.hash.slice(1);
     if(h==='admin'){if(this.mode!=='admin')void this.openAdmin();return;}
@@ -112,6 +112,23 @@ export class AppComponent implements OnInit, OnDestroy {
   /** Položaj kartice u odnosu na srednju: m2,m1,0,1,2; skrivene čekaju lijevo (xl) ili desno (xr). */
   revPos(i:number){const n=this.reviews.length;let d=(i-this.revIndex+n)%n;if(d>n/2)d-=n;return d<-2?'xl':d>2?'xr':String(d).replace('-','m');}
   revColor(product:string){return '--c:'+butterColor(product);}
+
+  /* ---------- Forma "Napiši svoj komentar": stiže vlasniku na WhatsApp ili email ---------- */
+  reviewOpen=false; reviewSent=false;
+  reviewDraft={product:'',text:'',name:'',about:'',consent:false};
+  readonly ownerPhone='38762550007'; readonly ownerEmail='butteriabih@gmail.com';
+  get butterNames(){return this.groups.map(g=>g.name);}
+  openReview(){this.reviewOpen=true;this.reviewSent=false;}
+  closeReview(){this.reviewOpen=false;}
+  /** Prikaz imena na stranici: "Mirza Banda" -> "Mirza B." */
+  shortName(full:string){const p=full.trim().split(/\s+/);return p.length>1?`${p[0]} ${p[p.length-1].charAt(0).toUpperCase()}.`:p[0]??'';}
+  private reviewMessage(){const d=this.reviewDraft;return ['Novi komentar za butteria.ba','',`Puter: ${d.product}`,`Ime i prezime: ${d.name.trim()} (na stranici: ${this.shortName(d.name)})`,`O meni: ${d.about.trim()||'-'}`,`Komentar: ${d.text.trim()}`,'','Kupac se slaže da se komentar objavi na stranici.'].join('\n');}
+  sendReview(channel:'whatsapp'|'email'){
+    const msg=this.reviewMessage();
+    const url=channel==='whatsapp'?`https://wa.me/${this.ownerPhone}?text=${encodeURIComponent(msg)}`:`mailto:${this.ownerEmail}?subject=${encodeURIComponent('Komentar za Butteria')}&body=${encodeURIComponent(msg)}`;
+    if(channel==='whatsapp')window.open(url,'_blank','noopener');else location.href=url;
+    this.reviewSent=true;this.reviewDraft={product:'',text:'',name:'',about:'',consent:false};
+  }
 
   /* ---------- Proizvodi i veličine tegle ---------- */
   variantOf(g:ProductGroup):Product{return g.variants.find(v=>v.id===this.selectedSize[g.key])??g.variants[0];}

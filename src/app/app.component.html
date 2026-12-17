@@ -62,6 +62,7 @@
 <figcaption><span class="story-av">{{r.name.charAt(0)}}</span><span><b>{{r.name}}</b><small *ngIf="r.role">{{r.role}}</small></span></figcaption></figure>
 </div>
 <div class="bt-stories-nav"><button type="button" class="story-arrow" (click)="revPrev()" [attr.aria-label]="tr('Prethodna')">←</button><div class="story-dots"><button type="button" *ngFor="let r of reviews; let i=index" [class.on]="i===revIndex" (click)="revIndex=i" [attr.aria-label]="(i+1)+'/'+reviews.length"></button></div><button type="button" class="story-arrow" (click)="revNext()" [attr.aria-label]="tr('Sljedeća')">→</button></div>
+<div class="bt-center bt-stories-cta"><button type="button" class="button ghost" (click)="openReview()">{{tr('Napiši svoj komentar')}}</button></div>
 </div></section>
 
 <section class="bt-sec bt-sec-tight"><div class="bt-wrap"><div class="bt-feature-split">
@@ -142,6 +143,20 @@
 </div></section>
 </ng-container>
 </main>
+
+<!-- ================= Napiši svoj komentar ================= -->
+<div class="bt-modal no-print" *ngIf="reviewOpen" (click)="closeReview()"><div class="bt-modal-card bt-review-card" role="dialog" aria-modal="true" aria-labelledby="bt-rev-title" (click)="$event.stopPropagation()">
+<div class="bt-modal-head"><div><div class="bt-eyebrow">{{tr('Rekli su uz kašiku')}}</div><h2 id="bt-rev-title">{{tr('Napiši svoj komentar')}}</h2></div><button type="button" class="bt-close" (click)="closeReview()" [attr.aria-label]="tr('Zatvori')">×</button></div>
+<div class="message success" *ngIf="reviewSent"><b>{{tr('Hvala ti!')}}</b><p>{{tr('Komentar stiže nama na pregled. Kad ga odobrimo, pojavit će se na stranici.')}}</p></div>
+<form *ngIf="!reviewSent" #revForm="ngForm" (ngSubmit)="$event.preventDefault()">
+<label>{{tr('Koji puter komentarišeš?')}}<select name="product" [(ngModel)]="reviewDraft.product" required><option value="" disabled>{{tr('Izaberi puter')}}</option><option *ngFor="let n of butterNames" [value]="n">{{n}}</option></select></label>
+<label>{{tr('Tvoj komentar')}}<textarea name="text" [(ngModel)]="reviewDraft.text" required maxlength="220" [placeholder]="tr('Npr. Upala mi je kašika u badem puter.')"></textarea><small>{{reviewDraft.text.length}}/220</small></label>
+<div class="two"><label>{{tr('Ime i prezime')}}<input name="name" [(ngModel)]="reviewDraft.name" required maxlength="60" autocomplete="name"><small *ngIf="reviewDraft.name.trim()">{{tr('Na stranici:')}} {{shortName(reviewDraft.name)}}</small></label>
+<label>{{tr('Nešto o tebi (opcionalno)')}}<input name="about" [(ngModel)]="reviewDraft.about" maxlength="40" [placeholder]="tr('npr. hobi penzioner')"></label></div>
+<label class="check"><input type="checkbox" name="consent" [(ngModel)]="reviewDraft.consent" required>{{tr('Slažem se da Butteria objavi moj komentar sa skraćenim imenom.')}}</label>
+<p class="muted">{{tr('Pošalji komentar putem:')}}</p>
+<div class="actions"><button type="button" class="button wa-btn" [disabled]="revForm.invalid||!reviewDraft.consent" (click)="sendReview('whatsapp')">WhatsApp</button><button type="button" class="button secondary" [disabled]="revForm.invalid||!reviewDraft.consent" (click)="sendReview('email')">Email</button></div>
+</form></div></div>
 
 <!-- ================= GDJE KUPITI? (prozor s mapom) ================= -->
 <div class="bt-modal no-print" *ngIf="mapOpen" (click)="closeMap()"><div class="bt-modal-card" role="dialog" aria-modal="true" aria-labelledby="bt-map-title" (click)="$event.stopPropagation()">
