@@ -431,7 +431,7 @@ Object.assign(translations, {
   "Bez registracije. Potvrda i informacije o paketu stižu na email.": { "en": "No registration needed. Confirmation and parcel details arrive by email." },
   "Dodaj u korpu": { "en": "Add to cart" },
   "u korpi": { "en": "in cart" },
-  "Priče iz tegle": { "en": "Stories from the jar" },
+  "Rekli su uz kašiku": { "en": "Said over a spoonful" },
   "Šta kažu oni koji su već zagrabili kašikom.": { "en": "What people say after the first spoonful." },
   "Prethodna": { "en": "Previous" },
   "Sljedeća": { "en": "Next" },

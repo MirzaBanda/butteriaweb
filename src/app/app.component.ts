@@ -103,7 +103,7 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnInit(){this.initLanguage();this.loadCart();void this.refreshStore();this.applyHash();this.startReviews();}
   ngOnDestroy(){if(this.revTimer)clearInterval(this.revTimer);}
 
-  /* ---------- "Priče iz tegle": kružni slajd, 3 u fokusu ---------- */
+  /* ---------- "Rekli su uz kašiku": kružni slajd, 3 u fokusu ---------- */
   revIndex=0; private revTimer:ReturnType<typeof setInterval>|null=null; private revPaused=false;
   private startReviews(){if(this.reviews.length<2)return;const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;if(reduce)return;this.revTimer=setInterval(()=>{if(!this.revPaused&&this.view==='home'&&!document.hidden)this.revNext();},5000);}
   revNext(){this.revIndex=(this.revIndex+1)%this.reviews.length;}

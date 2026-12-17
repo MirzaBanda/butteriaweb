@@ -294,7 +294,7 @@ h3{font-size:20px}
 @media(max-width:600px){.pcard .cartbtn{font-size:.85rem;gap:6px;padding:10px 8px}.pcard .cartbtn svg{width:18px;height:18px}.pcard .stepper span{font-size:.85rem}.pcard .stepper button{width:34px}}
 .pcard .sizes button,.pcard .size-one{white-space:nowrap}
 @media(max-width:400px){.bt-grid{grid-template-columns:minmax(0,1fr)}}
-/* "Priče iz tegle" – kružni slajd komentara, 3 u fokusu */
+/* "Rekli su uz kašiku" – kružni slajd komentara, 3 u fokusu */
 .bt-stories{padding:8px 0 56px;overflow:hidden}
 .bt-stories-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .bt-stories-head h2{margin:0}.bt-stories-head p{color:var(--muted);margin:0}

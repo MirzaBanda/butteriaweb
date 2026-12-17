@@ -1,5 +1,5 @@
 /* ============================================================
-   "PRIČE IZ TEGLE" – komentari kupaca na početnoj (kružni slajd)
+   "REKLI SU UZ KAŠIKU" – komentari kupaca na početnoj (kružni slajd)
    Polja: product (naziv putera – od njega se uzima boja kartice),
           name, role (nije obavezno), text,
           demo: true = PRIMJER, prikazuje oznaku "Primjer".
