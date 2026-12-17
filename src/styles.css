@@ -255,5 +255,14 @@ h3{font-size:20px}
 .pcard .addbtn{background:var(--c)}.pcard .addbtn:hover{background:var(--c);filter:brightness(.88)}
 .pcard .quantity button{color:var(--c)}
 .pcard details{color:var(--c)}
+/* Hero kao kartica iste širine kao ostatak stranice (desktop) */
+@media(min-width:901px){
+  .bt-hero{max-width:1132px;width:calc(100% - 48px);margin:24px auto 0;border-radius:28px;background:linear-gradient(120deg,#f3e9de,#efe4d8);box-shadow:var(--shadow)}
+  .bt-hero::after{display:none}
+  .bt-hero-img{width:56%;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 26%);mask-image:linear-gradient(to right,transparent 0,#000 26%)}
+  .bt-hero-panel{padding:0 56px;min-height:clamp(500px,44vw,580px)}
+  .bt-hero-text{max-width:500px;padding:40px 0 100px}
+  .bt-perks{margin:-60px 32px 0}
+}
 @media print{.bt-header,.bt-footer,.bt-modal{display:none!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.pcard,.pcard-img img,.addbtn,.bt-hero-actions svg{transition:none}.bt-modal{animation:none}}
