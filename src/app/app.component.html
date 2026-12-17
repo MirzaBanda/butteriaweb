@@ -34,7 +34,7 @@
 
 <!-- ================= POČETNA ================= -->
 <ng-container *ngIf="view==='home'">
-<section class="bt-hero"><div class="bt-hero-img"><img src="img/hero-badem.jpg" [alt]="tr('Tegla Butteria putera od badema i bijele čokolade')" width="1440" height="1265"></div>
+<section class="bt-hero"><div class="bt-hero-img"><picture><source media="(min-width: 901px)" srcset="img/hero-wide.jpg"><img src="img/hero-badem.jpg" [alt]="tr('Tegla Butteria putera od badema i bijele čokolade')" width="1440" height="1265"></picture></div>
 <div class="bt-wrap bt-hero-panel"><div class="bt-hero-text">
 <h1><span class="big">{{tr('Probrani plodovi')}}</span><span class="script">{{tr('Puterizacija')}}</span><span class="big">{{tr('Ispod kamena')}}</span></h1>
 <p class="bt-hero-lead">{{tr('Puteri od orašastih plodova, polako mljeveni na kamenom mlinu i pravljeni tek kad ih naručite.')}}</p>
