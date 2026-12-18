@@ -360,5 +360,18 @@ h3{font-size:20px}
 .bt-thanks-meta{display:grid;gap:6px;margin:18px 0 6px;padding:14px;border-radius:12px;background:#f4ece2;font-size:14px}
 @keyframes btPop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
 @media(max-width:620px){.bt-deliv{grid-template-columns:1fr}.bt-modal .bt-thanks{border-radius:22px 22px 0 0}}
+/* ---------- Admin: analiza okusa i plan proizvodnje ---------- */
+.bt-mix{margin-top:34px;border-top:1px solid var(--line);padding-top:8px}
+.bt-mix h3{font-size:26px;margin:24px 0 6px}.bt-mix h4{font-size:18px;margin:0 0 10px}
+.bt-mix-cards{margin:16px 0}
+.bt-mix-bars{display:grid;gap:8px;margin:18px 0}
+.bt-mix-bar{display:grid;grid-template-columns:minmax(150px,240px) 1fr 80px;gap:12px;align-items:center;font-size:14px}
+.bt-mix-bar b{text-align:right}
+.bt-mix-name{display:flex;align-items:center;gap:8px}.bt-mix-name i,.bt-dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;margin-right:6px;border:1px solid rgba(0,0,0,.12)}
+.bt-mix-track{background:#efe2d4;border-radius:8px;height:14px;overflow:hidden}.bt-mix-track span{display:block;height:100%;border-radius:8px}
+.bt-plan{margin-top:16px}.bt-plan .between{padding:6px 0;border-bottom:1px dashed var(--line)}
+.bt-mix tr.grand td{font-weight:700;border-top:2px solid var(--line)}
+@media(max-width:620px){.bt-mix-bar{grid-template-columns:1fr 70px}.bt-mix-track{grid-column:1/-1;order:3}}
+@media print{body.printing-sales-report .bt-mix-bars,body.printing-sales-report .bt-mix-track{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 @media print{.bt-header,.bt-footer,.bt-modal{display:none!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.pcard,.pcard-img img,.addbtn,.bt-hero-actions svg{transition:none}.bt-modal{animation:none}}

@@ -5,6 +5,7 @@ import { RECIPES, RECIPE_HERO_IMAGE, LocalText } from './recipes';
 import { FEATURED_PRODUCTS } from './featured';
 import { LOCATIONS, MY_MAPS_EMBED_URL, PICKUP } from './locations';
 import { MUNICIPALITIES, Municipality, plain } from './municipalities';
+import { RAW_RECIPES, JAR_NET } from './sirovine';
 import { butterColor } from './colors';
 import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -18,6 +19,7 @@ interface Product { id:string; name:string; description:string; price:number; im
 interface ProductGroup { key:string; name:string; variants:Product[]; }
 interface Settings { shopName:string; shopEmail?:string|null; currency:string; shippingPrice:number|null; freeShippingFrom:number|null; minimumOrderAmount:number|null; deliveryDaysMin:number|null; deliveryDaysMax:number|null; cashOnDelivery:boolean; isActive:boolean; }
 interface Item { productName:string; quantity:number; unitPrice:number; }
+interface MixRow { name:string; s200:number; s650:number; kg:number; revenue:number; }
 interface Order { id:string; customerName:string; customerPhone:string; customerEmail?:string; address:string; city?:string; postalCode?:string; note?:string; total:number; shippingPrice:number; status:string; createdAtUtc:string; estimatedDeliveryDate?:string; trackingNumber?:string; items:Item[]; }
 type View = 'home'|'shop'|'recepti'|'o-nama'|'korpa';
 type SizeKey = 's200'|'s650';
@@ -92,7 +94,53 @@ export class AppComponent implements OnInit, OnDestroy {
   get reportCompleted(){return this.reportRows.reduce((a,b)=>a+b.completed,0);}
   get reportShipping(){return this.reportRows.reduce((a,b)=>a+b.shipping,0);}
   get reportMax(){return Math.max(1,...this.reportRows.map(x=>x.revenue));}
-  async loadReport(){if(this.reportBusy)return;this.reportRows=[];this.reportError='';if(!this.reportFrom||!this.reportTo||this.reportFrom>this.reportTo){this.reportError='Provjerite datume / Check dates';return;}this.reportBusy=true;try{const from=this.reportFrom,to=this.reportTo,group=this.reportGroup;const q=new URLSearchParams({from,to,group});this.reportRows=await firstValueFrom(this.api.get<typeof this.reportRows>('/api/admin/shop/sales-report?'+q.toString()));this.reportLoadedFrom=from;this.reportLoadedTo=to;this.reportLoadedGroup=group;}catch(e){this.reportError=errorText(e);}finally{this.reportBusy=false;}}
+  /* ---------- Analiza okusa i gramaža + plan proizvodnje ---------- */
+  mixRows:MixRow[]=[]; planRows:MixRow[]=[]; planRaw:{name:string;kg:number}[]=[]; planMissing:string[]=[];
+  planOrders=0; planParcels=0; mixOrders=0; mixDays=1; mixBusy=false; mixError='';
+  private orderDetails=new Map<string,Order>();
+  get mixTotalKg(){return this.mixRows.reduce((a,b)=>a+b.kg,0);}
+  get mix200(){return this.mixRows.reduce((a,b)=>a+b.s200,0);}
+  get mix650(){return this.mixRows.reduce((a,b)=>a+b.s650,0);}
+  get mixMaxKg(){return Math.max(0.001,...this.mixRows.map(r=>r.kg));}
+  get plan200(){return this.planRows.reduce((a,b)=>a+b.s200,0);}
+  get plan650(){return this.planRows.reduce((a,b)=>a+b.s650,0);}
+  get planKg(){return this.planRows.reduce((a,b)=>a+b.kg,0);}
+  mixColor(name:string){return butterColor(name);}
+  /** Veličina stavke: po nazivu i cijeni (oba pakovanja imaju isti naziv). */
+  private itemSize(it:Item):SizeKey{
+    const c=this.adminProducts.filter(p=>norm(p.name)===norm(it.productName));
+    if(!c.length)return /650/.test(it.productName)?'s650':'s200';
+    const best=c.reduce((a,b)=>Math.abs(b.price-it.unitPrice)<Math.abs(a.price-it.unitPrice)?b:a);
+    return slotOf(best);}
+  private async withItems(list:Order[]){
+    const need=list.filter(o=>!o.items?.length&&!this.orderDetails.has(o.id));
+    for(let i=0;i<need.length;i+=6)await Promise.all(need.slice(i,i+6).map(async o=>{try{this.orderDetails.set(o.id,await firstValueFrom(this.api.get<Order>('/api/admin/shop/orders/'+o.id)));}catch{/* preskoči */}}));
+    return list.map(o=>o.items?.length?o:(this.orderDetails.get(o.id)??o));}
+  private aggregate(list:Order[]):MixRow[]{
+    const m=new Map<string,MixRow>();
+    for(const o of list)for(const it of o.items??[]){
+      const name=it.productName.replace(/\s*\d+\s*g\b/i,'').trim(),k=norm(name),sz=this.itemSize(it);
+      const r=m.get(k)??{name,s200:0,s650:0,kg:0,revenue:0};
+      if(sz==='s650')r.s650+=it.quantity;else r.s200+=it.quantity;
+      r.kg+=it.quantity*JAR_NET[sz]/1000;r.revenue+=it.quantity*it.unitPrice;m.set(k,r);}
+    return [...m.values()].sort((a,b)=>b.kg-a.kg);}
+  private dayOf(o:Order){return new Date(o.createdAtUtc).toLocaleDateString('sv-SE',{timeZone:'Europe/Sarajevo'});}
+  async loadMix(from:string,to:string){if(!from||!to||from>to)return;this.mixBusy=true;this.mixError='';try{
+    const all=await firstValueFrom(this.api.get<Order[]>('/api/admin/shop/orders'));this.orders=all;
+    if(!this.adminProducts.length)this.adminProducts=await firstValueFrom(this.api.get<Product[]>('/api/admin/shop/products'));
+    const sold=await this.withItems(all.filter(o=>o.status!=='Cancelled'&&this.dayOf(o)>=from&&this.dayOf(o)<=to));
+    this.mixOrders=sold.length;this.mixRows=this.aggregate(sold);
+    this.mixDays=Math.max(1,Math.round((Date.parse(to)-Date.parse(from))/864e5)+1);
+    const open=await this.withItems(all.filter(o=>o.status==='New'));
+    this.planOrders=open.length;this.planParcels=open.filter(o=>!/^LIČNO PREUZIMANJE/i.test(o.address||'')).length;
+    this.planRows=this.aggregate(open);
+    const raw=new Map<string,number>();this.planMissing=[];
+    for(const r of this.planRows){const n=plain(r.name),rec=RAW_RECIPES.find(x=>x.keys.some(k=>n.includes(k)));
+      if(!rec?.parts){this.planMissing.push(r.name);continue;}
+      for(const p of rec.parts)raw.set(p.name,(raw.get(p.name)??0)+r.kg*p.pct/100);}
+    this.planRaw=[...raw.entries()].map(([name,kg])=>({name,kg})).sort((a,b)=>b.kg-a.kg);
+  }catch(e){this.mixError=errorText(e);}finally{this.mixBusy=false;}}
+  async loadReport(){if(this.reportBusy)return;void this.loadMix(this.reportFrom,this.reportTo);this.reportRows=[];this.reportError='';if(!this.reportFrom||!this.reportTo||this.reportFrom>this.reportTo){this.reportError='Provjerite datume / Check dates';return;}this.reportBusy=true;try{const from=this.reportFrom,to=this.reportTo,group=this.reportGroup;const q=new URLSearchParams({from,to,group});this.reportRows=await firstValueFrom(this.api.get<typeof this.reportRows>('/api/admin/shop/sales-report?'+q.toString()));this.reportLoadedFrom=from;this.reportLoadedTo=to;this.reportLoadedGroup=group;}catch(e){this.reportError=errorText(e);}finally{this.reportBusy=false;}}
   authenticated=false; email=''; password=''; busy=false; loading=true; error='';
   adminError=''; adminNotice=''; adminBusy=false;
   products:Product[]=[]; adminProducts:Product[]=[]; orders:Order[]=[];

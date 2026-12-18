@@ -213,6 +213,35 @@
 <div *ngFor="let row of reportRows" style="margin:12px 0"><div class="between"><b>{{row.period}}</b> · {{row.revenue|number:'1.2-2'}} KM</div><div style="background:#efe2d4;border-radius:8px;height:12px"><div style="background:#81411e;height:12px;border-radius:8px" [style.width.%]="row.revenue/reportMax*100"></div></div></div>
 <div class="table-wrap"><table><thead><tr><th>{{language==='bs'?'Period':'Period'}}</th><th>{{language==='bs'?'Ukupno':'Orders'}}</th><th>{{language==='bs'?'Završene':'Completed'}}</th><th>{{language==='bs'?'U obradi':'Pending'}}</th><th>{{language==='bs'?'Otkazane':'Cancelled'}}</th><th>{{language==='bs'?'Prodaja (KM)':'Sales (KM)'}}</th><th>{{language==='bs'?'Dostava (KM)':'Shipping (KM)'}}</th><th>{{language==='bs'?'U obradi (KM)':'Pending (KM)'}}</th></tr></thead><tbody><tr *ngFor="let row of reportRows"><td>{{row.period}}</td><td>{{row.orders}}</td><td>{{row.completed}}</td><td>{{row.pending}}</td><td>{{row.cancelled}}</td><td>{{row.revenue|number:'1.2-2'}}</td><td>{{row.shipping|number:'1.2-2'}}</td><td>{{row.pendingValue|number:'1.2-2'}}</td></tr></tbody></table></div>
 <p class="muted" *ngIf="!reportBusy&&!reportError&&!reportRows.length">{{language==='bs'?'Nema narudžbi za odabrani period.':'No orders in selected period.'}}</p>
+
+<!-- Analiza okusa i gramaža -->
+<div class="bt-mix">
+<h3>{{tr('Šta se najviše prodaje')}}</h3>
+<p class="muted">{{tr('Sve narudžbe osim otkazanih, u odabranom periodu')}} ({{mixOrders}}). {{tr('Kg = neto puter u teglama.')}}</p>
+<p class="message" *ngIf="mixBusy">…</p><p class="message bad" *ngIf="mixError">{{mixError}}</p>
+<ng-container *ngIf="!mixBusy&&mixRows.length">
+<div class="product-grid bt-mix-cards"><div class="panel"><small>{{tr('Prodano putera')}}</small><strong class="price">{{mixTotalKg|number:'1.1-1'}} kg</strong></div><div class="panel"><small>{{tr('Tegle 200 g')}}</small><strong class="price">{{mix200}}</strong></div><div class="panel"><small>{{tr('Tegle 650 g')}}</small><strong class="price">{{mix650}}</strong></div></div>
+<div class="bt-mix-bars"><div *ngFor="let r of mixRows; let i=index" class="bt-mix-bar"><span class="bt-mix-name"><i [style.background]="mixColor(r.name)"></i>{{i+1}}. {{r.name}}</span><span class="bt-mix-track"><span [style.width.%]="r.kg/mixMaxKg*100" [style.background]="mixColor(r.name)"></span></span><b>{{r.kg|number:'1.1-1'}} kg</b></div></div>
+<div class="table-wrap"><table><thead><tr><th>{{tr('Okus')}}</th><th>200 g ({{tr('kom')}})</th><th>650 g ({{tr('kom')}})</th><th>{{tr('Ukupno kg')}}</th><th>{{tr('Udio')}}</th><th>{{tr('Prosjek kg/dan')}}</th><th>{{tr('Prodaja (KM)')}}</th></tr></thead>
+<tbody><tr *ngFor="let r of mixRows"><td>{{r.name}}</td><td>{{r.s200}}</td><td>{{r.s650}}</td><td>{{r.kg|number:'1.2-2'}}</td><td>{{r.kg/mixTotalKg*100|number:'1.0-0'}} %</td><td>{{r.kg/mixDays|number:'1.2-2'}}</td><td>{{r.revenue|number:'1.2-2'}}</td></tr></tbody></table></div>
+</ng-container>
+<p class="muted" *ngIf="!mixBusy&&!mixError&&!mixRows.length">{{tr('Nema prodatih putera u odabranom periodu.')}}</p>
+
+<h3>{{tr('Plan proizvodnje')}}</h3>
+<p class="muted">{{tr('Sve narudžbe u statusu „Nova“ (još nisu poslane), bez obzira na datum.')}} {{tr('Narudžbi')}}: <b>{{planOrders}}</b>.</p>
+<ng-container *ngIf="!mixBusy&&planRows.length">
+<div class="table-wrap"><table><thead><tr><th>{{tr('Okus')}}</th><th>200 g ({{tr('kom')}})</th><th>650 g ({{tr('kom')}})</th><th>{{tr('Napraviti kg')}}</th></tr></thead>
+<tbody><tr *ngFor="let r of planRows"><td><i class="bt-dot" [style.background]="mixColor(r.name)"></i>{{r.name}}</td><td>{{r.s200}}</td><td>{{r.s650}}</td><td><b>{{r.kg|number:'1.2-2'}}</b></td></tr>
+<tr class="grand"><td>{{tr('Ukupno')}}</td><td>{{plan200}}</td><td>{{plan650}}</td><td><b>{{planKg|number:'1.2-2'}}</b></td></tr></tbody></table></div>
+<div class="two bt-plan">
+<div class="panel"><h4>{{tr('Sirovine')}}</h4><div class="between" *ngFor="let r of planRaw"><span>{{r.name}}</span><b>{{r.kg|number:'1.2-2'}} kg</b></div>
+<p class="muted" *ngIf="planMissing.length">{{tr('Receptura nije upisana za:')}} {{planMissing.join(', ')}}. {{tr('Za njih je gore samo količina putera.')}}</p>
+<p class="muted">{{tr('Bez dodatka za kalo (gubitak pri pečenju i mljevenju).')}}</p></div>
+<div class="panel"><h4>{{tr('Ambalaža')}}</h4><div class="between"><span>{{tr('Tegle 200 g + poklopci')}}</span><b>{{plan200}}</b></div><div class="between"><span>{{tr('Tegle 650 g + poklopci')}}</span><b>{{plan650}}</b></div><div class="between"><span>{{tr('Etikete')}}</span><b>{{plan200+plan650}}</b></div><div class="between"><span>{{tr('Paketi za brzu poštu')}}</span><b>{{planParcels}}</b></div><div class="between"><span>{{tr('Lično preuzimanje')}}</span><b>{{planOrders-planParcels}}</b></div></div>
+</div>
+</ng-container>
+<p class="muted" *ngIf="!mixBusy&&!mixError&&!planRows.length">{{tr('Nema novih narudžbi za proizvodnju.')}}</p>
+</div>
 </section>
 <div class="two admin-grid no-print" *ngIf="tab==='products'"><form class="panel" (ngSubmit)="saveProduct()" #productForm="ngForm"><h2>{{editKey?tr('Uredi puter'):tr('Novi puter')}}</h2>
 <p class="muted">{{tr('Jedan puter može imati teglu od 200 g i od 650 g. Svaka veličina ima svoju cijenu i svoju sliku.')}}</p>
