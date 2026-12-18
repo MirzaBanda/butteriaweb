@@ -405,5 +405,12 @@ h3{font-size:20px}
 .bt-thank-card h3{font-size:26px;margin:0 0 10px;color:var(--brand)}
 .bt-thank-card p{line-height:1.7}
 @media(max-width:720px){.bt-process-grid{grid-template-columns:1fr 1fr}.bt-process-grid figure:last-child{grid-column:1/-1}.bt-process-grid figure:last-child img{aspect-ratio:16/10}}
+/* ---------- Početna: recepti kao široka slika (kao naslovna) ---------- */
+.bt-rec-banner{min-height:clamp(460px,40vw,620px);margin:28px 0 0}
+.bt-rec-banner>img{object-position:50% 55%}
+.bt-rec-banner::before{background:linear-gradient(180deg,rgba(30,18,10,.45),rgba(30,18,10,.62))}
+.bt-rec-banner .bt-hero3-text{padding:60px 20px}
+.bt-rec-banner h2{margin:0;color:#fff;font-family:var(--script);font-weight:700;font-size:clamp(3.4rem,7vw,6.4rem);line-height:.95;letter-spacing:0}
+.bt-rec-banner h2 small{display:block;font-family:var(--body);font-weight:700;font-size:clamp(.9rem,1.5vw,1.3rem);letter-spacing:.35em;text-transform:uppercase;margin:16px 0 0 .35em;color:#fff}
 @media print{.bt-header,.bt-footer,.bt-modal{display:none!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.pcard,.pcard-img img,.addbtn,.bt-hero-actions svg{transition:none}.bt-modal{animation:none}}

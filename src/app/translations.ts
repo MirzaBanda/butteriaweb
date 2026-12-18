@@ -584,5 +584,8 @@ Object.assign(translations, {
   "2. Kamen ga polako pretvara u krem": { "en": "2. The stone slowly turns them into cream" },
   "3. Kombinacije s čokoladom i kakaom": { "en": "3. Blends with chocolate and cocoa" },
   "Ljudi koji su nas pogurali": { "en": "Those who helped us grow" },
-  "Mali biznis ne raste sam. Od srca hvala organizacijama koje su prepoznale našu ideju i pomogle da tegla postane brend.": { "en": "A small business doesn't grow alone. Heartfelt thanks to the organisations that recognised our idea and helped a jar become a brand." }
+  "Mali biznis ne raste sam. Od srca hvala organizacijama koje su prepoznale našu ideju i pomogle da tegla postane brend.": { "en": "A small business doesn't grow alone. Heartfelt thanks to the organisations that recognised our idea and helped a jar become a brand." },
+  "Smoothie zdjele s bananom, granolom i kokosom na drvenom stolu": { "en": "Smoothie bowls with banana, granola and coconut on a wooden table" },
+  "Čarobni recepti": { "en": "Magical recipes" },
+  "sa Butteria puterima": { "en": "with Butteria butters" }
 });

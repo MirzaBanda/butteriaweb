@@ -10,7 +10,7 @@ export interface LocalText { bs: string; en: string; }
 export interface Recipe { id: string; image?: string; title: LocalText; ingredients: LocalText; steps: LocalText; }
 
 /** Velika slika u sekciji "Otkrijte čarobne recepte" na početnoj */
-export const RECIPE_HERO_IMAGE = 'img/recepti/kasa-badem.jpg';
+export const RECIPE_HERO_IMAGE = 'img/recepti-hero.jpg'; // Unsplash (besplatna licenca): https://unsplash.com/photos/ZavNEhIrtxg
 
 export const RECIPES: Recipe[] = [
   {
