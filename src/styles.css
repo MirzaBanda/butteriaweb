@@ -394,5 +394,16 @@ h3{font-size:20px}
 @media(max-width:860px){.bt-story-grid{grid-template-columns:1fr;gap:36px}.bt-story-aside{position:static}}
 @media(max-width:520px){.bt-timeline:before{left:16px}.bt-timeline li{grid-template-columns:1fr;gap:8px;padding-left:40px}.bt-tl-mark{justify-self:start}.bt-timeline li:before{content:"";position:absolute;left:10px;top:9px;width:14px;height:14px;border-radius:50%;background:var(--brand)}}
 @media(prefers-reduced-motion:reduce){.bt-timeline li{animation:none}}
+.bt-process-lead{max-width:680px;line-height:1.7;color:var(--muted);margin:-4px 0 26px}
+.bt-process-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.bt-process-grid figure{margin:0}
+.bt-process-grid img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:20px;display:block;box-shadow:0 14px 30px rgba(60,35,20,.14)}
+.bt-process-grid figcaption{margin-top:10px;font-weight:600;color:var(--brand-dark);text-align:center}
+.bt-thank-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.bt-thank-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px;position:relative;box-shadow:0 8px 24px rgba(60,35,20,.06)}
+.bt-thank-card .heart{position:absolute;top:22px;right:24px;color:#c0604a;font-size:22px}
+.bt-thank-card h3{font-size:26px;margin:0 0 10px;color:var(--brand)}
+.bt-thank-card p{line-height:1.7}
+@media(max-width:720px){.bt-process-grid{grid-template-columns:1fr 1fr}.bt-process-grid figure:last-child{grid-column:1/-1}.bt-process-grid figure:last-child img{aspect-ratio:16/10}}
 @media print{.bt-header,.bt-footer,.bt-modal{display:none!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.pcard,.pcard-img img,.addbtn,.bt-hero-actions svg{transition:none}.bt-modal{animation:none}}

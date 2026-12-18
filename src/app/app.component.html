@@ -104,9 +104,22 @@
 
 <section class="bt-sec bt-story"><div class="bt-wrap bt-story-grid">
 <ol class="bt-timeline"><li *ngFor="let s of story; let i=index" [style.--i]="i"><span class="bt-tl-mark">{{t(s.mark)}}</span><div><h3>{{t(s.title)}}</h3><p>{{t(s.text)}}</p></div></li></ol>
-<aside class="bt-story-aside"><figure class="bt-story-photo"><img src="img/o-nama-prve-tegle.jpg" [alt]="tr('Prve tegle kikiriki i lješnjak putera')" loading="lazy" width="1400" height="935"><figcaption>{{tr('Iz naših početaka: kikiriki i lješnjak.')}}</figcaption></figure>
+<aside class="bt-story-aside"><figure class="bt-story-photo"><img src="img/o-nama-prve-tegle.jpg" [alt]="tr('Prve tegle kikiriki i lješnjak putera pod imenom Bonsai Natural')" loading="lazy" width="1400" height="935"><figcaption>{{tr('Naše prve tegle, još pod imenom Bonsai Natural.')}}</figcaption></figure>
 <blockquote class="bt-story-quote">„{{t(storyOutro)}}“<cite>{{tr('Porodica Butteria')}}</cite></blockquote></aside>
 </div></section>
+<section class="bt-sec bt-beige bt-process"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Puterizacija')}}</div><h2>{{tr('Kamen, plod i strpljenje')}}</h2>
+<p class="bt-process-lead">{{tr('Kameni mlin satima melje plod dok iz njega ne poteče gladak, sjajan puter. Bez dodanog ulja, samo plod i vrijeme.')}}</p>
+<div class="bt-process-grid">
+<figure><img src="img/proces-mlin.jpg" [alt]="tr('Sipanje samljevenog ploda u kameni mlin')" loading="lazy" width="800" height="800"><figcaption>{{tr('1. Plod ide u kameni mlin')}}</figcaption></figure>
+<figure><img src="img/proces-kikiriki.jpg" [alt]="tr('Kremasti kikiriki puter u kamenom mlinu')" loading="lazy" width="636" height="1000"><figcaption>{{tr('2. Kamen ga polako pretvara u krem')}}</figcaption></figure>
+<figure><img src="img/proces-cokolada.jpg" [alt]="tr('Puter s čokoladom u kamenom mlinu')" loading="lazy" width="667" height="1000"><figcaption>{{tr('3. Kombinacije s čokoladom i kakaom')}}</figcaption></figure>
+</div></div></section>
+
+<section class="bt-sec bt-thanks-sec"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Hvala')}}</div><h2>{{tr('Ljudi koji su nas pogurali')}}</h2>
+<p class="bt-process-lead">{{tr('Mali biznis ne raste sam. Od srca hvala organizacijama koje su prepoznale našu ideju i pomogle da tegla postane brend.')}}</p>
+<div class="bt-thank-cards"><div class="bt-thank-card" *ngFor="let f of storyThanks"><span class="heart" aria-hidden="true">♥</span><h3>{{f.name}}</h3><p>{{t(f.text)}}</p></div></div>
+</div></section>
+
 <section class="bt-sec bt-beige"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Zašto Butteria')}}</div><h2>{{tr('Jednostavno, a drugačije')}}</h2>
 <div class="bt-cards"><div class="bt-card"><div class="num">01</div><h3>{{tr('Uvijek svježe')}}</h3><p>{{tr('Puter pravimo po narudžbi, tek kad ga naručite. Ne držimo velike zalihe na skladištu, pa u teglu stiže svježe samljeven plod, bez čekanja na polici.')}}</p></div>
 <div class="bt-card"><div class="num">02</div><h3>{{tr('Kameni mlin')}}</h3><p>{{tr('Mljevemo na kamenom mlinu, nekomercijalnoj mašini koja radi polako i nježno. Zato su naši puteri glatki, mirisni i s karakterom koji se ne dobije industrijski.')}}</p></div>

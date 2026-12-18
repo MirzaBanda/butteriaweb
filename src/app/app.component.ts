@@ -6,7 +6,7 @@ import { FEATURED_PRODUCTS } from './featured';
 import { LOCATIONS, MY_MAPS_EMBED_URL, PICKUP } from './locations';
 import { MUNICIPALITIES, Municipality, plain } from './municipalities';
 import { RAW_RECIPES, JAR_NET } from './sirovine';
-import { STORY, STORY_TITLE, STORY_LEAD, STORY_OUTRO } from './story';
+import { STORY, STORY_TITLE, STORY_LEAD, STORY_OUTRO, STORY_THANKS } from './story';
 import { butterColor } from './colors';
 import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -48,7 +48,7 @@ const blankSettings = () => ({shopName:'Butteria',shopEmail:'',shippingPrice:nul
 export class AppComponent implements OnInit, OnDestroy {
   readonly reviews = REVIEWS;
   readonly recipes = RECIPES;
-  readonly story = STORY; readonly storyTitle = STORY_TITLE; readonly storyLead = STORY_LEAD; readonly storyOutro = STORY_OUTRO;
+  readonly story = STORY; readonly storyTitle = STORY_TITLE; readonly storyLead = STORY_LEAD; readonly storyOutro = STORY_OUTRO; readonly storyThanks = STORY_THANKS;
   readonly recipeHeroImage = RECIPE_HERO_IMAGE;
   readonly locations = LOCATIONS;
   readonly sizeKeys = SIZES;

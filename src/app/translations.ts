@@ -572,5 +572,17 @@ Object.assign(translations, {
   "Svaka tegla prolazi kroz naše ruke.": { "en": "Every jar passes through our hands." },
   "Prve tegle kikiriki i lješnjak putera": { "en": "Early jars of peanut and hazelnut butter" },
   "Iz naših početaka: kikiriki i lješnjak.": { "en": "From our early days: peanut and hazelnut." },
-  "Porodica Butteria": { "en": "The Butteria family" }
+  "Porodica Butteria": { "en": "The Butteria family" },
+  "Naše prve tegle, još pod imenom Bonsai Natural.": { "en": "Our first jars, still under the name Bonsai Natural." },
+  "Prve tegle kikiriki i lješnjak putera pod imenom Bonsai Natural": { "en": "Early jars of peanut and hazelnut butter under the name Bonsai Natural" },
+  "Kamen, plod i strpljenje": { "en": "Stone, nuts and patience" },
+  "Kameni mlin satima melje plod dok iz njega ne poteče gladak, sjajan puter. Bez dodanog ulja, samo plod i vrijeme.": { "en": "The stone mill grinds the nuts for hours until smooth, glossy butter flows out. No added oil, just nuts and time." },
+  "Sipanje samljevenog ploda u kameni mlin": { "en": "Pouring ground nuts into the stone mill" },
+  "Kremasti kikiriki puter u kamenom mlinu": { "en": "Creamy peanut butter in the stone mill" },
+  "Puter s čokoladom u kamenom mlinu": { "en": "Chocolate nut butter in the stone mill" },
+  "1. Plod ide u kameni mlin": { "en": "1. The nuts go into the stone mill" },
+  "2. Kamen ga polako pretvara u krem": { "en": "2. The stone slowly turns them into cream" },
+  "3. Kombinacije s čokoladom i kakaom": { "en": "3. Blends with chocolate and cocoa" },
+  "Ljudi koji su nas pogurali": { "en": "Those who helped us grow" },
+  "Mali biznis ne raste sam. Od srca hvala organizacijama koje su prepoznale našu ideju i pomogle da tegla postane brend.": { "en": "A small business doesn't grow alone. Heartfelt thanks to the organisations that recognised our idea and helped a jar become a brand." }
 });
