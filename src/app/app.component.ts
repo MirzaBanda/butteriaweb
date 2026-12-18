@@ -18,8 +18,8 @@ import { ApiService, errorText } from './api';
 interface Product { id:string; name:string; description:string; price:number; imageUrl?:string|null; isActive:boolean; weightGrams?:number|null; ingredients?:string|null; allergens?:string|null; }
 /** Jedan puter (isti naziv) sa svim veličinama tegle (npr. 200 g i 650 g). Svaka veličina je zaseban proizvod na serveru. */
 interface ProductGroup { key:string; name:string; variants:Product[]; }
-interface Settings { shopName:string; shopEmail?:string|null; currency:string; shippingPrice:number|null; freeShippingFrom:number|null; minimumOrderAmount:number|null; deliveryDaysMin:number|null; deliveryDaysMax:number|null; cashOnDelivery:boolean; isActive:boolean; }
-interface Item { productName:string; quantity:number; unitPrice:number; }
+interface Settings { shopName:string; shopEmail?:string|null; currency:string; shippingPrice:number|null; shippingPriceHeavy?:number|null; heavyFromKg?:number|null; freeShippingFrom:number|null; minimumOrderAmount:number|null; deliveryDaysMin:number|null; deliveryDaysMax:number|null; cashOnDelivery:boolean; isActive:boolean; }
+interface Item { productName:string; quantity:number; unitPrice:number; weightGrams?:number|null; }
 interface MixRow { name:string; s200:number; s650:number; kg:number; revenue:number; }
 interface Order { id:string; customerName:string; customerPhone:string; customerEmail?:string; address:string; city?:string; postalCode?:string; note?:string; total:number; shippingPrice:number; status:string; createdAtUtc:string; estimatedDeliveryDate?:string; trackingNumber?:string; items:Item[]; }
 type View = 'home'|'shop'|'recepti'|'o-nama'|'korpa';
@@ -42,7 +42,7 @@ const SHOP_EMAIL = 'butteriabih@gmail.com';
 const blankCheckout = () => ({customerName:'',customerPhone:'',customerEmail:'',address:'',city:'',postalCode:'',note:''});
 const blankSize = (enabled:boolean):SizeDraft => ({enabled,wasActive:false,id:null,price:null,imageUrl:'',file:null});
 const blankProduct = () => ({name:'',description:'',ingredients:'',allergens:'',isActive:true,sizes:{s200:blankSize(true),s650:blankSize(true)} as Record<SizeKey,SizeDraft>});
-const blankSettings = () => ({shopName:'Butteria',shopEmail:'',shippingPrice:null as number|null,freeShippingFrom:null as number|null,minimumOrderAmount:0,deliveryDaysMin:2,deliveryDaysMax:5,isActive:false});
+const blankSettings = () => ({shopName:'Butteria',shopEmail:'',shippingPrice:null as number|null,freeShippingFrom:null as number|null,minimumOrderAmount:0,deliveryDaysMin:5,deliveryDaysMax:7,isActive:false,shippingPriceHeavy:null as number|null,heavyFromKg:10 as number|null});
 
 @Component({selector:'app-root',standalone:true,imports:[CommonModule,FormsModule,EmailEditorComponent],templateUrl:'./app.component.html'})
 export class AppComponent implements OnInit, OnDestroy {
@@ -110,6 +110,7 @@ export class AppComponent implements OnInit, OnDestroy {
   mixColor(name:string){return butterColor(name);}
   /** Veličina stavke: po nazivu i cijeni (oba pakovanja imaju isti naziv). */
   private itemSize(it:Item):SizeKey{
+    if(it.weightGrams)return it.weightGrams>400?'s650':'s200';
     const c=this.adminProducts.filter(p=>norm(p.name)===norm(it.productName));
     if(!c.length)return /650/.test(it.productName)?'s650':'s200';
     const best=c.reduce((a,b)=>Math.abs(b.price-it.unitPrice)<Math.abs(a.price-it.unitPrice)?b:a);
@@ -208,7 +209,12 @@ export class AppComponent implements OnInit, OnDestroy {
   delivery:'post'|'pickup'='post';
   get weightGrams(){return this.cartProducts.reduce((n,p)=>n+(slotOf(p)==='s650'?1000:350)*this.quantity(p),0)+(this.cartCount?350:0);}
   get weightKg(){return Math.round(this.weightGrams/100)/10;}
-  get shipping():number|null{if(this.delivery==='pickup')return 0;const w=this.weightGrams;return w<=10000?10:15;}
+  get shipping():number|null{if(this.delivery==='pickup')return 0;return this.weightGrams<=this.heavyLimit?this.priceLight:this.priceHeavy;}
+  /* Novi server šalje cijene dostave u postavkama; stari ne, pa vrijede 10/15 KM. */
+  private get newShipping(){return this.settings?.shippingPriceHeavy!=null;}
+  get priceLight(){return this.newShipping?Number(this.settings!.shippingPrice??10):10;}
+  get priceHeavy(){return this.newShipping?Number(this.settings!.shippingPriceHeavy):15;}
+  get heavyLimit(){return (this.newShipping?Number(this.settings!.heavyFromKg??10):10)*1000;}
   get total(){return this.subtotal+(this.shipping??0);}
   get canCheckout(){return !!this.settings?.isActive&&this.settings.cashOnDelivery&&this.cartCount>0;}
   setDelivery(d:'post'|'pickup'){this.delivery=d;this.error='';}
@@ -224,7 +230,7 @@ export class AppComponent implements OnInit, OnDestroy {
       if(!/^\d{5}$/.test(c.postalCode.trim()))m.push('postalCode');}
     return m;}
   bad(f:string){return this.tried&&this.missing.includes(f);}
-  shippingFor(d:'post'|'pickup'){if(d==='pickup')return this.tr('Besplatno');const w=this.weightGrams;return w<=10000?'10 KM':'15 KM';}
+  shippingFor(d:'post'|'pickup'){if(d==='pickup')return this.tr('Besplatno');const w=this.weightGrams;return (w<=this.heavyLimit?this.priceLight:this.priceHeavy)+' KM';}
 
   /* Općina: prijedlozi dok kupac kuca, poštanski broj se sam upiše. */
   muniOpen=false; muniActive=0;
@@ -264,7 +270,7 @@ export class AppComponent implements OnInit, OnDestroy {
     const body={customerName:c.customerName.trim(),customerPhone:c.customerPhone.trim(),customerEmail:c.customerEmail.trim(),
       address:pickup?'LIČNO PREUZIMANJE – '+PICKUP.address:c.address.trim(),
       city:pickup?PICKUP.city:c.city.trim(),postalCode:pickup?PICKUP.postalCode:c.postalCode.trim(),
-      note:info+(c.note.trim()?'\n\nNapomena kupca: '+c.note.trim():''),items};
+      note:info+(c.note.trim()?'\n\nNapomena kupca: '+c.note.trim():''),deliveryMethod:this.delivery,items};
     const shownTotal=ship===null?null:this.total;
     // Email je neobavezan. Ako ga server ipak traži, potvrda ide na email radnje.
     type Res={id:string;total:number;estimatedDeliveryDate?:string;emailSent:boolean};
@@ -291,7 +297,7 @@ export class AppComponent implements OnInit, OnDestroy {
     const [products,orders]=await Promise.all([firstValueFrom(this.api.get<Product[]>('/api/admin/shop/products')),firstValueFrom(this.api.get<Order[]>('/api/admin/shop/orders'))]);
     this.adminProducts=products;this.adminGroups=groupProducts(products);this.orders=orders;
     // Besplatna dostava i minimalna narudžba su ukinute: uvijek šaljemo null / 0.
-    try{const s=await firstValueFrom(this.api.get<Settings>('/api/admin/shop/settings'));this.settingsDraft={shopName:s.shopName,shopEmail:s.shopEmail??'',shippingPrice:s.shippingPrice,freeShippingFrom:null,minimumOrderAmount:0,deliveryDaysMin:s.deliveryDaysMin??2,deliveryDaysMax:s.deliveryDaysMax??5,isActive:s.isActive};}catch(e){if((e as {status?:number}).status!==404)throw e;}
+    try{const s=await firstValueFrom(this.api.get<Settings>('/api/admin/shop/settings'));this.settingsDraft={shopName:s.shopName,shopEmail:s.shopEmail??'',shippingPrice:s.shippingPrice,freeShippingFrom:null,minimumOrderAmount:0,deliveryDaysMin:s.deliveryDaysMin??5,deliveryDaysMax:s.deliveryDaysMax??7,isActive:s.isActive,shippingPriceHeavy:s.shippingPriceHeavy??null,heavyFromKg:s.heavyFromKg??10};}catch(e){if((e as {status?:number}).status!==404)throw e;}
   }catch(e){if([401,403].includes((e as {status?:number}).status??0))this.logout();this.adminError=errorText(e);}}
   sizeActive(g:ProductGroup){return g.variants.some(v=>v.isActive);}
   edit(g:ProductGroup){

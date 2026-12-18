@@ -588,5 +588,8 @@ Object.assign(translations, {
   "Smoothie zdjele s bananom, granolom i kokosom na drvenom stolu": { "en": "Smoothie bowls with banana, granola and coconut on a wooden table" },
   "Čarobni recepti": { "en": "Magical recipes" },
   "sa Butteria puterima": { "en": "with Butteria butters" },
-  "Naša adresa na Google Maps": { "en": "Our address on Google Maps" }
+  "Naša adresa na Google Maps": { "en": "Our address on Google Maps" },
+  "Brza pošta do": { "en": "Express post up to" },
+  "Brza pošta preko": { "en": "Express post over" },
+  "Granica težine (kg)": { "en": "Weight limit (kg)" }
 });

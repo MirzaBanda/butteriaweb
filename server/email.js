@@ -1,0 +1,78 @@
+'use strict';
+/* Slanje emailova preko Brevo (brevo.com, besplatno do 300 emailova dnevno).
+   Na Renderu postaviti: BREVO_API_KEY, EMAIL_FROM (potvrđena adresa u Brevu), EMAIL_FROM_NAME.
+   Bez ključa se emailovi jednostavno ne šalju (narudžba svejedno prolazi). */
+const { query } = require('./db');
+
+const TOKENS = ['customerName', 'customerEmail', 'phone', 'orderId', 'items', 'shipping', 'total', 'deliveryMethod',
+  'address', 'weight', 'note', 'deliveryInfo', 'estimatedDeliveryDate', 'trackingNumber', 'shopName'];
+
+function emailSettings() {
+  return {
+    senderName: process.env.EMAIL_FROM_NAME || 'Butteria',
+    senderEmail: process.env.EMAIL_FROM || '',
+    replyToEmail: process.env.EMAIL_REPLY_TO || process.env.EMAIL_FROM || '',
+    isEnabled: !!(process.env.BREVO_API_KEY && process.env.EMAIL_FROM)
+  };
+}
+
+const km = n => Number(n).toFixed(2).replace('.', ',') + ' KM';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtDate = d => d ? String(d).slice(0, 10).split('-').reverse().join('.') + '.' : '';
+
+function values(o, settings) {
+  const pickup = o.deliveryMethod === 'pickup';
+  return {
+    customerName: o.customerName, customerEmail: o.customerEmail || '—', phone: o.customerPhone,
+    orderId: o.id, shopName: settings.shopName || 'Butteria',
+    items: o.items.map(i => `• ${i.quantity} × ${i.productName}${i.weightGrams ? ' ' + i.weightGrams + ' g' : ''} – ${km(i.unitPrice * i.quantity)}`).join('\n'),
+    shipping: pickup ? 'besplatno (lično preuzimanje)' : km(o.shippingPrice), total: km(o.total),
+    deliveryMethod: pickup ? 'Lično preuzimanje – Huseina Đoze 130, Sarajevo' : 'Brza pošta',
+    address: pickup ? 'Lično preuzimanje' : `${o.address}, ${o.postalCode} ${o.city}`,
+    weight: (o.weightGrams / 1000).toFixed(2).replace('.', ',') + ' kg', note: o.note || '—',
+    deliveryInfo: pickup ? `Javit ćemo ti se telefonom, WhatsAppom ili Viberom kad narudžba bude spremna za preuzimanje (${settings.deliveryDaysMin}–${settings.deliveryDaysMax} dana).`
+      : `Očekivana dostava: ${settings.deliveryDaysMin}–${settings.deliveryDaysMax} dana (uračunata izrada svježeg putera).`,
+    estimatedDeliveryDate: fmtDate(o.estimatedDeliveryDate), trackingNumber: o.trackingNumber || '—'
+  };
+}
+const fill = (text, v) => text.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in v ? String(v[k]) : m));
+
+function html(body, tpl) {
+  const color = /^#[0-9a-f]{3,8}$/i.test(tpl.primary_color || '') ? tpl.primary_color : '#84461f';
+  const logo = tpl.logo_url && /^https:\/\//.test(tpl.logo_url) ? `<img src="${esc(tpl.logo_url)}" alt="Butteria" style="max-height:48px;margin-bottom:16px">` : `<div style="font:700 26px Georgia,serif;color:${color};margin-bottom:16px">Butteria</div>`;
+  return `<!doctype html><html><body style="margin:0;background:#f7f2ec;padding:24px;font-family:Arial,sans-serif;color:#2c2420">
+<div style="max-width:560px;margin:auto;background:#fff;border-radius:14px;padding:28px;border-top:6px solid ${color}">${logo}
+<div style="font-size:15px;line-height:1.6">${esc(body).replace(/\n/g, '<br>')}</div></div>
+<p style="text-align:center;font-size:12px;color:#8a7a6e">Butteria · butteria.ba · +387 62 550 007</p></body></html>`;
+}
+
+async function send(to, subject, text, tpl) {
+  const s = emailSettings();
+  if (!s.isEnabled || !to) return false;
+  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ sender: { name: s.senderName, email: s.senderEmail }, to: [{ email: to }], replyTo: s.replyToEmail ? { email: s.replyToEmail } : undefined, subject, textContent: text, htmlContent: html(text, tpl) }),
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!r.ok) { console.error('Brevo', r.status, (await r.text()).slice(0, 300)); return false; }
+  return true;
+}
+
+/** Pošalji email iz predloška. to = null → na email radnje. Greške ne ruše narudžbu. */
+async function sendTemplate(type, order, settings, to) {
+  try {
+    const { rows } = await query('select * from email_templates where template_type = $1', [type]);
+    if (!rows[0]) return false;
+    const v = values(order, settings);
+    return await send(to, fill(rows[0].subject, v), fill(rows[0].body_text, v), rows[0]);
+  } catch (e) { console.error('email', type, e.message); return false; }
+}
+
+const SAMPLE = {
+  id: '1001', customerName: 'Amra Hodžić', customerEmail: 'amra@example.com', customerPhone: '061 234 567', deliveryMethod: 'post',
+  address: 'Zmaja od Bosne 12', city: 'Sarajevo – Novo Sarajevo', postalCode: '71000', note: 'Zvono 3', weightGrams: 1700,
+  items: [{ productName: 'Badem puter', weightGrams: 650, quantity: 1, unitPrice: 27.5 }, { productName: 'Kikiriki puter', weightGrams: 200, quantity: 2, unitPrice: 5.5 }],
+  shippingPrice: 10, total: 48.5, estimatedDeliveryDate: null, trackingNumber: 'RR123456789BA'
+};
+module.exports = { TOKENS, emailSettings, sendTemplate, values, SAMPLE };

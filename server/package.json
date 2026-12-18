@@ -1,0 +1,10 @@
+{
+  "name": "butteria-server",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Butteria web shop backend (narudžbe, proizvodi, admin) + posluživanje stranice",
+  "main": "index.js",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node index.js" },
+  "dependencies": { "pg": "^8.13.1" }
+}
