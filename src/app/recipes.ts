@@ -14,6 +14,13 @@ export const RECIPE_HERO_IMAGE = 'img/recepti/kasa-badem.jpg';
 
 export const RECIPES: Recipe[] = [
   {
+    id: 'smoothie-banana-kikiriki',
+    image: 'img/recepti/smoothie-banana-kikiriki.jpg',
+    title: { bs: 'Banana smoothie s kikiriki puterom', en: 'Banana smoothie with peanut butter' },
+    ingredients: { bs: '1 zrela banana (smrznuta za gušći smoothie), 1–2 žlice Butteria kikiriki putera, 250 ml mlijeka po izboru, 2–3 kocke leda, prstohvat cimeta, po želji kašičica meda i malo mljevenog lana za posipanje.', en: '1 ripe banana (frozen for a thicker smoothie), 1–2 tablespoons Butteria peanut butter, 250 ml milk of your choice, 2–3 ice cubes, a pinch of cinnamon, optionally a teaspoon of honey and some ground flaxseed to sprinkle.' },
+    steps: { bs: 'Bananu, kikiriki puter, mlijeko, led i cimet stavite u blender i miksajte oko minutu, dok ne postane glatko i kremasto. Kašikom kikiriki putera premažite unutrašnjost čaše tako da se slije niz rub, pa ulijte smoothie. Ukrasite kriškama banane, pospite mljevenim lanom i odmah poslužite.', en: 'Put the banana, peanut butter, milk, ice and cinnamon in a blender and blend for about a minute until smooth and creamy. Swirl a spoonful of peanut butter around the inside of the glass so it runs down the side, then pour in the smoothie. Top with banana slices, sprinkle with ground flaxseed and serve straight away.' }
+  },
+  {
     id: 'dorucak-badem',
     image: 'img/recepti/kasa-badem.jpg',
     title: { bs: 'Doručak s puterom od badema', en: 'Breakfast with almond butter' },
