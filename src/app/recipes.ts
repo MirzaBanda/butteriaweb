@@ -114,20 +114,8 @@ export const RECIPES: Recipe[] = [
   {
     id: 'dorucak-badem',
     image: 'img/recepti/kasa-badem.jpg',
-    title: { bs: 'Doručak s puterom od badema', en: 'Breakfast with almond butter' },
-    ingredients: { bs: 'kriška kvalitetnog hljeba ili zobena kaša, 1 žlica putera od badema, banana.', en: 'a slice of good bread or oatmeal, 1 tablespoon almond butter, a banana.' },
-    steps: { bs: 'Namažite puter na hljeb ili ga umiješajte u toplu kašu i dodajte narezanu bananu.', en: 'Spread the butter on bread or stir it into warm porridge and add sliced banana.' }
-  },
-  {
-    id: 'kuglice-ljesnjak-kakao',
-    title: { bs: 'Kuglice od lješnjak + kakao putera', en: 'Hazelnut + cocoa butter bites' },
-    ingredients: { bs: '4 žlice lješnjak + kakao putera, 100 g zobenih pahuljica, 2 žlice meda, prstohvat cimeta.', en: '4 tablespoons hazelnut + cocoa butter, 100 g rolled oats, 2 tablespoons honey, a pinch of cinnamon.' },
-    steps: { bs: 'Sve izmiješajte, oblikujte male kuglice i ohladite pola sata u frižideru.', en: 'Mix everything, shape small balls and chill for half an hour in the fridge.' }
-  },
-  {
-    id: 'smoothie-indijski-orah',
-    title: { bs: 'Smoothie s puterom od indijskog oraha', en: 'Cashew butter smoothie' },
-    ingredients: { bs: '1 smrznuta banana, 1 žlica putera od indijskog oraha, 200 ml mlijeka po izboru.', en: '1 frozen banana, 1 tablespoon cashew butter, 200 ml milk of your choice.' },
-    steps: { bs: 'Sve izmiksajte dok ne postane glatko i kremasto.', en: 'Blend until smooth and creamy.' }
+    title: { bs: 'Kremasta zobena kaša s puterom od badema, bananom i malinama', en: 'Creamy almond butter oatmeal with banana and raspberries' },
+    ingredients: { bs: 'Za 2 porcije: 480 ml vode, 90 g (1 šolja) zobenih pahuljica, 1 kašičica vanilije, 4 žlice (oko 65 g) Butteria badem putera. Karamelizovana banana (po želji): 1 žlica kokosovog ulja, 1 srednja banana (zrela, ali čvrsta), 2 kašičice smeđeg šećera. Za preliv: šaka svježih ili smrznutih malina, nekoliko kolutova svježe banane, žlica sjeckanih badema ili sjemenki, još malo badem putera, javorov sirup ili med i malo mlijeka po izboru.', en: 'Serves 2: 480 ml water, 90 g (1 cup) rolled oats, 1 tsp vanilla, 4 tbsp (about 65 g) Butteria almond butter. Caramelised banana (optional): 1 tbsp coconut oil, 1 medium banana (ripe but firm), 2 tsp brown sugar. Topping: a handful of fresh or frozen raspberries, a few fresh banana slices, 1 tbsp chopped almonds or seeds, extra almond butter, maple syrup or honey and a splash of milk.' },
+    steps: { bs: 'Vodu, pahuljice i vaniliju stavite u šerpicu i pustite da provri, zatim smanjite vatru, poklopite i kuhajte 10 minuta. Dodajte badem puter, žustro miješajte jednu minutu, pa kuhajte još 3–4 minute dok pahuljice ne omekšaju i kaša ne postane kremasta. Dok se kaša kuha, po želji karamelizujte bananu: na kokosovom ulju na jačoj vatri pržite kolutove banane posute smeđim šećerom 1–2 minute sa svake strane, dok ne porumene. Za potpuno glatku kašu možete je kratko izmiksati. Podijelite je u dvije zdjele, poredajte bananu (karamelizovanu ili svježu) i maline, pospite sjeckanim bademima i prelijte s još malo badem putera, sirupa ili meda. Ako vam je kaša pregusta, dodajte malo mlijeka. Umjesto badem putera možete koristiti i Butteria lješnjak ili indijski orah puter.', en: 'Bring the water, oats and vanilla to the boil in a small pot, then lower the heat, cover and simmer for 10 minutes. Add the almond butter, stir briskly for a minute, then cook 3–4 minutes more until the oats are soft and creamy. While the oats cook, caramelise the banana if you like: fry slices sprinkled with brown sugar in the coconut oil over medium-high heat for 1–2 minutes per side until golden. For a completely smooth oatmeal, give it a quick blend. Divide between two bowls, add the banana (caramelised or fresh) and raspberries, sprinkle with chopped almonds and drizzle with more almond butter, syrup or honey. Thin with a splash of milk if it is too thick. Butteria hazelnut or cashew butter work too.' }
   }
 ];
