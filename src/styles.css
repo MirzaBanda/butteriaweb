@@ -373,5 +373,26 @@ h3{font-size:20px}
 .bt-mix tr.grand td{font-weight:700;border-top:2px solid var(--line)}
 @media(max-width:620px){.bt-mix-bar{grid-template-columns:1fr 70px}.bt-mix-track{grid-column:1/-1;order:3}}
 @media print{body.printing-sales-report .bt-mix-bars,body.printing-sales-report .bt-mix-track{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+/* ---------- O nama: naša priča ---------- */
+.bt-story-intro .button{margin-top:22px}
+.bt-story-photo{margin:0;position:relative}
+.bt-story-photo img{width:100%;height:auto;display:block;border-radius:22px;box-shadow:0 18px 40px rgba(60,35,20,.16)}
+.bt-story-photo figcaption{font-family:var(--script);font-size:24px;color:var(--brand);margin-top:10px;text-align:center}
+.bt-story-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;align-items:start}
+.bt-story-aside{position:sticky;top:110px;display:grid;gap:28px}
+.bt-timeline{list-style:none;margin:0;padding:0;position:relative}
+.bt-timeline:before{content:"";position:absolute;left:58px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--brand),#e2cdb8)}
+.bt-timeline li{display:grid;grid-template-columns:118px 1fr;gap:22px;padding:0 0 34px;position:relative;animation:btStoryIn .6s ease both;animation-delay:calc(var(--i) * 80ms)}
+.bt-timeline li:last-child{padding-bottom:0}
+.bt-tl-mark{justify-self:center;position:relative;z-index:1;background:var(--surface);border:2px solid var(--brand);color:var(--brand);border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px;text-align:center;line-height:1.2;max-width:118px}
+.bt-timeline li:last-child .bt-tl-mark{background:var(--brand);color:#fff}
+.bt-timeline h3{font-size:24px;margin:2px 0 8px}
+.bt-timeline p{line-height:1.75;color:var(--ink)}
+.bt-story-quote{margin:0;padding:24px 26px;border-radius:18px;background:var(--beige);font-family:var(--head);font-size:22px;line-height:1.45;color:var(--brand-dark)}
+.bt-story-quote cite{display:block;margin-top:10px;font-family:var(--script);font-style:normal;font-size:24px;color:var(--brand)}
+@keyframes btStoryIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:860px){.bt-story-grid{grid-template-columns:1fr;gap:36px}.bt-story-aside{position:static}}
+@media(max-width:520px){.bt-timeline:before{left:16px}.bt-timeline li{grid-template-columns:1fr;gap:8px;padding-left:40px}.bt-tl-mark{justify-self:start}.bt-timeline li:before{content:"";position:absolute;left:10px;top:9px;width:14px;height:14px;border-radius:50%;background:var(--brand)}}
+@media(prefers-reduced-motion:reduce){.bt-timeline li{animation:none}}
 @media print{.bt-header,.bt-footer,.bt-modal{display:none!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.pcard,.pcard-img img,.addbtn,.bt-hero-actions svg{transition:none}.bt-modal{animation:none}}

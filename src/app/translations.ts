@@ -565,5 +565,12 @@ Object.assign(translations, {
   "Tegle 650 g + poklopci": { "en": "650 g jars + lids" },
   "Etikete": { "en": "Labels" },
   "Paketi za brzu poštu": { "en": "Express post parcels" },
-  "Nema novih narudžbi za proizvodnju.": { "en": "No new orders to produce." }
+  "Nema novih narudžbi za proizvodnju.": { "en": "No new orders to produce." },
+  "Naša priča": { "en": "Our story" },
+  "Probaj naše putere": { "en": "Try our butters" },
+  "Butteria u radionici, s teglom putera": { "en": "Butteria in the workshop, holding a jar of butter" },
+  "Svaka tegla prolazi kroz naše ruke.": { "en": "Every jar passes through our hands." },
+  "Prve tegle kikiriki i lješnjak putera": { "en": "Early jars of peanut and hazelnut butter" },
+  "Iz naših početaka: kikiriki i lješnjak.": { "en": "From our early days: peanut and hazelnut." },
+  "Porodica Butteria": { "en": "The Butteria family" }
 });

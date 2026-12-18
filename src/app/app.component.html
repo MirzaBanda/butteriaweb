@@ -95,13 +95,18 @@
 
 <!-- ================= O NAMA ================= -->
 <ng-container *ngIf="view==='o-nama'">
-<section class="bt-page-head"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('O nama')}}</div><h1>{{tr('Mali biznis, polagan proces')}}</h1></div></section>
-<section class="bt-sec bt-sec-top0"><div class="bt-wrap bt-feature-split">
-<div class="bt-feature-text"><p class="lead">{{tr('Butteria je mali biznis posvećen proizvodnji putera od orašastih plodova.')}}</p>
+<section class="bt-page-head"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Naša priča')}}</div><h1>{{t(storyTitle)}}</h1></div></section>
+<section class="bt-sec bt-sec-top0"><div class="bt-wrap bt-feature-split bt-story-intro">
+<div class="bt-feature-text"><p class="lead">{{t(storyLead)}}</p>
 <p>{{tr('U naše čiste putere ide samo plod, bez dodanog ulja, soli i drugih namirnica. Ono što stoji na etiketi je ono što je u tegli.')}}</p>
-<p>{{tr('Za proizvodnju koristimo kameni mlin. Proces puterizacije je dugotrajan, ali upravo zato na kraju dobijamo glatku, jedinstvenu teksturu koju je teško postići na drugi način.')}}</p>
-<p>{{tr('Uz čiste putere pravimo i kombinacije s čokoladom, kakaom, cimetom i vanilijom, za one koji vole nešto slađe.')}}</p></div>
-<div class="bt-feature-img"><img src="img/susam-200.jpg" [alt]="tr('Tegle Butteria putera')" loading="lazy" width="800" height="800"></div></div></section>
+<a class="button" href="#shop">{{tr('Probaj naše putere')}} →</a></div>
+<figure class="bt-feature-img bt-story-photo"><img src="img/o-nama-radionica.jpg" [alt]="tr('Butteria u radionici, s teglom putera')" loading="lazy" width="745" height="593"><figcaption>{{tr('Svaka tegla prolazi kroz naše ruke.')}}</figcaption></figure></div></section>
+
+<section class="bt-sec bt-story"><div class="bt-wrap bt-story-grid">
+<ol class="bt-timeline"><li *ngFor="let s of story; let i=index" [style.--i]="i"><span class="bt-tl-mark">{{t(s.mark)}}</span><div><h3>{{t(s.title)}}</h3><p>{{t(s.text)}}</p></div></li></ol>
+<aside class="bt-story-aside"><figure class="bt-story-photo"><img src="img/o-nama-prve-tegle.jpg" [alt]="tr('Prve tegle kikiriki i lješnjak putera')" loading="lazy" width="1400" height="935"><figcaption>{{tr('Iz naših početaka: kikiriki i lješnjak.')}}</figcaption></figure>
+<blockquote class="bt-story-quote">„{{t(storyOutro)}}“<cite>{{tr('Porodica Butteria')}}</cite></blockquote></aside>
+</div></section>
 <section class="bt-sec bt-beige"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Zašto Butteria')}}</div><h2>{{tr('Jednostavno, a drugačije')}}</h2>
 <div class="bt-cards"><div class="bt-card"><div class="num">01</div><h3>{{tr('Uvijek svježe')}}</h3><p>{{tr('Puter pravimo po narudžbi, tek kad ga naručite. Ne držimo velike zalihe na skladištu, pa u teglu stiže svježe samljeven plod, bez čekanja na polici.')}}</p></div>
 <div class="bt-card"><div class="num">02</div><h3>{{tr('Kameni mlin')}}</h3><p>{{tr('Mljevemo na kamenom mlinu, nekomercijalnoj mašini koja radi polako i nježno. Zato su naši puteri glatki, mirisni i s karakterom koji se ne dobije industrijski.')}}</p></div>
