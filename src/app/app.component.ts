@@ -162,6 +162,18 @@ export class AppComponent implements OnInit, OnDestroy {
   get total(){return this.subtotal+(this.shipping??0);}
   get canCheckout(){return !!this.settings?.isActive&&this.settings.cashOnDelivery&&this.cartCount>0;}
   setDelivery(d:'post'|'pickup'){this.delivery=d;this.error='';}
+  /* Obavezno: sve osim emaila i napomene. Razmaci se ne računaju. */
+  tried=false;
+  get missing():string[]{const c=this.checkout,m:string[]=[];
+    if(c.customerName.trim().length<3)m.push('name');
+    if(c.customerPhone.replace(/\D/g,'').length<6)m.push('phone');
+    if(c.customerEmail.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.customerEmail.trim()))m.push('email');
+    if(this.delivery==='post'){
+      if(c.address.trim().length<3)m.push('address');
+      if(c.city.trim().length<2)m.push('city');
+      if(!/^\d{5}$/.test(c.postalCode.trim()))m.push('postalCode');}
+    return m;}
+  bad(f:string){return this.tried&&this.missing.includes(f);}
   shippingFor(d:'post'|'pickup'){if(d==='pickup')return this.tr('Besplatno');const w=this.weightGrams;return w<=10000?'10 KM':'15 KM';}
 
   /* Općina: prijedlozi dok kupac kuca, poštanski broj se sam upiše. */
@@ -188,7 +200,9 @@ export class AppComponent implements OnInit, OnDestroy {
     this.products=await firstValueFrom(this.api.get<Product[]>(this.base+'/products'));
     try{this.settings=await firstValueFrom(this.api.get<Settings>(this.base+'/settings'));}catch(e){this.settings=null;if((e as {status?:number}).status!==404)this.error=errorText(e);}
   }catch(e){this.error=errorText(e);this.products=[];this.settings=null;}finally{this.buildGroups();this.loading=false;}}
-  async placeOrder(){if(!this.canCheckout||this.busy)return;this.busy=true;this.error='';this.receipt=null;try{
+  async placeOrder(){if(!this.canCheckout||this.busy)return;
+    if(this.missing.length){this.tried=true;this.error=this.tr('Popuni sva obavezna polja označena zvjezdicom.');setTimeout(()=>(document.querySelector('.bt-ship-form .bt-invalid input') as HTMLInputElement|null)?.focus());return;}
+    this.tried=false;this.busy=true;this.error='';this.receipt=null;try{
     const items=this.cartProducts.map(p=>({productId:p.id,quantity:this.quantity(p)}));
     const c=this.checkout, pickup=this.delivery==='pickup', ship=this.shipping;
     // Server zasad ne zna za lično preuzimanje ni dostavu po težini, pa sve bitno ide na početak napomene.

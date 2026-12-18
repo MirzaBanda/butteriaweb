@@ -138,22 +138,22 @@
 
 <div class="bt-pickup-box" *ngIf="delivery==='pickup'"><div><b>{{tr('Preuzimanje kod nas')}}</b><p>{{pickup.address}}, {{pickup.postalCode}} {{pickup.city}}</p><a class="link" [href]="pickup.mapsUrl" target="_blank" rel="noopener">{{tr('Otvori u Google Maps')}} ↗</a></div><p class="muted">{{tr('Kontaktirat ćemo te telefonom, putem WhatsAppa ili Vibera i javiti kad narudžba bude spremna za preuzimanje.')}}</p></div>
 
-<label>{{tr('Ime i prezime')}}<input name="name" [(ngModel)]="checkout.customerName" required maxlength="150" autocomplete="name"></label>
-<div class="two"><label>{{tr('Kontakt telefon')}}<input name="phone" type="tel" [(ngModel)]="checkout.customerPhone" required maxlength="40" autocomplete="tel" placeholder="06x xxx xxx"></label><label>Email <small class="muted">{{tr('(neobavezno)')}}</small><input name="email" type="email" email [(ngModel)]="checkout.customerEmail" maxlength="254" autocomplete="email" [placeholder]="tr('za potvrdu narudžbe')"></label></div>
+<label [class.bt-invalid]="bad('name')"><span>{{tr('Ime i prezime')}} <i class="req">*</i></span><input name="name" [(ngModel)]="checkout.customerName" required maxlength="150" autocomplete="name"><span class="bt-err" *ngIf="bad('name')">{{tr('Upiši ime i prezime.')}}</span></label>
+<div class="two"><label [class.bt-invalid]="bad('phone')"><span>{{tr('Kontakt telefon')}} <i class="req">*</i></span><input name="phone" type="tel" [(ngModel)]="checkout.customerPhone" required maxlength="40" autocomplete="tel" placeholder="06x xxx xxx"><span class="bt-err" *ngIf="bad('phone')">{{tr('Upiši broj telefona.')}}</span></label><label [class.bt-invalid]="bad('email')"><span>Email <small class="muted">{{tr('(neobavezno)')}}</small></span><input name="email" type="email" email [(ngModel)]="checkout.customerEmail" maxlength="254" autocomplete="email" [placeholder]="tr('za potvrdu narudžbe')"><span class="bt-err" *ngIf="bad('email')">{{tr('Email nije ispravan.')}}</span></label></div>
 
 <ng-container *ngIf="delivery==='post'">
-<label>{{tr('Adresa (ulica i broj)')}}<input name="address" [(ngModel)]="checkout.address" required maxlength="500" autocomplete="street-address"></label>
+<label [class.bt-invalid]="bad('address')"><span>{{tr('Adresa (ulica i broj)')}} <i class="req">*</i></span><input name="address" [(ngModel)]="checkout.address" required maxlength="500" autocomplete="street-address"><span class="bt-err" *ngIf="bad('address')">{{tr('Upiši ulicu i broj.')}}</span></label>
 <div class="two">
-<label class="bt-muni">{{tr('Općina stanovanja')}}<input name="city" [(ngModel)]="checkout.city" required maxlength="100" autocomplete="off" role="combobox" aria-autocomplete="list" [attr.aria-expanded]="muniOpen&&muniMatches.length>0" aria-controls="bt-muni-list" [placeholder]="tr('Počni kucati, npr. Tuzla')" (input)="onCityInput()" (focus)="onCityInput()" (keydown)="onCityKey($event)" (blur)="closeMuniSoon()">
-<ul id="bt-muni-list" class="bt-muni-list" role="listbox" *ngIf="muniOpen&&muniMatches.length"><li *ngFor="let m of muniMatches; let i=index" role="option" [attr.aria-selected]="i===muniActive" [class.on]="i===muniActive" (mousedown)="$event.preventDefault();pickMuni(m)"><span>{{m.name}}</span><small>{{m.postalCode}}</small></li></ul></label>
-<label>{{tr('Poštanski broj')}}<input name="postalCode" [(ngModel)]="checkout.postalCode" required maxlength="10" inputmode="numeric" pattern="[0-9]{5}" autocomplete="postal-code"></label>
+<label class="bt-muni" [class.bt-invalid]="bad('city')"><span>{{tr('Općina stanovanja')}} <i class="req">*</i></span><input name="city" [(ngModel)]="checkout.city" required maxlength="100" autocomplete="off" role="combobox" aria-autocomplete="list" [attr.aria-expanded]="muniOpen&&muniMatches.length>0" aria-controls="bt-muni-list" [placeholder]="tr('Počni kucati, npr. Tuzla')" (input)="onCityInput()" (focus)="onCityInput()" (keydown)="onCityKey($event)" (blur)="closeMuniSoon()">
+<ul id="bt-muni-list" class="bt-muni-list" role="listbox" *ngIf="muniOpen&&muniMatches.length"><li *ngFor="let m of muniMatches; let i=index" role="option" [attr.aria-selected]="i===muniActive" [class.on]="i===muniActive" (mousedown)="$event.preventDefault();pickMuni(m)"><span>{{m.name}}</span><small>{{m.postalCode}}</small></li></ul><span class="bt-err" *ngIf="bad('city')">{{tr('Odaberi općinu.')}}</span></label>
+<label [class.bt-invalid]="bad('postalCode')"><span>{{tr('Poštanski broj')}} <i class="req">*</i></span><input name="postalCode" [(ngModel)]="checkout.postalCode" required maxlength="10" inputmode="numeric" pattern="[0-9]{5}" autocomplete="postal-code"><span class="bt-err" *ngIf="bad('postalCode')">{{tr('Poštanski broj ima 5 cifara.')}}</span></label>
 </div>
 </ng-container>
 
 <label>{{tr('Napomena (opcionalno)')}}<textarea name="note" [(ngModel)]="checkout.note" maxlength="1500" [placeholder]="delivery==='pickup'?tr('Npr. kada ti najviše odgovara preuzimanje'):tr('Npr. sprat, zvono, kada si kod kuće…')"></textarea></label>
 <div class="cod"><b>{{delivery==='pickup'?tr('Plaćanje pri preuzimanju'):tr('Plaćanje pouzećem')}}</b><span>{{delivery==='pickup'?tr('Plaćaš kada dođeš po narudžbu.'):tr('Plaćaš kuriru kada ti donese paket.')}}</span></div>
 <p *ngIf="!settings?.isActive" class="muted">{{tr('Naručivanje još nije aktivirano.')}}</p>
-<button class="button full" [disabled]="!canCheckout||checkoutForm.invalid||busy">{{busy?tr('Šaljemo narudžbu…'):tr('Potvrdi narudžbu')}}</button><p class="message bad" *ngIf="error">{{error}}</p><button type="button" class="link" (click)="goStep(1)">← {{tr('Nazad na korpu')}}</button></form>
+<button class="button full" [disabled]="!canCheckout||busy">{{busy?tr('Šaljemo narudžbu…'):tr('Potvrdi narudžbu')}}</button><p class="message bad" *ngIf="error">{{error}}</p><button type="button" class="link" (click)="goStep(1)">← {{tr('Nazad na korpu')}}</button></form>
 
 <!-- Pregled iznosa -->
 <aside class="panel bt-summary"><h2>{{tr('Pregled')}}</h2>

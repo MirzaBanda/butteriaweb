@@ -343,6 +343,9 @@ h3{font-size:20px}
 .bt-pickup-box p{margin:4px 0 2px}.bt-pickup-box .link{padding:0}
 .bt-ship-form label small,.bt-summary .totals small{display:inline;margin:0}
 .bt-muni{position:relative}
+.bt-ship-form .req{color:#b3261e;font-style:normal;margin-left:2px}
+.bt-ship-form .bt-invalid input{border-color:#b3261e;background:#fff6f4}
+.bt-err{color:#b3261e;font-size:12px;font-weight:600}
 .bt-muni-list{position:absolute;z-index:30;top:100%;left:0;right:0;margin:4px 0 0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 30px rgba(40,26,16,.16);max-height:280px;overflow:auto;font-weight:400}
 .bt-muni-list li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px}
 .bt-muni-list li small{display:inline;margin:0;color:var(--muted)}

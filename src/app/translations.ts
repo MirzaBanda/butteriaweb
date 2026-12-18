@@ -532,5 +532,12 @@ Object.assign(translations, {
   "Javit ćemo ti se telefonom, WhatsAppom ili Viberom čim bude spreman za preuzimanje.": { "en": "We'll reach you by phone, WhatsApp or Viber as soon as it's ready for pickup." },
   "Javit ćemo ti se čim bude spreman za isporuku.": { "en": "We'll let you know as soon as it's ready to ship." },
   "Broj narudžbe": { "en": "Order number" },
-  "Za platiti": { "en": "To pay" }
+  "Za platiti": { "en": "To pay" },
+  "Popuni sva obavezna polja označena zvjezdicom.": { "en": "Please fill in all required fields marked with an asterisk." },
+  "Upiši ime i prezime.": { "en": "Enter your full name." },
+  "Upiši broj telefona.": { "en": "Enter your phone number." },
+  "Email nije ispravan.": { "en": "The email is not valid." },
+  "Upiši ulicu i broj.": { "en": "Enter street and number." },
+  "Odaberi općinu.": { "en": "Choose your municipality." },
+  "Poštanski broj ima 5 cifara.": { "en": "The postal code has 5 digits." }
 });
