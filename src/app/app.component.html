@@ -112,12 +112,11 @@
 <!-- ================= KORPA (1. korpa, 2. podaci za dostavu) ================= -->
 <ng-container *ngIf="view==='korpa'">
 <section class="bt-page-head"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Korpa')}}</div><h1>{{step===1?tr('Tvoja korpa'):tr('Podaci za dostavu')}}</h1>
-<ol class="bt-steps" *ngIf="!receipt"><li [class.on]="step===1"><span>1</span>{{tr('Korpa')}}</li><li [class.on]="step===2"><span>2</span>{{tr('Podaci za dostavu')}}</li></ol></div></section>
+<ol class="bt-steps"><li [class.on]="step===1"><span>1</span>{{tr('Korpa')}}</li><li [class.on]="step===2"><span>2</span>{{tr('Podaci za dostavu')}}</li></ol></div></section>
 <section class="bt-sec bt-sec-top0"><div class="bt-wrap">
 
-<div class="panel bt-receipt" *ngIf="receipt"><div class="message success"><b>{{tr('Narudžba je zaprimljena!')}}</b><p>{{tr('Broj:')}} {{receipt.id}} · {{receipt.total|number:'1.2-2'}} KM</p><p *ngIf="receipt.estimatedDeliveryDate">{{tr('Očekivana dostava:')}} {{receipt.estimatedDeliveryDate|date:'dd.MM.yyyy.':'UTC'}}</p><p>{{receipt.emailSent?tr('Potvrda je prihvaćena za slanje na email.'):tr('Narudžba je sačuvana, ali potvrda emailom trenutno nije poslana.')}}</p></div><a class="button" href="#">{{tr('Nazad na početnu')}}</a></div>
 
-<div class="bt-checkout" *ngIf="!receipt">
+<div class="bt-checkout">
 <!-- KORAK 1: korpa -->
 <div class="panel" *ngIf="step===1">
 <p *ngIf="!cartCount" class="muted">{{tr('Korpa je trenutno prazna.')}} <a class="link" href="#shop">{{tr('Idi u shop')}} →</a></p>
@@ -130,14 +129,38 @@
 </div>
 
 <!-- KORAK 2: podaci za dostavu -->
-<form class="panel" *ngIf="step===2" (ngSubmit)="placeOrder()" #checkoutForm="ngForm"><p class="muted">{{tr('Bez registracije. Potvrda i informacije o paketu stižu na email.')}}</p><label>{{tr('Ime i prezime')}}<input name="name" [(ngModel)]="checkout.customerName" required maxlength="150" autocomplete="name"></label><div class="two"><label>Email<input name="email" type="email" email [(ngModel)]="checkout.customerEmail" required maxlength="254" autocomplete="email"></label><label>{{tr('Telefon')}}<input name="phone" type="tel" [(ngModel)]="checkout.customerPhone" required maxlength="40" autocomplete="tel"></label></div><label>{{tr('Ulica i broj')}}<input name="address" [(ngModel)]="checkout.address" required maxlength="500" autocomplete="street-address"></label><div class="two"><label>{{tr('Grad')}}<input name="city" [(ngModel)]="checkout.city" required maxlength="100" autocomplete="address-level2"></label><label>{{tr('Poštanski broj')}}<input name="postalCode" [(ngModel)]="checkout.postalCode" required maxlength="20" autocomplete="postal-code"></label></div><label>{{tr('Napomena (opcionalno)')}}<textarea name="note" [(ngModel)]="checkout.note" maxlength="2000"></textarea></label><div class="cod"><b>{{tr('Plaćanje pouzećem')}}</b><span>{{tr('Pripremite iznos prilikom preuzimanja paketa.')}}</span></div><p *ngIf="!settings?.isActive||shipping===null" class="muted">{{tr('Naručivanje još nije aktivirano.')}}</p><button class="button full" [disabled]="!canCheckout||checkoutForm.invalid||busy">{{busy?tr('Šaljemo narudžbu…'):tr('Naruči i plati pouzećem')}}</button><p class="message bad" *ngIf="error">{{error}}</p><button type="button" class="link" (click)="goStep(1)">← {{tr('Nazad na korpu')}}</button></form>
+<form class="panel bt-ship-form" *ngIf="step===2" (ngSubmit)="placeOrder()" #checkoutForm="ngForm" autocomplete="on">
+<h2 class="bt-form-h">{{tr('Kako želiš preuzeti narudžbu?')}}</h2>
+<div class="bt-deliv" role="radiogroup" [attr.aria-label]="tr('Način preuzimanja')">
+<button type="button" role="radio" [attr.aria-checked]="delivery==='post'" [class.on]="delivery==='post'" (click)="setDelivery('post')"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg></span><span><b>{{tr('Brza pošta')}}</b><small>{{tr('Na tvoju adresu, plaćanje pouzećem')}}</small></span><em>{{shippingFor('post')}}</em></button>
+<button type="button" role="radio" [attr.aria-checked]="delivery==='pickup'" [class.on]="delivery==='pickup'" (click)="setDelivery('pickup')"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span><b>{{tr('Lično preuzimanje')}}</b><small>{{pickup.address}}, {{pickup.city}}</small></span><em>{{tr('Besplatno')}}</em></button>
+</div>
+
+<div class="bt-pickup-box" *ngIf="delivery==='pickup'"><div><b>{{tr('Preuzimanje kod nas')}}</b><p>{{pickup.address}}, {{pickup.postalCode}} {{pickup.city}}</p><a class="link" [href]="pickup.mapsUrl" target="_blank" rel="noopener">{{tr('Otvori u Google Maps')}} ↗</a></div><p class="muted">{{tr('Kontaktirat ćemo te telefonom, putem WhatsAppa ili Vibera i javiti kad narudžba bude spremna za preuzimanje.')}}</p></div>
+
+<label>{{tr('Ime i prezime')}}<input name="name" [(ngModel)]="checkout.customerName" required maxlength="150" autocomplete="name"></label>
+<div class="two"><label>{{tr('Kontakt telefon')}}<input name="phone" type="tel" [(ngModel)]="checkout.customerPhone" required maxlength="40" autocomplete="tel" placeholder="06x xxx xxx"></label><label>Email <small class="muted">{{tr('(za potvrdu narudžbe)')}}</small><input name="email" type="email" email [(ngModel)]="checkout.customerEmail" required maxlength="254" autocomplete="email"></label></div>
+
+<ng-container *ngIf="delivery==='post'">
+<label>{{tr('Adresa (ulica i broj)')}}<input name="address" [(ngModel)]="checkout.address" required maxlength="500" autocomplete="street-address"></label>
+<div class="two">
+<label class="bt-muni">{{tr('Općina stanovanja')}}<input name="city" [(ngModel)]="checkout.city" required maxlength="100" autocomplete="off" role="combobox" aria-autocomplete="list" [attr.aria-expanded]="muniOpen&&muniMatches.length>0" aria-controls="bt-muni-list" [placeholder]="tr('Počni kucati, npr. Tuzla')" (input)="onCityInput()" (focus)="onCityInput()" (keydown)="onCityKey($event)" (blur)="closeMuniSoon()">
+<ul id="bt-muni-list" class="bt-muni-list" role="listbox" *ngIf="muniOpen&&muniMatches.length"><li *ngFor="let m of muniMatches; let i=index" role="option" [attr.aria-selected]="i===muniActive" [class.on]="i===muniActive" (mousedown)="$event.preventDefault();pickMuni(m)"><span>{{m.name}}</span><small>{{m.postalCode}}</small></li></ul></label>
+<label>{{tr('Poštanski broj')}}<input name="postalCode" [(ngModel)]="checkout.postalCode" required maxlength="10" inputmode="numeric" pattern="[0-9]{5}" autocomplete="postal-code"></label>
+</div>
+</ng-container>
+
+<label>{{tr('Napomena (opcionalno)')}}<textarea name="note" [(ngModel)]="checkout.note" maxlength="1500" [placeholder]="delivery==='pickup'?tr('Npr. kada ti najviše odgovara preuzimanje'):tr('Npr. sprat, zvono, kada si kod kuće…')"></textarea></label>
+<div class="cod"><b>{{delivery==='pickup'?tr('Plaćanje pri preuzimanju'):tr('Plaćanje pouzećem')}}</b><span>{{delivery==='pickup'?tr('Plaćaš kada dođeš po narudžbu.'):tr('Plaćaš kuriru kada ti donese paket.')}}</span></div>
+<p *ngIf="!settings?.isActive" class="muted">{{tr('Naručivanje još nije aktivirano.')}}</p>
+<button class="button full" [disabled]="!canCheckout||checkoutForm.invalid||busy">{{busy?tr('Šaljemo narudžbu…'):tr('Potvrdi narudžbu')}}</button><p class="message bad" *ngIf="error">{{error}}</p><button type="button" class="link" (click)="goStep(1)">← {{tr('Nazad na korpu')}}</button></form>
 
 <!-- Pregled iznosa -->
 <aside class="panel bt-summary"><h2>{{tr('Pregled')}}</h2>
 <div class="bt-mini" *ngIf="step===2"><div *ngFor="let p of cartProducts"><span>{{quantity(p)}} × {{label(p)}}</span><b>{{p.price*quantity(p)|number:'1.2-2'}} KM</b></div></div>
-<div class="totals"><div><span>{{tr('Proizvodi')}}</span><b>{{subtotal|number:'1.2-2'}} KM</b></div><div><span>{{tr('Dostava')}}</span><b>{{shipping===null?tr('Nije određena'):(shipping|number:'1.2-2')+' KM'}}</b></div><div class="grand"><span>{{tr('Ukupno')}}</span><b>{{total|number:'1.2-2'}} KM</b></div></div>
+<div class="totals"><div><span>{{tr('Proizvodi')}}</span><b>{{subtotal|number:'1.2-2'}} KM</b></div><div><span>{{delivery==='pickup'?tr('Lično preuzimanje'):tr('Dostava brzom poštom')}}<small class="muted" *ngIf="delivery==='post'&&cartCount"> · {{weightKg}} kg</small></span><b>{{shipping===null?tr('javljamo telefonom'):(shipping===0?tr('Besplatno'):(shipping|number:'1.2-2')+' KM')}}</b></div><div class="grand"><span>{{tr('Ukupno')}}</span><b>{{total|number:'1.2-2'}} KM<small *ngIf="shipping===null"> + {{tr('dostava')}}</small></b></div></div>
 <button type="button" class="button full" *ngIf="step===1" [disabled]="!cartCount" (click)="goStep(2)">{{tr('Nastavi na podatke za dostavu')}} →</button>
-<p class="muted" *ngIf="settings?.deliveryDaysMin">{{tr('Očekivana dostava:')}} {{settings?.deliveryDaysMin}}–{{settings?.deliveryDaysMax}} {{tr('dana')}}.</p>
+<div class="bt-eta"><b>{{delivery==='pickup'?tr('Spremno za preuzimanje:'):tr('Očekivana dostava:')}} {{deliveryDays}} {{tr('dana')}}</b><span>{{tr('Uračunato vrijeme izrade svježeg putera.')}}</span></div>
 </aside>
 </div>
 </div></section>
@@ -159,6 +182,14 @@
 </form></div></div>
 
 <!-- ================= GDJE KUPITI? (prozor s mapom) ================= -->
+<div class="bt-modal no-print" *ngIf="thankYou" (click)="closeThankYou()"><div class="bt-modal-card bt-thanks" role="dialog" aria-modal="true" aria-labelledby="bt-ty-title" (click)="$event.stopPropagation()">
+<div class="bt-thanks-jar" aria-hidden="true"><svg viewBox="0 0 64 64" width="64" height="64"><rect x="16" y="10" width="32" height="9" rx="3" fill="#2c2420"/><path d="M14 22h36v28a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z" fill="#e9b872"/><path d="M24 38l6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<h2 id="bt-ty-title">{{tr('Hvala')}}{{thankYou.name?', '+thankYou.name:''}}!</h2>
+<p class="lead">{{tr('Tvoja narudžba je zaprimljena.')}}</p>
+<p>{{tr('Svaki puter pravimo svjež, tek kad stigne narudžba – zato malo traje, ali vrijedi.')}} {{thankYou.delivery==='pickup'?tr('Javit ćemo ti se telefonom, WhatsAppom ili Viberom čim bude spreman za preuzimanje.'):tr('Javit ćemo ti se čim bude spreman za isporuku.')}}</p>
+<div class="bt-thanks-meta"><span>{{tr('Broj narudžbe')}}: <b>{{thankYou.id}}</b></span><span *ngIf="thankYou.total!==null">{{tr('Za platiti')}}: <b>{{thankYou.total|number:'1.2-2'}} KM</b></span><span>{{thankYou.delivery==='pickup'?tr('Spremno za:'):tr('Očekivana dostava:')}} <b>{{deliveryDays}} {{tr('dana')}}</b></span></div>
+<button type="button" class="button full" (click)="closeThankYou()">{{tr('Nazad na početnu')}}</button></div></div>
+
 <div class="bt-modal no-print" *ngIf="mapOpen" (click)="closeMap()"><div class="bt-modal-card" role="dialog" aria-modal="true" aria-labelledby="bt-map-title" (click)="$event.stopPropagation()">
 <div class="bt-modal-head"><div><div class="bt-eyebrow">{{tr('Gdje kupiti?')}}</div><h2 id="bt-map-title">{{tr('Pronađite Butteria puter')}}</h2></div><button type="button" class="bt-close" (click)="closeMap()" [attr.aria-label]="tr('Zatvori')">×</button></div>
 <div class="bt-map-body">

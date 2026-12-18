@@ -3,7 +3,8 @@ import { translations } from './translations';
 import { REVIEWS } from './reviews';
 import { RECIPES, RECIPE_HERO_IMAGE, LocalText } from './recipes';
 import { FEATURED_PRODUCTS } from './featured';
-import { LOCATIONS, MY_MAPS_EMBED_URL } from './locations';
+import { LOCATIONS, MY_MAPS_EMBED_URL, PICKUP } from './locations';
+import { MUNICIPALITIES, Municipality, plain } from './municipalities';
 import { butterColor } from './colors';
 import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -50,7 +51,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private sanitizer = inject(DomSanitizer);
   readonly myMapsUrl:SafeResourceUrl|null = MY_MAPS_EMBED_URL.startsWith('https://www.google.com/maps/d/') ? this.sanitizer.bypassSecurityTrustResourceUrl(MY_MAPS_EMBED_URL) : null;
   readonly mapUrls:SafeResourceUrl[] = LOCATIONS.map(l => this.sanitizer.bypassSecurityTrustResourceUrl('https://maps.google.com/maps?q='+encodeURIComponent(`${l.name}, ${l.address}, ${l.city}`)+'&z=15&output=embed'));
-  mapLink(i:number){const l=LOCATIONS[i];return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(`${l.address}, ${l.city}`);}
+  mapLink(i:number){const l=LOCATIONS[i];if(l.mapsUrl)return l.mapsUrl;return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(`${l.address}, ${l.city}`);}
 
   language:'bs'|'en'='bs';
   setLanguage(value:'bs'|'en'){this.language=value;localStorage.setItem('butteria-web-lang',value);document.documentElement.lang=value;document.documentElement.dir='ltr';}
@@ -61,7 +62,7 @@ export class AppComponent implements OnInit, OnDestroy {
   /* ---------- Stranice (#shop, #recepti, #o-nama, #korpa) ---------- */
   view:View='home'; step:1|2=1; mapOpen=false; activeLocation=0;
   @HostListener('window:hashchange') onHashChange(){this.applyHash();}
-  @HostListener('document:keydown.escape') onEscape(){this.mapOpen=false;this.reviewOpen=false;}
+  @HostListener('document:keydown.escape') onEscape(){this.mapOpen=false;this.reviewOpen=false;this.thankYou=null;this.muniOpen=false;}
   private applyHash(){
     const h=location.hash.slice(1);
     if(h==='admin'){if(this.mode!=='admin')void this.openAdmin();return;}
@@ -148,9 +149,33 @@ export class AppComponent implements OnInit, OnDestroy {
   get cartProducts(){return this.products.filter(p=>this.quantity(p)>0);}
   get cartCount(){return this.cartProducts.reduce((n,p)=>n+this.quantity(p),0);}
   get subtotal(){return this.cartProducts.reduce((n,p)=>n+p.price*this.quantity(p),0);}
-  get shipping(){const s=this.settings;if(!s||s.shippingPrice===null)return null;return s.shippingPrice;}
+  /* Dostava: lično preuzimanje 0 KM; brza pošta po težini paketa.
+     Mala tegla (200 g) teži 350 g, velika (650 g) 1000 g, ambalaža 350 g.
+     Do 10 kg = 10 KM, 10–20 kg = 15 KM, preko 20 kg = cijenu javljamo telefonom. */
+  readonly pickup = PICKUP;
+  readonly deliveryDays = '5–7';
+  delivery:'post'|'pickup'='post';
+  get weightGrams(){return this.cartProducts.reduce((n,p)=>n+(slotOf(p)==='s650'?1000:350)*this.quantity(p),0)+(this.cartCount?350:0);}
+  get weightKg(){return Math.round(this.weightGrams/100)/10;}
+  get shipping():number|null{if(this.delivery==='pickup')return 0;const w=this.weightGrams;if(w<=10000)return 10;if(w<=20000)return 15;return null;}
   get total(){return this.subtotal+(this.shipping??0);}
-  get canCheckout(){return !!this.settings?.isActive&&this.settings.cashOnDelivery&&this.shipping!==null&&this.cartCount>0;}
+  get canCheckout(){return !!this.settings?.isActive&&this.settings.cashOnDelivery&&this.cartCount>0;}
+  setDelivery(d:'post'|'pickup'){this.delivery=d;this.error='';}
+  shippingFor(d:'post'|'pickup'){if(d==='pickup')return this.tr('Besplatno');const w=this.weightGrams;return w<=10000?'10 KM':w<=20000?'15 KM':this.tr('po dogovoru');}
+
+  /* Općina: prijedlozi dok kupac kuca, poštanski broj se sam upiše. */
+  muniOpen=false; muniActive=0;
+  get muniMatches():Municipality[]{const q=plain(this.checkout.city||'');if(!q)return [];const starts=MUNICIPALITIES.filter(m=>plain(m.name).startsWith(q)||plain(m.name).split(' ').some(w=>w.startsWith(q)));const rest=MUNICIPALITIES.filter(m=>!starts.includes(m)&&plain(m.name).includes(q));return [...starts,...rest].slice(0,8);}
+  onCityInput(){this.muniOpen=true;this.muniActive=0;}
+  pickMuni(m:Municipality){this.checkout.city=m.name;if(m.postalCode)this.checkout.postalCode=m.postalCode;this.muniOpen=false;}
+  onCityKey(e:KeyboardEvent){const list=this.muniMatches;if(!this.muniOpen||!list.length)return;
+    if(e.key==='ArrowDown'){e.preventDefault();this.muniActive=(this.muniActive+1)%list.length;}
+    else if(e.key==='ArrowUp'){e.preventDefault();this.muniActive=(this.muniActive-1+list.length)%list.length;}
+    else if(e.key==='Enter'){e.preventDefault();this.pickMuni(list[this.muniActive]??list[0]);}}
+  closeMuniSoon(){setTimeout(()=>{this.muniOpen=false;},150);}
+
+  thankYou:{name:string;total:number|null;delivery:'post'|'pickup';id:string}|null=null;
+  closeThankYou(){this.thankYou=null;location.hash='';this.openStore();window.scrollTo({top:0});}
   quantity(p:Product){return this.cart[p.id]||0;}
   add(p:Product){this.cart[p.id]=Math.min(99,this.quantity(p)+1);this.receipt=null;this.saveCart();}
   remove(p:Product){this.cart[p.id]=Math.max(0,this.quantity(p)-1);this.saveCart();}
@@ -164,8 +189,21 @@ export class AppComponent implements OnInit, OnDestroy {
   }catch(e){this.error=errorText(e);this.products=[];this.settings=null;}finally{this.buildGroups();this.loading=false;}}
   async placeOrder(){if(!this.canCheckout||this.busy)return;this.busy=true;this.error='';this.receipt=null;try{
     const items=this.cartProducts.map(p=>({productId:p.id,quantity:this.quantity(p)}));
-    this.receipt=await firstValueFrom(this.api.post<{id:string;total:number;estimatedDeliveryDate?:string;emailSent:boolean}>(this.base+'/orders',{...this.checkout,items}));
-    this.cart={};this.saveCart();this.checkout=blankCheckout();window.scrollTo({top:0});
+    const c=this.checkout, pickup=this.delivery==='pickup', ship=this.shipping;
+    // Server zasad ne zna za lično preuzimanje ni dostavu po težini, pa sve bitno ide na početak napomene.
+    const info=[pickup?'NAČIN: LIČNO PREUZIMANJE (Huseina Đoze 130) – javiti kupcu telefonom/WhatsApp/Viber kad bude spremno'
+                      :'NAČIN: BRZA POŠTA',
+      'Težina paketa: '+this.weightKg.toLocaleString('bs')+' kg',
+      'Dostava: '+(ship===null?'preko 20 kg – javiti cijenu kupcu':ship.toFixed(2)+' KM'),
+      'ZA NAPLATU: '+(ship===null?this.subtotal.toFixed(2)+' KM + dostava':this.total.toFixed(2)+' KM')].join(' | ');
+    const body={customerName:c.customerName.trim(),customerPhone:c.customerPhone.trim(),customerEmail:c.customerEmail.trim(),
+      address:pickup?'LIČNO PREUZIMANJE – '+PICKUP.address:c.address.trim(),
+      city:pickup?PICKUP.city:c.city.trim(),postalCode:pickup?PICKUP.postalCode:c.postalCode.trim(),
+      note:info+(c.note.trim()?'\n\nNapomena kupca: '+c.note.trim():''),items};
+    const shownTotal=ship===null?null:this.total;
+    this.receipt=await firstValueFrom(this.api.post<{id:string;total:number;estimatedDeliveryDate?:string;emailSent:boolean}>(this.base+'/orders',body));
+    this.thankYou={name:c.customerName.trim().split(/\s+/)[0]||'',total:shownTotal,delivery:this.delivery,id:this.receipt.id};
+    this.cart={};this.saveCart();this.checkout=blankCheckout();this.step=1;
   }catch(e){this.error=errorText(e);}finally{this.busy=false;}}
 
   /* ---------- Administracija ---------- */

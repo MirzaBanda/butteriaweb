@@ -329,5 +329,33 @@ h3{font-size:20px}
 .bt-review-card textarea{min-height:96px}
 .bt-review-card .actions{display:flex;gap:10px;flex-wrap:wrap}
 .button.wa-btn{background:#25d366;border-color:#25d366;color:#fff}.button.wa-btn:not(:disabled):hover{background:#1ebe5a;border-color:#1ebe5a}
+/* ---------- Korpa: način preuzimanja, općine, zahvala ---------- */
+.bt-form-h{font-size:22px;margin:0 0 12px}
+.bt-deliv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+.bt-deliv button{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 16px;color:var(--ink);transition:border-color .15s,background .15s,box-shadow .15s}
+.bt-deliv button:hover{border-color:#cdb49c}
+.bt-deliv button.on{border-color:var(--brand);background:#fbf3ea;box-shadow:0 6px 18px rgba(132,70,31,.12)}
+.bt-deliv .ico{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--beige);color:var(--brand)}
+.bt-deliv button.on .ico{background:var(--brand);color:#fff}
+.bt-deliv b{display:block;font-size:15px}.bt-deliv small{margin-top:3px}
+.bt-deliv em{margin-left:auto;font-style:normal;font-weight:700;color:var(--brand);white-space:nowrap;font-size:14px}
+.bt-pickup-box{display:grid;gap:10px;background:#f4ece2;border-radius:14px;padding:16px 18px;margin-top:12px}
+.bt-pickup-box p{margin:4px 0 2px}.bt-pickup-box .link{padding:0}
+.bt-ship-form label small,.bt-summary .totals small{display:inline;margin:0}
+.bt-muni{position:relative}
+.bt-muni-list{position:absolute;z-index:30;top:100%;left:0;right:0;margin:4px 0 0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 30px rgba(40,26,16,.16);max-height:280px;overflow:auto;font-weight:400}
+.bt-muni-list li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.bt-muni-list li small{display:inline;margin:0;color:var(--muted)}
+.bt-muni-list li.on,.bt-muni-list li:hover{background:#f4ece2}
+.bt-eta{display:grid;gap:4px;margin-top:14px;padding:12px 14px;border-radius:12px;background:#eef1e6;color:#3e5236;font-size:14px}
+.bt-eta span{font-size:13px;opacity:.85}
+.bt-thanks{width:min(480px,100%);text-align:center;padding:34px 30px}
+.bt-thanks-jar{display:grid;place-items:center;margin:0 auto 10px;animation:btPop .5s ease-out}
+.bt-thanks h2{font-family:'Caveat',cursive;font-size:44px;letter-spacing:0;color:var(--brand);margin:0 0 6px}
+.bt-thanks .lead{font-weight:700;margin-bottom:10px}
+.bt-thanks p{line-height:1.6;color:var(--ink)}
+.bt-thanks-meta{display:grid;gap:6px;margin:18px 0 6px;padding:14px;border-radius:12px;background:#f4ece2;font-size:14px}
+@keyframes btPop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@media(max-width:620px){.bt-deliv{grid-template-columns:1fr}.bt-modal .bt-thanks{border-radius:22px 22px 0 0}}
 @media print{.bt-header,.bt-footer,.bt-modal{display:none!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.pcard,.pcard-img img,.addbtn,.bt-hero-actions svg{transition:none}.bt-modal{animation:none}}
