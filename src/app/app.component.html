@@ -139,7 +139,7 @@
 <div class="bt-pickup-box" *ngIf="delivery==='pickup'"><div><b>{{tr('Preuzimanje kod nas')}}</b><p>{{pickup.address}}, {{pickup.postalCode}} {{pickup.city}}</p><a class="link" [href]="pickup.mapsUrl" target="_blank" rel="noopener">{{tr('Otvori u Google Maps')}} ↗</a></div><p class="muted">{{tr('Kontaktirat ćemo te telefonom, putem WhatsAppa ili Vibera i javiti kad narudžba bude spremna za preuzimanje.')}}</p></div>
 
 <label>{{tr('Ime i prezime')}}<input name="name" [(ngModel)]="checkout.customerName" required maxlength="150" autocomplete="name"></label>
-<div class="two"><label>{{tr('Kontakt telefon')}}<input name="phone" type="tel" [(ngModel)]="checkout.customerPhone" required maxlength="40" autocomplete="tel" placeholder="06x xxx xxx"></label><label>Email<input name="email" type="email" email [(ngModel)]="checkout.customerEmail" required maxlength="254" autocomplete="email" [placeholder]="tr('za potvrdu narudžbe')"></label></div>
+<div class="two"><label>{{tr('Kontakt telefon')}}<input name="phone" type="tel" [(ngModel)]="checkout.customerPhone" required maxlength="40" autocomplete="tel" placeholder="06x xxx xxx"></label><label>Email <small class="muted">{{tr('(neobavezno)')}}</small><input name="email" type="email" email [(ngModel)]="checkout.customerEmail" maxlength="254" autocomplete="email" [placeholder]="tr('za potvrdu narudžbe')"></label></div>
 
 <ng-container *ngIf="delivery==='post'">
 <label>{{tr('Adresa (ulica i broj)')}}<input name="address" [(ngModel)]="checkout.address" required maxlength="500" autocomplete="street-address"></label>

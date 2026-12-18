@@ -35,6 +35,7 @@ function groupProducts(list:Product[]):ProductGroup[] {
   for (const g of map.values()) g.variants.sort((a,b) => (a.weightGrams ?? 0) - (b.weightGrams ?? 0));
   return [...map.values()];
 }
+const SHOP_EMAIL = 'butteriabih@gmail.com';
 const blankCheckout = () => ({customerName:'',customerPhone:'',customerEmail:'',address:'',city:'',postalCode:'',note:''});
 const blankSize = (enabled:boolean):SizeDraft => ({enabled,wasActive:false,id:null,price:null,imageUrl:'',file:null});
 const blankProduct = () => ({name:'',description:'',ingredients:'',allergens:'',isActive:true,sizes:{s200:blankSize(true),s650:blankSize(true)} as Record<SizeKey,SizeDraft>});
@@ -151,17 +152,17 @@ export class AppComponent implements OnInit, OnDestroy {
   get subtotal(){return this.cartProducts.reduce((n,p)=>n+p.price*this.quantity(p),0);}
   /* Dostava: lično preuzimanje 0 KM; brza pošta po težini paketa.
      Mala tegla (200 g) teži 350 g, velika (650 g) 1000 g, ambalaža 350 g.
-     Do 10 kg = 10 KM, 10–20 kg = 15 KM, preko 20 kg = cijenu javljamo telefonom. */
+     Do 10 kg = 10 KM, preko 10 kg = 15 KM. */
   readonly pickup = PICKUP;
   readonly deliveryDays = '5–7';
   delivery:'post'|'pickup'='post';
   get weightGrams(){return this.cartProducts.reduce((n,p)=>n+(slotOf(p)==='s650'?1000:350)*this.quantity(p),0)+(this.cartCount?350:0);}
   get weightKg(){return Math.round(this.weightGrams/100)/10;}
-  get shipping():number|null{if(this.delivery==='pickup')return 0;const w=this.weightGrams;if(w<=10000)return 10;if(w<=20000)return 15;return null;}
+  get shipping():number|null{if(this.delivery==='pickup')return 0;const w=this.weightGrams;return w<=10000?10:15;}
   get total(){return this.subtotal+(this.shipping??0);}
   get canCheckout(){return !!this.settings?.isActive&&this.settings.cashOnDelivery&&this.cartCount>0;}
   setDelivery(d:'post'|'pickup'){this.delivery=d;this.error='';}
-  shippingFor(d:'post'|'pickup'){if(d==='pickup')return this.tr('Besplatno');const w=this.weightGrams;return w<=10000?'10 KM':w<=20000?'15 KM':this.tr('po dogovoru');}
+  shippingFor(d:'post'|'pickup'){if(d==='pickup')return this.tr('Besplatno');const w=this.weightGrams;return w<=10000?'10 KM':'15 KM';}
 
   /* Općina: prijedlozi dok kupac kuca, poštanski broj se sam upiše. */
   muniOpen=false; muniActive=0;
@@ -201,7 +202,11 @@ export class AppComponent implements OnInit, OnDestroy {
       city:pickup?PICKUP.city:c.city.trim(),postalCode:pickup?PICKUP.postalCode:c.postalCode.trim(),
       note:info+(c.note.trim()?'\n\nNapomena kupca: '+c.note.trim():''),items};
     const shownTotal=ship===null?null:this.total;
-    this.receipt=await firstValueFrom(this.api.post<{id:string;total:number;estimatedDeliveryDate?:string;emailSent:boolean}>(this.base+'/orders',body));
+    // Email je neobavezan. Ako ga server ipak traži, potvrda ide na email radnje.
+    type Res={id:string;total:number;estimatedDeliveryDate?:string;emailSent:boolean};
+    try{this.receipt=await firstValueFrom(this.api.post<Res>(this.base+'/orders',body));}
+    catch(e){if(body.customerEmail||(e as {status?:number}).status!==400)throw e;
+      this.receipt=await firstValueFrom(this.api.post<Res>(this.base+'/orders',{...body,customerEmail:SHOP_EMAIL,note:body.note+'\n(Kupac nije ostavio email.)'}));}
     this.thankYou={name:c.customerName.trim().split(/\s+/)[0]||'',total:shownTotal,delivery:this.delivery,id:this.receipt.id};
     this.cart={};this.saveCart();this.checkout=blankCheckout();this.step=1;
   }catch(e){this.error=errorText(e);}finally{this.busy=false;}}
