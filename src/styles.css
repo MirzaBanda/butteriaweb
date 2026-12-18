@@ -331,7 +331,7 @@ h3{font-size:20px}
 .button.wa-btn{background:#25d366;border-color:#25d366;color:#fff}.button.wa-btn:not(:disabled):hover{background:#1ebe5a;border-color:#1ebe5a}
 /* ---------- Korpa: način preuzimanja, općine, zahvala ---------- */
 .bt-form-h{font-size:22px;margin:0 0 12px}
-.bt-deliv{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:6px}
+.bt-deliv{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:6px}
 .bt-deliv button{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 16px;color:var(--ink);transition:border-color .15s,background .15s,box-shadow .15s}
 .bt-deliv button:hover{border-color:#cdb49c}
 .bt-deliv button.on{border-color:var(--brand);background:#fbf3ea;box-shadow:0 6px 18px rgba(132,70,31,.12)}
