@@ -412,5 +412,6 @@ h3{font-size:20px}
 .bt-rec-banner .bt-hero3-text{padding:60px 20px}
 .bt-rec-banner h2{margin:0;color:#fff;font-family:var(--script);font-weight:700;font-size:clamp(3.4rem,7vw,6.4rem);line-height:.95;letter-spacing:0}
 .bt-rec-banner h2 small{display:block;font-family:var(--body);font-weight:700;font-size:clamp(.9rem,1.5vw,1.3rem);letter-spacing:.35em;text-transform:uppercase;margin:16px 0 0 .35em;color:#fff}
+.bt-foot-addr{display:flex;align-items:flex-start;gap:8px;margin:2px 0 4px}.bt-foot-addr svg{flex:none;margin-top:2px;color:var(--brand)}.bt-foot-addr small{display:block;margin-top:2px;color:var(--brand);font-weight:600;font-size:12px}.bt-foot-addr:hover small{text-decoration:underline}
 @media print{.bt-header,.bt-footer,.bt-modal{display:none!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.pcard,.pcard-img img,.addbtn,.bt-hero-actions svg{transition:none}.bt-modal{animation:none}}
