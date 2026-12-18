@@ -331,14 +331,14 @@ h3{font-size:20px}
 .button.wa-btn{background:#25d366;border-color:#25d366;color:#fff}.button.wa-btn:not(:disabled):hover{background:#1ebe5a;border-color:#1ebe5a}
 /* ---------- Korpa: način preuzimanja, općine, zahvala ---------- */
 .bt-form-h{font-size:22px;margin:0 0 12px}
-.bt-deliv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+.bt-deliv{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:6px}
 .bt-deliv button{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 16px;color:var(--ink);transition:border-color .15s,background .15s,box-shadow .15s}
 .bt-deliv button:hover{border-color:#cdb49c}
 .bt-deliv button.on{border-color:var(--brand);background:#fbf3ea;box-shadow:0 6px 18px rgba(132,70,31,.12)}
 .bt-deliv .ico{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--beige);color:var(--brand)}
 .bt-deliv button.on .ico{background:var(--brand);color:#fff}
 .bt-deliv b{display:block;font-size:15px}.bt-deliv small{margin-top:3px}
-.bt-deliv em{margin-left:auto;font-style:normal;font-weight:700;color:var(--brand);white-space:nowrap;font-size:14px}
+.bt-deliv>button>span:nth-child(2){flex:1;min-width:0}.bt-deliv em{margin-left:auto;font-style:normal;font-weight:700;color:var(--brand);white-space:nowrap;font-size:14px}
 .bt-pickup-box{display:grid;gap:10px;background:#f4ece2;border-radius:14px;padding:16px 18px;margin-top:12px}
 .bt-pickup-box p{margin:4px 0 2px}.bt-pickup-box .link{padding:0}
 .bt-ship-form label small,.bt-summary .totals small{display:inline;margin:0}

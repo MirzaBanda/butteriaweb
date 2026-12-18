@@ -508,7 +508,7 @@ Object.assign(translations, {
   "Preuzimanje kod nas": { "en": "Pick up at our place" },
   "Kontaktirat ćemo te telefonom, putem WhatsAppa ili Vibera i javiti kad narudžba bude spremna za preuzimanje.": { "en": "We will contact you by phone, WhatsApp or Viber when your order is ready for pickup." },
   "Kontakt telefon": { "en": "Contact phone" },
-  "(za potvrdu narudžbe)": { "en": "(for order confirmation)" },
+  "za potvrdu narudžbe": { "en": "for order confirmation" },
   "Adresa (ulica i broj)": { "en": "Address (street and number)" },
   "Općina stanovanja": { "en": "Municipality" },
   "Počni kucati, npr. Tuzla": { "en": "Start typing, e.g. Tuzla" },
