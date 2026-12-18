@@ -384,7 +384,7 @@ h3{font-size:20px}
 .bt-timeline:before{content:"";position:absolute;left:58px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--brand),#e2cdb8)}
 .bt-timeline li{display:grid;grid-template-columns:118px 1fr;gap:22px;padding:0 0 34px;position:relative;animation:btStoryIn .6s ease both;animation-delay:calc(var(--i) * 80ms)}
 .bt-timeline li:last-child{padding-bottom:0}
-.bt-tl-mark{justify-self:center;position:relative;z-index:1;background:var(--surface);border:2px solid var(--brand);color:var(--brand);border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px;text-align:center;line-height:1.2;max-width:118px}
+.bt-tl-mark{justify-self:center;align-self:start;position:relative;z-index:1;background:var(--surface);border:2px solid var(--brand);color:var(--brand);border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px;text-align:center;line-height:1.2;max-width:118px}
 .bt-timeline li:last-child .bt-tl-mark{background:var(--brand);color:#fff}
 .bt-timeline h3{font-size:24px;margin:2px 0 8px}
 .bt-timeline p{line-height:1.75;color:var(--ink)}
