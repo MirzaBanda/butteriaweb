@@ -16,6 +16,7 @@ const crypto = require('node:crypto');
 const { query, tx } = require('./db');
 const { migrate } = require('./schema');
 const email = require('./email');
+const { migrateFin, registerFin } = require('./fin');
 
 const PORT = Number(process.env.PORT || 10000);
 const WEB_ROOT = path.resolve(process.env.WEB_ROOT || path.join(__dirname, '..', 'dist', 'butteria-web', 'browser'));
@@ -227,7 +228,7 @@ route('POST', '/api/auth/login', async req => {
   const okEmail = process.env.ADMIN_EMAIL && sameText(str(b.email, 254).toLowerCase(), process.env.ADMIN_EMAIL.trim().toLowerCase());
   const okPass = process.env.ADMIN_PASSWORD && sameText(String(b.password || ''), process.env.ADMIN_PASSWORD);
   if (!SECRET || !okEmail || !okPass) throw new HttpError(401, 'Pogrešan email ili lozinka.');
-  return { token: makeToken(process.env.ADMIN_EMAIL), role: 'admin', companyId: null, email: process.env.ADMIN_EMAIL };
+  return { token: makeToken(process.env.ADMIN_EMAIL), role: 'CompanyAdmin', companyId: null, email: process.env.ADMIN_EMAIL };
 });
 
 const ADM = '/api/admin/shop';
@@ -357,6 +358,9 @@ route('GET', '/api/images/([0-9a-f-]{36})', async (req, [id], url, res) => {
   return undefined;
 });
 
+/* Fakture, kupci, dobavljači, ulazne fakture (server/fin.js). */
+registerFin(route, { json, bad, HttpError, str, num, uploadedFile, getSettings });
+
 /* ---------- stranica (statički fajlovi) ---------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
@@ -405,5 +409,6 @@ const server = http.createServer(async (req, res) => {
   if (!process.env.DATABASE_URL) { console.error('DATABASE_URL nije postavljen.'); process.exit(1); }
   if (!SECRET) console.warn('UPOZORENJE: JWT_SECRET nije postavljen – prijava u admin neće raditi.');
   await migrate();
+  await migrateFin();
   server.listen(PORT, () => console.log('Butteria server radi na portu ' + PORT));
 })().catch(e => { console.error(e); process.exit(1); });

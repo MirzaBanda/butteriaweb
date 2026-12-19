@@ -1,0 +1,445 @@
+<div class="fk-np">
+  <div class="fk-sub">
+    <button type="button" [class.on]="sub==='pregled'" (click)="open('pregled')">Pregled</button>
+    <button type="button" [class.on]="sub==='prodajne'" (click)="open('prodajne')">Prodajne fakture</button>
+    <button type="button" [class.on]="sub==='ulazne'" (click)="open('ulazne')">Ulazne fakture</button>
+    <button type="button" [class.on]="sub==='kupci'" (click)="open('kupci')">Kupci</button>
+    <button type="button" [class.on]="sub==='dobavljaci'" (click)="open('dobavljaci')">Dobavljači</button>
+    <button type="button" [class.on]="sub==='cjenovnik'" (click)="open('cjenovnik')">Cjenovnik za radnje</button>
+    <button type="button" [class.on]="sub==='postavke'" (click)="open('postavke')">Podaci na fakturi</button>
+  </div>
+  <p class="err" *ngIf="error">{{error}}</p>
+  <p class="ok" *ngIf="notice">{{notice}}</p>
+  <p class="muted" *ngIf="busy">Učitavanje…</p>
+
+  <div class="fk-row" *ngIf="sub==='pregled' || (sub==='prodajne' && !draft) || (sub==='ulazne' && !purchaseDraft)">
+    <label>Od<input type="date" [(ngModel)]="from"></label>
+    <label>Do<input type="date" [(ngModel)]="to"></label>
+    <button type="button" class="fk-btn sec" (click)="reload()" [disabled]="busy">Prikaži</button>
+  </div>
+</div>
+
+<!-- =================== PREGLED =================== -->
+<section class="panel fk-np" *ngIf="sub==='pregled' && summary as s">
+  <div class="fk-cards">
+    <div class="fk-card"><small>Prodaja radnjama</small><b>{{km(sumB2b)}} KM</b></div>
+    <div class="fk-card"><small>Web prodaja (završene)</small><b>{{km(sumWeb)}} KM</b></div>
+    <div class="fk-card"><small>Troškovi (ulazne)</small><b>{{km(sumCosts)}} KM</b></div>
+    <div class="fk-card" [class.pos]="sumProfit>=0" [class.neg]="sumProfit<0"><small>Razlika</small><b>{{km(sumProfit)}} KM</b></div>
+    <div class="fk-card"><small>Radnje nam duguju</small><b>{{km(sumReceivable)}} KM</b></div>
+    <div class="fk-card"><small>Mi dugujemo</small><b>{{km(sumPayable)}} KM</b></div>
+  </div>
+
+  <h3>Po mjesecima</h3>
+  <p class="muted" *ngIf="!s.months.length">Nema podataka za ovaj period.</p>
+  <div class="fk-wrap" *ngIf="s.months.length"><table>
+    <thead><tr><th>Mjesec</th><th class="n">Radnje</th><th class="n">Web</th><th class="n">Troškovi</th><th class="n">Razlika</th><th style="width:30%"></th></tr></thead>
+    <tbody><tr *ngFor="let m of s.months">
+      <td>{{monthName(m.period)}}</td><td class="n">{{km(m.b2b)}}</td><td class="n">{{km(m.web)}}</td><td class="n">{{km(m.costs)}}</td>
+      <td class="n" [class.late-text]="m.b2b+m.web-m.costs<0">{{km(m.b2b+m.web-m.costs)}}</td>
+      <td><div class="fk-bar" [style.width.%]="pct(m.b2b+m.web, monthMax)"></div><div class="fk-bar cost" style="margin-top:3px" [style.width.%]="pct(m.costs, monthMax)"></div></td>
+    </tr></tbody>
+  </table></div>
+
+  <div class="fk-two">
+    <div>
+      <h3>Radnje nam duguju</h3>
+      <p class="muted" *ngIf="!s.receivables.length">Sve prodajne fakture su plaćene.</p>
+      <div class="fk-wrap" *ngIf="s.receivables.length"><table>
+        <thead><tr><th>Broj</th><th>Kupac</th><th>Rok</th><th class="n">Iznos</th><th></th></tr></thead>
+        <tbody><tr *ngFor="let i of s.receivables">
+          <td>{{i.number}}</td><td>{{i.buyerName}}</td><td [class.late-text]="isLate(i.dueDate,i.status)">{{dmy(i.dueDate)}}</td><td class="n">{{km(i.total)}}</td>
+          <td class="n"><button type="button" class="fk-btn sm sec" (click)="setInvoiceStatus(i,'paid')">Plaćeno</button></td>
+        </tr></tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>Mi dugujemo</h3>
+      <p class="muted" *ngIf="!s.payables.length">Nema neplaćenih ulaznih faktura.</p>
+      <div class="fk-wrap" *ngIf="s.payables.length"><table>
+        <thead><tr><th>Dobavljač</th><th>Broj</th><th>Rok</th><th class="n">Iznos</th><th></th></tr></thead>
+        <tbody><tr *ngFor="let p of s.payables">
+          <td>{{p.supplierName}}</td><td>{{p.number}}</td><td [class.late-text]="isLate(p.dueDate,p.status)">{{dmy(p.dueDate)}}</td><td class="n">{{km(p.amount)}}</td>
+          <td class="n"><button type="button" class="fk-btn sm sec" (click)="togglePurchasePaid(p)">Plaćeno</button></td>
+        </tr></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="fk-two">
+    <div>
+      <h3>Šta radnje najviše uzimaju</h3>
+      <p class="muted" *ngIf="!s.topProducts.length">Nema faktura u ovom periodu.</p>
+      <table *ngIf="s.topProducts.length"><thead><tr><th>Proizvod</th><th class="n">Kom</th><th class="n">Iznos</th></tr></thead>
+        <tbody><tr *ngFor="let t of s.topProducts"><td>{{t.name}}</td><td class="n">{{t.quantity}}</td><td class="n">{{km(t.amount)}}</td></tr></tbody></table>
+    </div>
+    <div>
+      <h3>Po kupcima</h3>
+      <table *ngIf="s.byCustomer.length"><thead><tr><th>Kupac</th><th class="n">Faktura</th><th class="n">Iznos</th></tr></thead>
+        <tbody><tr *ngFor="let c of s.byCustomer"><td>{{c.name}}</td><td class="n">{{c.count}}</td><td class="n">{{km(c.amount)}}</td></tr></tbody></table>
+      <h3>Troškovi po vrsti</h3>
+      <p class="muted" *ngIf="!s.categories.length">Nema ulaznih faktura u ovom periodu.</p>
+      <table *ngIf="s.categories.length"><thead><tr><th>Vrsta</th><th class="n">Faktura</th><th class="n">Iznos</th></tr></thead>
+        <tbody><tr *ngFor="let c of s.categories"><td>{{c.category}}</td><td class="n">{{c.count}}</td><td class="n">{{km(c.amount)}}</td></tr></tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- =================== PRODAJNE FAKTURE =================== -->
+<ng-container *ngIf="sub==='prodajne'">
+
+  <!-- izrada / izmjena -->
+  <section class="panel fk-np" *ngIf="draft as d">
+    <h2>{{d.id ? 'Izmjena fakture' : 'Nova faktura'}} {{draftNumber()}}</h2>
+    <div class="fk-grid">
+      <label class="wide">Kupac (iz baze kupaca)
+        <select [ngModel]="d.customerId" (ngModelChange)="pickCustomer($event)">
+          <option [ngValue]="null">— upiši ručno —</option>
+          <option *ngFor="let c of activeCustomers" [ngValue]="c.id">{{customerLabel(c)}}</option>
+        </select>
+      </label>
+      <label>Naziv kupca<input [(ngModel)]="d.buyerName" maxlength="200"></label>
+      <label>Adresa<input [(ngModel)]="d.buyerAddress" maxlength="300"></label>
+      <label>ID broj<input [(ngModel)]="d.buyerIdNumber" maxlength="30"></label>
+      <label>Telefon<input [(ngModel)]="d.buyerPhone" maxlength="60"></label>
+    </div>
+    <div class="fk-grid">
+      <label>Redni broj fakture<input type="number" min="1" [(ngModel)]="d.seq"></label>
+      <label>Datum dokumenta<input type="date" [(ngModel)]="d.issueDate" (ngModelChange)="recalcDue()"></label>
+      <label>Datum isporuke<input type="date" [(ngModel)]="d.deliveryDate"></label>
+      <label>Način slanja<select [(ngModel)]="d.shipMethod"><option *ngFor="let m of shipMethods" [ngValue]="m">{{m}}</option></select></label>
+      <label>Datum slanja<input type="date" [(ngModel)]="d.shipDate"></label>
+      <label>Način plaćanja<select [(ngModel)]="d.paymentMethod"><option *ngFor="let m of payMethods" [ngValue]="m">{{m}}</option></select></label>
+      <label>Dana odgode plaćanja<input type="number" min="0" max="365" [(ngModel)]="d.paymentDays" (ngModelChange)="recalcDue()"></label>
+      <label>Datum plaćanja (rok)<input type="date" [(ngModel)]="d.dueDate"></label>
+      <label>Uslovi isporuke<input [(ngModel)]="d.deliveryTerms" maxlength="200"></label>
+      <label>Mjesto izdavanja<input [(ngModel)]="d.place" maxlength="100"></label>
+      <label>Obradio/la<input [(ngModel)]="d.issuedBy" maxlength="100"></label>
+    </div>
+
+    <h3>Stavke</h3>
+    <div class="fk-wrap"><table class="fk-items">
+      <thead><tr><th>#</th><th>Iz cjenovnika</th><th>Naziv</th><th>JM</th><th class="n">Količina</th><th class="n">Cijena</th><th class="n">Ugov. rabat %</th><th class="n">Akc. rabat %</th><th class="n">Neto</th><th></th></tr></thead>
+      <tbody><tr *ngFor="let it of d.items; let i = index">
+        <td>{{i+1}}</td>
+        <td style="min-width:170px"><select [ngModel]="it.priceItemId" (ngModelChange)="pickPrice(it,$event)">
+          <option [ngValue]="null">— ručno —</option>
+          <option *ngFor="let p of activePrices" [ngValue]="p.id">{{p.name}}</option>
+        </select></td>
+        <td style="min-width:190px"><input [(ngModel)]="it.name" maxlength="200" placeholder="Naziv proizvoda"></td>
+        <td style="width:62px"><input [(ngModel)]="it.unit" maxlength="10"></td>
+        <td><input class="q" type="number" min="0" step="1" [(ngModel)]="it.quantity"></td>
+        <td><input class="p" type="number" min="0" step="0.01" [(ngModel)]="it.price"></td>
+        <td><input class="d" type="number" min="0" max="100" step="0.5" [(ngModel)]="it.discount1"></td>
+        <td><input class="d" type="number" min="0" max="100" step="0.5" [(ngModel)]="it.discount2"></td>
+        <td class="n"><b>{{km(lineNet(it))}}</b></td>
+        <td class="n" style="white-space:nowrap">
+          <button type="button" class="fk-btn sm sec" (click)="moveItem(i,-1)" title="Gore">↑</button>
+          <button type="button" class="fk-btn sm sec" (click)="moveItem(i,1)" title="Dolje">↓</button>
+          <button type="button" class="fk-btn sm danger" (click)="removeItem(i)" title="Ukloni">✕</button>
+        </td>
+      </tr></tbody>
+    </table></div>
+    <div class="fk-actions"><button type="button" class="fk-btn sec" (click)="addItem()">+ Dodaj stavku</button></div>
+    <div class="fk-total" *ngIf="draftDiscount()>0"><span class="muted">Rabat ukupno</span><span>−{{km(draftDiscount())}} KM</span></div>
+    <div class="fk-total"><span>Ukupno za platiti</span><b>{{km(draftTotal())}} KM</b></div>
+    <p class="muted" style="text-align:right">Slovima: {{words(draftTotal())}}</p>
+    <label style="display:grid;gap:4px;margin-top:10px" class="muted">Napomena na fakturi (nije obavezno)<textarea [(ngModel)]="d.note" maxlength="2000"></textarea></label>
+    <div class="fk-actions">
+      <button type="button" class="fk-btn" (click)="saveInvoice()" [disabled]="busy">Sačuvaj fakturu</button>
+      <button type="button" class="fk-btn sec" (click)="cancelDraft()">Odustani</button>
+    </div>
+  </section>
+
+  <!-- spisak -->
+  <section class="panel fk-np" *ngIf="!draft">
+    <div class="fk-row" style="justify-content:space-between">
+      <h2 style="margin:0">Prodajne fakture</h2>
+      <button type="button" class="fk-btn" (click)="newInvoice()">+ Nova faktura</button>
+    </div>
+    <div class="fk-row"><label style="flex:1">Traži (broj ili kupac)<input [(ngModel)]="invoiceFilter"></label></div>
+    <p class="muted" *ngIf="!filteredInvoices.length">Nema faktura u ovom periodu.</p>
+    <div class="fk-wrap" *ngIf="filteredInvoices.length"><table>
+      <thead><tr><th>Broj</th><th>Datum</th><th>Kupac</th><th>Rok</th><th class="n">Iznos</th><th>Status</th><th></th></tr></thead>
+      <tbody><tr *ngFor="let i of filteredInvoices">
+        <td><b style="cursor:pointer;text-decoration:underline" (click)="showInvoice(i)">{{i.number}}</b></td>
+        <td>{{dmy(i.issueDate)}}</td><td>{{i.buyerName}}</td><td>{{dmy(i.dueDate)}}</td><td class="n">{{km(i.total)}}</td>
+        <td><span class="badge" [ngClass]="statusClass(i)">{{statusText(i)}}</span><small class="muted" *ngIf="i.paidDate"> {{dmy(i.paidDate)}}</small></td>
+        <td class="n" style="white-space:nowrap">
+          <button type="button" class="fk-btn sm sec" (click)="showInvoice(i)">Štampa</button>
+          <button type="button" class="fk-btn sm sec" *ngIf="i.status==='unpaid'" (click)="setInvoiceStatus(i,'paid')">Plaćeno</button>
+          <button type="button" class="fk-btn sm sec" *ngIf="i.status!=='unpaid'" (click)="setInvoiceStatus(i,'unpaid')">Vrati u neplaćeno</button>
+          <button type="button" class="fk-btn sm sec" (click)="editInvoice(i)">Uredi</button>
+          <button type="button" class="fk-btn sm sec" (click)="copyInvoice(i)" title="Nova faktura sa istim kupcem i stavkama">Kopiraj</button>
+          <button type="button" class="fk-btn sm danger" *ngIf="i.status!=='cancelled'" (click)="setInvoiceStatus(i,'cancelled')">Storniraj</button>
+          <button type="button" class="fk-btn sm danger" (click)="deleteInvoice(i)">Obriši</button>
+        </td>
+      </tr></tbody>
+      <tfoot><tr><td colspan="4"><b>Ukupno (bez storniranih)</b> · neplaćeno {{km(invoicesUnpaid)}} KM</td><td class="n"><b>{{km(invoicesTotal)}}</b></td><td colspan="2"></td></tr></tfoot>
+    </table></div>
+  </section>
+
+  <!-- izgled za štampu -->
+  <ng-container *ngIf="printInvoice as f">
+    <div class="fk-actions fk-np" style="justify-content:center">
+      <button type="button" class="fk-btn" (click)="printNow()">Štampaj / Sačuvaj kao PDF</button>
+      <button type="button" class="fk-btn sec" (click)="editInvoice(f)">Uredi</button>
+      <button type="button" class="fk-btn sec" (click)="printInvoice=null">Zatvori</button>
+    </div>
+    <article class="inv invoice-sheet" *ngIf="settings as s">
+      <div class="iss">
+        <b>{{s.issuerName}}</b><br>
+        {{s.issuerAddress}}<br>
+        Telefon {{s.issuerPhone}}<br>
+        ID broj: {{s.issuerIdNumber}}<br>
+        e-pošta: {{s.issuerEmail}}<br>
+        {{s.issuerBank}} <span *ngIf="s.issuerAccount">Račun {{s.issuerAccount}}</span>
+      </div>
+      <div class="top">
+        <div>
+          <h4>Podaci o kupcu</h4>
+          <div class="kv">
+            <span>Naziv:</span><b>{{f.buyerName}}</b>
+            <span>Ulica:</span><span>{{f.buyerAddress}}</span>
+            <span>ID broj:</span><span>{{f.buyerIdNumber}}</span>
+            <span>Telefon:</span><span>{{f.buyerPhone}}</span>
+          </div>
+        </div>
+        <div>
+          <h4>Faktura <span *ngIf="f.status==='cancelled'">(STORNIRANA)</span></h4>
+          <div class="kv">
+            <span>Broj dokumenta:</span><b>{{f.number}}</b>
+            <span>Datum dokumenta:</span><span>{{dmy(f.issueDate)}}</span>
+            <span>Datum isporuke:</span><span>{{dmy(f.deliveryDate)}}</span>
+            <span>Obradio/la:</span><span>{{f.issuedBy}}</span>
+            <span>Mjesto izdavanja:</span><span>{{f.place}}</span>
+          </div>
+        </div>
+      </div>
+      <div class="ship">
+        <div class="kv">
+          <span>Način slanja:</span><span>{{f.shipMethod}}</span>
+          <span>Datum slanja:</span><span>{{dmy(f.shipDate)}}</span>
+          <span>Uslovi isporuke:</span><span>{{f.deliveryTerms}}</span>
+        </div>
+        <div class="kv">
+          <span>Način plaćanja:</span><span>{{f.paymentMethod}}</span>
+          <span>Br. dana odg. plaćanja:</span><span>{{f.paymentDays ?? ''}}</span>
+          <span>Datum plaćanja:</span><span>{{dmy(f.dueDate)}}</span>
+        </div>
+      </div>
+      <table>
+        <thead><tr>
+          <th>R. br.</th><th>Šifra</th><th>Naziv</th><th>JM</th><th class="n">Količina</th><th class="n">Cijena</th>
+          <th class="n">Ugo. rab. %</th><th class="n">Akc. rab. %</th><th class="n">Ukupno rab. %</th><th class="n">Neto vrijednost</th>
+        </tr></thead>
+        <tbody><tr *ngFor="let x of f.items; let i = index">
+          <td>{{i+1}}</td><td>{{x.code}}</td><td>{{x.name}}</td><td>{{x.unit}}</td><td class="n">{{x.quantity}}</td><td class="n">{{km(x.price)}}</td>
+          <td class="n">{{km(x.discount1)}}</td><td class="n">{{km(x.discount2)}}</td><td class="n">{{km(totalDiscountPct(x))}}</td><td class="n">{{km(x.net)}}</td>
+        </tr></tbody>
+      </table>
+      <div class="sum">
+        <div *ngIf="hasDiscount(f)"><span>Iznos bez rabata:</span><span>{{km(invoiceGross(f))}}</span></div>
+        <div *ngIf="hasDiscount(f)"><span>Rabat:</span><span>−{{km(invoiceGross(f)-f.total)}}</span></div>
+        <div><span>Ukupan iznos bez PDV:</span><span>{{km(f.total)}}</span></div>
+        <div><span>PDV: 0,00 % &nbsp; Iznos PDV-a:</span><span>0,00</span></div>
+        <div class="grand"><span>Ukupan iznos sa PDV (KM):</span><span>{{km(f.total)}}</span></div>
+      </div>
+      <div class="words"><b>Slovima (KM):</b> {{words(f.total)}}</div>
+      <div class="note" *ngIf="s.vatNote">{{s.vatNote}}</div>
+      <div class="note" *ngIf="f.note">{{f.note}}</div>
+      <div class="sign">
+        <div>Račun primio/la</div>
+        <div>Fakturisao/la<br><b>{{f.issuedBy}}</b></div>
+      </div>
+      <div class="mp">M.P.</div>
+    </article>
+  </ng-container>
+</ng-container>
+
+<!-- =================== ULAZNE FAKTURE =================== -->
+<ng-container *ngIf="sub==='ulazne'">
+  <section class="panel fk-np" *ngIf="purchaseDraft as d">
+    <h2>{{d.id ? 'Izmjena ulazne fakture' : 'Nova ulazna faktura'}}</h2>
+    <div class="fk-grid">
+      <label class="wide">Dobavljač (iz baze)
+        <select [ngModel]="d.supplierId" (ngModelChange)="pickSupplier($event)">
+          <option [ngValue]="null">— upiši ručno —</option>
+          <option *ngFor="let s of activeSuppliers" [ngValue]="s.id">{{s.name}}</option>
+        </select>
+      </label>
+      <label>Naziv dobavljača<input [(ngModel)]="d.supplierName" maxlength="200"></label>
+      <label>Broj fakture<input [(ngModel)]="d.number" maxlength="60"></label>
+      <label>Datum fakture<input type="date" [(ngModel)]="d.issueDate"></label>
+      <label>Rok plaćanja<input type="date" [(ngModel)]="d.dueDate"></label>
+      <label>Iznos (KM)<input type="number" min="0" step="0.01" [(ngModel)]="d.amount"></label>
+      <label>Vrsta troška<select [(ngModel)]="d.category"><option *ngFor="let c of categories" [ngValue]="c">{{c}}</option></select></label>
+      <label>Način plaćanja<select [(ngModel)]="d.paymentMethod"><option *ngFor="let m of payMethods" [ngValue]="m">{{m}}</option></select></label>
+      <label>Status<select [(ngModel)]="d.status"><option ngValue="unpaid">Neplaćeno</option><option ngValue="paid">Plaćeno</option></select></label>
+      <label *ngIf="d.status==='paid'">Datum plaćanja<input type="date" [(ngModel)]="d.paidDate"></label>
+      <label class="wide">Opis (šta je kupljeno)<textarea [(ngModel)]="d.description" maxlength="2000" placeholder="npr. kikiriki 40 kg, tegle 200 g × 500"></textarea></label>
+      <label class="wide">Prilog: slika ili PDF fakture (nije obavezno, do 5 MB)<input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" (change)="selectFile($event)"></label>
+    </div>
+    <div class="fk-actions">
+      <button type="button" class="fk-btn" (click)="savePurchase()" [disabled]="busy">Sačuvaj</button>
+      <button type="button" class="fk-btn sec" (click)="purchaseDraft=null">Odustani</button>
+    </div>
+  </section>
+
+  <section class="panel fk-np" *ngIf="!purchaseDraft">
+    <div class="fk-row" style="justify-content:space-between">
+      <h2 style="margin:0">Ulazne fakture</h2>
+      <button type="button" class="fk-btn" (click)="editPurchase(null)">+ Nova ulazna faktura</button>
+    </div>
+    <p class="muted" *ngIf="!purchases.length">Nema ulaznih faktura u ovom periodu.</p>
+    <div class="fk-wrap" *ngIf="purchases.length"><table>
+      <thead><tr><th>Datum</th><th>Dobavljač</th><th>Broj</th><th>Vrsta</th><th>Rok</th><th class="n">Iznos</th><th>Status</th><th></th></tr></thead>
+      <tbody><tr *ngFor="let p of purchases">
+        <td>{{dmy(p.issueDate)}}</td><td>{{p.supplierName}}<br><small class="muted">{{p.description}}</small></td><td>{{p.number}}</td><td>{{p.category}}</td><td>{{dmy(p.dueDate)}}</td>
+        <td class="n">{{km(p.amount)}}</td>
+        <td><span class="badge" [ngClass]="statusClass(p)">{{statusText(p)}}</span><small class="muted" *ngIf="p.paidDate"> {{dmy(p.paidDate)}}</small></td>
+        <td class="n" style="white-space:nowrap">
+          <button type="button" class="fk-btn sm sec" *ngIf="p.hasFile" (click)="openFile(p)">Prilog</button>
+          <button type="button" class="fk-btn sm sec" (click)="togglePurchasePaid(p)">{{p.status==='paid' ? 'Vrati u neplaćeno' : 'Plaćeno'}}</button>
+          <button type="button" class="fk-btn sm sec" (click)="editPurchase(p)">Uredi</button>
+          <button type="button" class="fk-btn sm danger" (click)="deletePurchase(p)">Obriši</button>
+        </td>
+      </tr></tbody>
+      <tfoot><tr><td colspan="5"><b>Ukupno</b> · neplaćeno {{km(purchasesUnpaid)}} KM</td><td class="n"><b>{{km(purchasesTotal)}}</b></td><td colspan="2"></td></tr></tfoot>
+    </table></div>
+  </section>
+</ng-container>
+
+<!-- =================== KUPCI =================== -->
+<ng-container *ngIf="sub==='kupci'">
+  <section class="panel fk-np" *ngIf="customerDraft as c">
+    <h2>{{c.id ? 'Uredi kupca' : 'Novi kupac'}}</h2>
+    <div class="fk-grid">
+      <label>Naziv firme (kao na fakturi)<input [(ngModel)]="c.name" maxlength="200"></label>
+      <label>Naziv radnje (za spisak)<input [(ngModel)]="c.storeName" maxlength="120" placeholder="npr. Maxuzija"></label>
+      <label>Ulica i broj<input [(ngModel)]="c.address" maxlength="200"></label>
+      <label>Mjesto<input [(ngModel)]="c.city" maxlength="100"></label>
+      <label>ID broj<input [(ngModel)]="c.idNumber" maxlength="30"></label>
+      <label>Telefon<input [(ngModel)]="c.phone" maxlength="60"></label>
+      <label>Email<input type="email" [(ngModel)]="c.email" maxlength="254"></label>
+      <label>Način slanja<select [(ngModel)]="c.deliveryMethod"><option *ngFor="let m of shipMethods" [ngValue]="m">{{m}}</option></select></label>
+      <label>Način plaćanja<select [(ngModel)]="c.paymentMethod"><option *ngFor="let m of payMethods" [ngValue]="m">{{m}}</option></select></label>
+      <label>Dana odgode plaćanja<input type="number" min="0" max="365" [(ngModel)]="c.paymentDays"></label>
+      <label class="wide">Napomena<textarea [(ngModel)]="c.note" maxlength="2000"></textarea></label>
+    </div>
+    <h3>Rabat za ovog kupca (%)</h3>
+    <p class="muted">Upiši rabat samo za putere na koje ga daješ. Na novoj fakturi se sam upiše kao ugovoreni rabat, a možeš ga promijeniti u stavci.</p>
+    <div class="disc">
+      <label *ngFor="let p of activePrices"><span>{{p.name}} <small class="muted">({{km(p.price)}})</small></span>
+        <input type="number" min="0" max="100" step="0.5" [ngModel]="discountOf(p.id)" (ngModelChange)="setDiscount(p.id,$event)" placeholder="0"></label>
+    </div>
+    <div class="fk-actions">
+      <button type="button" class="fk-btn" (click)="saveCustomer()" [disabled]="busy">Sačuvaj kupca</button>
+      <button type="button" class="fk-btn sec" (click)="customerDraft=null">Odustani</button>
+      <button type="button" class="fk-btn danger" *ngIf="c.id" (click)="deleteCustomer(c)">Ukloni kupca</button>
+    </div>
+  </section>
+
+  <section class="panel fk-np" *ngIf="!customerDraft">
+    <div class="fk-row" style="justify-content:space-between">
+      <h2 style="margin:0">Kupci (radnje)</h2>
+      <button type="button" class="fk-btn" (click)="editCustomer(null)">+ Novi kupac</button>
+    </div>
+    <div class="fk-wrap"><table>
+      <thead><tr><th>Radnja</th><th>Firma</th><th>Mjesto</th><th>ID broj</th><th>Plaćanje</th><th class="n">Faktura</th><th class="n">Duguje</th><th></th></tr></thead>
+      <tbody><tr *ngFor="let c of customers" [style.opacity]="c.isActive ? 1 : .5">
+        <td><b>{{c.storeName || c.name}}</b><span class="muted" *ngIf="!c.isActive"> (sakriven)</span></td><td>{{c.name}}</td><td>{{c.city}}</td><td>{{c.idNumber}}</td>
+        <td>{{c.paymentMethod}}<span *ngIf="c.paymentDays">, {{c.paymentDays}} dana</span></td>
+        <td class="n">{{c.invoiceCount ?? 0}}</td><td class="n" [class.late-text]="(c.unpaid ?? 0) > 0">{{km(c.unpaid)}}</td>
+        <td class="n" style="white-space:nowrap">
+          <button type="button" class="fk-btn sm" *ngIf="c.isActive" (click)="newInvoice(c.id)">Faktura</button>
+          <button type="button" class="fk-btn sm sec" (click)="editCustomer(c)">Uredi</button>
+        </td>
+      </tr></tbody>
+    </table></div>
+  </section>
+</ng-container>
+
+<!-- =================== DOBAVLJAČI =================== -->
+<ng-container *ngIf="sub==='dobavljaci'">
+  <section class="panel fk-np" *ngIf="supplierDraft as s">
+    <h2>{{s.id ? 'Uredi dobavljača' : 'Novi dobavljač'}}</h2>
+    <div class="fk-grid">
+      <label>Naziv<input [(ngModel)]="s.name" maxlength="200"></label>
+      <label>Ulica i broj<input [(ngModel)]="s.address" maxlength="200"></label>
+      <label>Mjesto<input [(ngModel)]="s.city" maxlength="100"></label>
+      <label>ID broj<input [(ngModel)]="s.idNumber" maxlength="30"></label>
+      <label>Telefon<input [(ngModel)]="s.phone" maxlength="60"></label>
+      <label>Email<input type="email" [(ngModel)]="s.email" maxlength="254"></label>
+      <label>Žiro račun<input [(ngModel)]="s.bankAccount" maxlength="60"></label>
+      <label>Šta nabavljamo (vrsta troška)<select [(ngModel)]="s.category"><option ngValue="">—</option><option *ngFor="let c of categories" [ngValue]="c">{{c}}</option></select></label>
+      <label class="wide">Napomena<textarea [(ngModel)]="s.note" maxlength="2000"></textarea></label>
+    </div>
+    <div class="fk-actions">
+      <button type="button" class="fk-btn" (click)="saveSupplier()" [disabled]="busy">Sačuvaj dobavljača</button>
+      <button type="button" class="fk-btn sec" (click)="supplierDraft=null">Odustani</button>
+      <button type="button" class="fk-btn danger" *ngIf="s.id" (click)="deleteSupplier(s)">Ukloni dobavljača</button>
+    </div>
+  </section>
+
+  <section class="panel fk-np" *ngIf="!supplierDraft">
+    <div class="fk-row" style="justify-content:space-between">
+      <h2 style="margin:0">Dobavljači</h2>
+      <button type="button" class="fk-btn" (click)="editSupplier(null)">+ Novi dobavljač</button>
+    </div>
+    <p class="muted" *ngIf="!suppliers.length">Još nema dobavljača. Dodaj prvog (npr. od koga kupujete kikiriki, tegle, etikete).</p>
+    <div class="fk-wrap" *ngIf="suppliers.length"><table>
+      <thead><tr><th>Naziv</th><th>Mjesto</th><th>Vrsta</th><th>Telefon</th><th class="n">Faktura</th><th class="n">Dugujemo</th><th></th></tr></thead>
+      <tbody><tr *ngFor="let s of suppliers" [style.opacity]="s.isActive ? 1 : .5">
+        <td><b>{{s.name}}</b><span class="muted" *ngIf="!s.isActive"> (sakriven)</span></td><td>{{s.city}}</td><td>{{s.category}}</td><td>{{s.phone}}</td>
+        <td class="n">{{s.purchaseCount ?? 0}}</td><td class="n" [class.late-text]="(s.unpaid ?? 0) > 0">{{km(s.unpaid)}}</td>
+        <td class="n"><button type="button" class="fk-btn sm sec" (click)="editSupplier(s)">Uredi</button></td>
+      </tr></tbody>
+    </table></div>
+  </section>
+</ng-container>
+
+<!-- =================== CJENOVNIK =================== -->
+<section class="panel fk-np" *ngIf="sub==='cjenovnik'">
+  <h2>Cjenovnik za radnje</h2>
+  <p class="muted">Veleprodajne cijene koje idu na fakture radnjama (cijene u web shopu se mijenjaju u tabu Proizvodi). Promjena cijene ne mijenja već izdate fakture.</p>
+  <div class="fk-wrap"><table class="fk-items">
+    <thead><tr><th>#</th><th>Naziv na fakturi</th><th>Šifra</th><th>JM</th><th class="n">Cijena (KM)</th><th></th></tr></thead>
+    <tbody><tr *ngFor="let p of priceDraft; let i = index">
+      <td>{{i+1}}</td>
+      <td style="min-width:240px"><input [(ngModel)]="p.name" maxlength="150"></td>
+      <td style="width:110px"><input [(ngModel)]="p.code" maxlength="40"></td>
+      <td style="width:70px"><input [(ngModel)]="p.unit" maxlength="10"></td>
+      <td><input class="p" type="number" min="0" step="0.01" [(ngModel)]="p.price"></td>
+      <td class="n" style="white-space:nowrap">
+        <button type="button" class="fk-btn sm sec" (click)="movePrice(i,-1)">↑</button>
+        <button type="button" class="fk-btn sm sec" (click)="movePrice(i,1)">↓</button>
+        <button type="button" class="fk-btn sm danger" (click)="removePrice(i)">✕</button>
+      </td>
+    </tr></tbody>
+  </table></div>
+  <div class="fk-actions">
+    <button type="button" class="fk-btn sec" (click)="addPrice()">+ Dodaj proizvod</button>
+    <button type="button" class="fk-btn" (click)="savePrices()" [disabled]="busy">Sačuvaj cjenovnik</button>
+  </div>
+</section>
+
+<!-- =================== POSTAVKE =================== -->
+<section class="panel fk-np" *ngIf="sub==='postavke' && settings as s">
+  <h2>Podaci na fakturi</h2>
+  <p class="muted">Ovo piše u zaglavlju svake fakture.</p>
+  <div class="fk-grid">
+    <label class="wide">Naziv izdavaoca<input [(ngModel)]="s.issuerName" maxlength="300"></label>
+    <label class="wide">Adresa<input [(ngModel)]="s.issuerAddress" maxlength="300"></label>
+    <label>Telefon<input [(ngModel)]="s.issuerPhone" maxlength="60"></label>
+    <label>ID broj<input [(ngModel)]="s.issuerIdNumber" maxlength="30"></label>
+    <label>Email<input [(ngModel)]="s.issuerEmail" maxlength="254"></label>
+    <label>Banka<input [(ngModel)]="s.issuerBank" maxlength="120"></label>
+    <label>Broj računa<input [(ngModel)]="s.issuerAccount" maxlength="60"></label>
+    <label>Mjesto izdavanja<input [(ngModel)]="s.place" maxlength="100"></label>
+    <label>Fakturisao/la<input [(ngModel)]="s.issuedBy" maxlength="100"></label>
+    <label>Najmanji broj sljedeće fakture<input type="number" min="1" [(ngModel)]="s.firstNumber"></label>
+    <label class="wide">Napomena ispod svake fakture (nije obavezno)<input [(ngModel)]="s.vatNote" maxlength="300" placeholder="npr. Obveznik nije u sistemu PDV-a."></label>
+  </div>
+  <div class="fk-actions"><button type="button" class="fk-btn" (click)="saveSettings()" [disabled]="busy">Sačuvaj</button></div>
+</section>

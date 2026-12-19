@@ -1,4 +1,5 @@
 import { EmailEditorComponent } from './email-editor.component';
+import { FaktureComponent } from './fakture.component';
 import { translations } from './translations';
 import { REVIEWS } from './reviews';
 import { RECIPES, RECIPE_HERO_IMAGE, LocalText } from './recipes';
@@ -44,7 +45,7 @@ const blankSize = (enabled:boolean):SizeDraft => ({enabled,wasActive:false,id:nu
 const blankProduct = () => ({name:'',description:'',ingredients:'',allergens:'',isActive:true,sizes:{s200:blankSize(true),s650:blankSize(true)} as Record<SizeKey,SizeDraft>});
 const blankSettings = () => ({shopName:'Butteria',shopEmail:'',shippingPrice:null as number|null,freeShippingFrom:null as number|null,minimumOrderAmount:0,deliveryDaysMin:5,deliveryDaysMax:7,isActive:false,shippingPriceHeavy:null as number|null,heavyFromKg:10 as number|null});
 
-@Component({selector:'app-root',standalone:true,imports:[CommonModule,FormsModule,EmailEditorComponent],templateUrl:'./app.component.html'})
+@Component({selector:'app-root',standalone:true,imports:[CommonModule,FormsModule,EmailEditorComponent,FaktureComponent],templateUrl:'./app.component.html'})
 export class AppComponent implements OnInit, OnDestroy {
   readonly reviews = REVIEWS;
   readonly recipes = RECIPES;
@@ -85,7 +86,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private api=inject(ApiService);
   private readonly base='/api/public/butteria/shop';
-  mode:'store'|'admin'='store'; tab:'products'|'orders'|'settings'|'reports'='products';
+  mode:'store'|'admin'='store'; tab:'products'|'orders'|'settings'|'reports'|'fakture'='products';
   reportFrom=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Sarajevo'}).slice(0,7)+'-01';
   reportTo=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Sarajevo'});
   reportLoadedFrom=''; reportLoadedTo=''; reportLoadedGroup='';

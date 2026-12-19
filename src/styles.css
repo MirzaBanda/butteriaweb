@@ -415,3 +415,7 @@ h3{font-size:20px}
 .bt-foot-addr{display:flex;align-items:flex-start;gap:8px;margin:2px 0 4px}.bt-foot-addr svg{flex:none;margin-top:2px;color:var(--brand)}.bt-foot-addr small{display:block;margin-top:2px;color:var(--brand);font-weight:600;font-size:12px}.bt-foot-addr:hover small{text-decoration:underline}
 @media print{.bt-header,.bt-footer,.bt-modal{display:none!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.pcard,.pcard-img img,.addbtn,.bt-hero-actions svg{transition:none}.bt-modal{animation:none}}
+
+/* Štampa fakture (admin → Fakture): na papiru je samo faktura. */
+@media print{body.printing-invoice .bt-header,body.printing-invoice .bt-footer,body.printing-invoice .header,body.printing-invoice .footer,body.printing-invoice .admin> :not(app-fakture),body.printing-invoice app-fakture .fk-np{display:none!important}body.printing-invoice{background:#fff}body.printing-invoice .admin{padding:0;margin:0;max-width:none}body.printing-invoice app-fakture{margin:0}}
+@page{size:A4;margin:12mm}
