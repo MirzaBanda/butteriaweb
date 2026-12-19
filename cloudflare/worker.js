@@ -7,7 +7,7 @@
    Postavljanje (Cloudflare dashboard):
    - Worker "butteria-podaci", ovaj fajl kao kod.
    - D1 baza "butteria-podaci", povezana kao binding DB.
-   - Varijabla SHOP_ORIGIN = https://www.butteria.ba (adresa shopa).
+   - Varijabla SHOP_ORIGIN = https://butteria.ba (adresa shopa, bez www jer www preusmjerava).
    - Adresa: https://butteria-podaci.mirza-banda.workers.dev (workers.dev; može i custom domain).
    Tabele se prave same pri prvom pozivu. Nema ličnih podataka u ovom fajlu.
    ===================================================================== */
@@ -105,7 +105,7 @@ async function requireAdmin(req, env) {
   if (!/^Bearer\s+\S+/.test(auth)) throw new HttpError(401, 'Prijavite se ponovo.');
   const hit = tokenCache.get(auth);
   if (hit && hit > Date.now()) return;
-  const origin = (env.SHOP_ORIGIN || 'https://www.butteria.ba').replace(/\/$/, '');
+  const origin = (env.SHOP_ORIGIN || 'https://butteria.ba').replace(/\/$/, '');
   let ok = false;
   try { const r = await fetch(origin + '/api/admin/shop/identity', { headers: { authorization: auth, accept: 'application/json' } }); ok = r.ok; } catch { ok = false; }
   if (!ok) throw new HttpError(401, 'Prijava je istekla. Odjavite se i prijavite ponovo.');
