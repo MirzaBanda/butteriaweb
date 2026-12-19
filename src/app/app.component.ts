@@ -136,14 +136,7 @@ export class AppComponent implements OnInit, OnDestroy {
     const sold=await this.withItems(all.filter(o=>o.status!=='Cancelled'&&this.dayOf(o)>=from&&this.dayOf(o)<=to));
     this.mixOrders=sold.length;this.mixRows=this.aggregate(sold);
     this.mixDays=Math.max(1,Math.round((Date.parse(to)-Date.parse(from))/864e5)+1);
-    const open=await this.withItems(all.filter(o=>o.status==='New'));
-    this.planOrders=open.length;this.planParcels=open.filter(o=>!/^LIČNO PREUZIMANJE/i.test(o.address||'')).length;
-    this.planRows=this.aggregate(open);
-    const raw=new Map<string,number>();this.planMissing=[];
-    for(const r of this.planRows){const n=plain(r.name),rec=RAW_RECIPES.find(x=>x.keys.some(k=>n.includes(k)));
-      if(!rec?.parts){this.planMissing.push(r.name);continue;}
-      for(const p of rec.parts)raw.set(p.name,(raw.get(p.name)??0)+r.kg*p.pct/100);}
-    this.planRaw=[...raw.entries()].map(([name,kg])=>({name,kg})).sort((a,b)=>b.kg-a.kg);
+    // Plan proizvodnje je u posebnom tabu Proizvodnja (proizvodnja.component.ts).
   }catch(e){this.mixError=errorText(e);}finally{this.mixBusy=false;}}
   async loadReport(){if(this.reportBusy)return;void this.loadMix(this.reportFrom,this.reportTo);this.reportRows=[];this.reportError='';if(!this.reportFrom||!this.reportTo||this.reportFrom>this.reportTo){this.reportError='Provjerite datume / Check dates';return;}this.reportBusy=true;try{const from=this.reportFrom,to=this.reportTo,group=this.reportGroup;const q=new URLSearchParams({from,to,group});this.reportRows=await firstValueFrom(this.api.get<typeof this.reportRows>('/api/admin/shop/sales-report?'+q.toString()));this.reportLoadedFrom=from;this.reportLoadedTo=to;this.reportLoadedGroup=group;}catch(e){this.reportError=errorText(e);}finally{this.reportBusy=false;}}
   authenticated=false; email=''; password=''; busy=false; loading=true; error='';

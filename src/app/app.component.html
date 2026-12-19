@@ -217,7 +217,7 @@
 <form class="panel login no-print" *ngIf="!authenticated" (ngSubmit)="login()" #loginForm="ngForm"><h2>{{tr('Prijava administratora')}}</h2><label>Email<input name="email" type="email" email [(ngModel)]="email" required autocomplete="username"></label><label>{{tr('Lozinka')}}<input name="password" type="password" [(ngModel)]="password" required autocomplete="current-password"></label><button class="button full" [disabled]="loginForm.invalid||adminBusy">{{tr('Prijavi se')}}</button></form>
 <ng-container *ngIf="authenticated">
 
-<div class="tabs no-print admin-navigation" style="padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--cream)"><button [class.selected]="tab==='products'" (click)="tab='products'">{{tr('Proizvodi')}}</button><button [class.selected]="tab==='orders'" (click)="tab='orders'">{{tr('Narudžbe (')}}{{orders.length}})</button><button [class.selected]="tab==='reports'" (click)="tab='reports';loadReport()" style="border-color:#81411e">▥ {{language==='bs'?'Izvještaji prodaje':'Sales reports'}}</button><button [class.selected]="tab==='proizvodnja'" (click)="tab='proizvodnja'">🥜 {{language==='bs'?'Proizvodnja':'Production'}}</button><button [class.selected]="tab==='fakture'" (click)="tab='fakture'" style="border-color:#81411e">🧾 {{language==='bs'?'Fakture':'Invoices'}}</button><button [class.selected]="tab==='settings'" (click)="tab='settings'">{{tr('Postavke')}}</button><button (click)="loadAdmin()">{{tr('Osvježi ↻')}}</button></div>
+<div class="tabs no-print admin-navigation" style="padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--cream)"><button [class.selected]="tab==='products'" (click)="tab='products'">{{tr('Proizvodi')}}</button><button [class.selected]="tab==='orders'" (click)="tab='orders'">{{tr('Narudžbe (')}}{{orders.length}})</button><button [class.selected]="tab==='proizvodnja'" (click)="tab='proizvodnja'">🥜 {{language==='bs'?'Proizvodnja':'Production'}}</button><button [class.selected]="tab==='reports'" (click)="tab='reports';loadReport()" style="border-color:#81411e">▥ {{language==='bs'?'Izvještaji prodaje':'Sales reports'}}</button><button [class.selected]="tab==='fakture'" (click)="tab='fakture'" style="border-color:#81411e">🧾 {{language==='bs'?'Fakture':'Invoices'}}</button><button [class.selected]="tab==='settings'" (click)="tab='settings'">{{tr('Postavke')}}</button><button (click)="loadAdmin()">{{tr('Osvježi ↻')}}</button></div>
 <section class="panel sales-report" *ngIf="tab==='reports'">
 <h2>{{language==='bs'?'Izvještaji prodaje':'Sales reports'}}</h2>
 <div class="two no-print"><label>{{language==='bs'?'Od':'From'}}<input type="date" [(ngModel)]="reportFrom"></label><label>{{language==='bs'?'Do':'To'}}<input type="date" [(ngModel)]="reportTo"></label></div>
@@ -243,7 +243,7 @@
 </ng-container>
 <p class="muted" *ngIf="!mixBusy&&!mixError&&!mixRows.length">{{tr('Nema prodatih putera u odabranom periodu.')}}</p>
 
-<p class="muted no-print">Plan proizvodnje (šta napraviti, sirovine, ambalaža) je sada u posebnom tabu <b style="cursor:pointer;text-decoration:underline" (click)="tab='proizvodnja'">Proizvodnja</b>.</p>
+
 </div>
 </section>
 <div class="two admin-grid no-print" *ngIf="tab==='products'"><form class="panel" (ngSubmit)="saveProduct()" #productForm="ngForm"><h2>{{editKey?tr('Uredi puter'):tr('Novi puter')}}</h2>
