@@ -7,7 +7,7 @@
    Postavljanje (Cloudflare dashboard):
    - Worker "butteria-podaci", ovaj fajl kao kod.
    - D1 baza "butteria-podaci", povezana kao binding DB.
-   - Varijabla SHOP_ORIGIN = https://butteria.ba (adresa shopa, bez www jer www preusmjerava).
+   - Varijabla SHOP_ORIGIN = https://www.butteria.ba (adresa shopa; preusmjeravanja se prate same).
    - Adresa: https://butteria-podaci.mirza-banda.workers.dev (workers.dev; može i custom domain).
    Tabele se prave same pri prvom pozivu. Nema ličnih podataka u ovom fajlu.
    ===================================================================== */
@@ -105,14 +105,21 @@ async function requireAdmin(req, env) {
   if (!/^Bearer\s+\S+/.test(auth)) throw new HttpError(401, 'Prijavite se ponovo.');
   const hit = tokenCache.get(auth);
   if (hit && hit > Date.now()) return;
-  const origin = (env.SHOP_ORIGIN || 'https://butteria.ba').replace(/\/$/, '');
-  let status = 0, where = '';
+  const origin = (env.SHOP_ORIGIN || 'https://www.butteria.ba').replace(/\/$/, '');
+  let status = 0, where = '', url = origin + '/api/admin/shop/identity';
   try {
-    const r = await fetch(origin + '/api/admin/shop/identity', {
-      redirect: 'manual',
-      headers: { authorization: auth, accept: 'application/json', origin, referer: origin + '/', 'user-agent': 'Mozilla/5.0 (compatible; ButteriaPodaci/1.0)' }
-    });
-    status = r.status; where = r.headers.get('location') || '';
+    // Preusmjeravanja (npr. butteria.ba → www.butteria.ba) pratimo sami, da prijava ostane u zahtjevu.
+    for (let hop = 0; hop < 4; hop++) {
+      const r = await fetch(url, { redirect: 'manual',
+        headers: { authorization: auth, accept: 'application/json', origin, referer: origin + '/', 'user-agent': 'Mozilla/5.0 (compatible; ButteriaPodaci/1.0)' } });
+      status = r.status; where = r.headers.get('location') || '';
+      if (status >= 300 && status < 400 && where) {
+        const next = new URL(where, url);
+        if (!/(^|\.)butteria\.ba$/.test(next.hostname) || next.protocol !== 'https:') break; // samo unutar butteria.ba
+        url = next.toString(); continue;
+      }
+      break;
+    }
   } catch (e) { status = 0; where = String(e && e.message || e); }
   if (status < 200 || status >= 300) {
     console.error('Provjera prijave nije uspjela', status, origin, where);
