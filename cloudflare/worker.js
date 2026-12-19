@@ -106,9 +106,20 @@ async function requireAdmin(req, env) {
   const hit = tokenCache.get(auth);
   if (hit && hit > Date.now()) return;
   const origin = (env.SHOP_ORIGIN || 'https://butteria.ba').replace(/\/$/, '');
-  let ok = false;
-  try { const r = await fetch(origin + '/api/admin/shop/identity', { headers: { authorization: auth, accept: 'application/json' } }); ok = r.ok; } catch { ok = false; }
-  if (!ok) throw new HttpError(401, 'Prijava je istekla. Odjavite se i prijavite ponovo.');
+  let status = 0, where = '';
+  try {
+    const r = await fetch(origin + '/api/admin/shop/identity', {
+      redirect: 'manual',
+      headers: { authorization: auth, accept: 'application/json', origin, referer: origin + '/', 'user-agent': 'Mozilla/5.0 (compatible; ButteriaPodaci/1.0)' }
+    });
+    status = r.status; where = r.headers.get('location') || '';
+  } catch (e) { status = 0; where = String(e && e.message || e); }
+  if (status < 200 || status >= 300) {
+    console.error('Provjera prijave nije uspjela', status, origin, where);
+    // 401/403 od shopa = token nije dobar; ostalo = shop nije dostupan ili preusmjerava.
+    const detail = status === 401 ? '' : ` (shop: ${status || 'nedostupan'}${where ? ' → ' + where.slice(0, 80) : ''})`;
+    throw new HttpError(401, 'Prijava je istekla. Odjavite se i prijavite ponovo.' + detail);
+  }
   if (tokenCache.size > 200) tokenCache.clear();
   tokenCache.set(auth, Date.now() + 10 * 60 * 1000);
 }
