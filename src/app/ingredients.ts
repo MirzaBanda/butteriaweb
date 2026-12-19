@@ -6,7 +6,6 @@ import { plain } from './municipalities';
    Ako je u adminu upisano, prednost ima ono iz admina.
    "keys" = riječi iz naziva proizvoda (malim slovima, bez kvačica); sve moraju biti u nazivu.
    Redoslijed je bitan: mješavine idu prije čistih putera.
-   Badem + cimet + vanilija: sastav još nije poslan.
    ============================================================ */
 export interface IngredientInfo { keys:string[]; bs:string; en:string; allergenBs:string; allergenEn:string; }
 
@@ -23,7 +22,10 @@ export const INGREDIENTS: IngredientInfo[] = [
     bs: 'Lješnjak puter, kakao maslac, kakao u prahu, kokosov šećer, kokosovo ulje, agavin sirup',
     en: 'Hazelnut butter, cocoa butter, cocoa powder, coconut sugar, coconut oil, agave syrup',
     allergenBs: 'orašasti plodovi (lješnjak)', allergenEn: 'tree nuts (hazelnuts)' },
-  { keys: ['cimet'], bs: '', en: '', allergenBs: '', allergenEn: '' }, // Badem + cimet + vanilija – sastav nije poslan
+  { keys: ['badem', 'cimet'],
+    bs: 'Badem puter, cejlonski cimet, kokosov šećer, mljevena mahuna vanilije',
+    en: 'Almond butter, Ceylon cinnamon, coconut sugar, ground vanilla pod',
+    allergenBs: 'orašasti plodovi (badem)', allergenEn: 'tree nuts (almonds)' },
   { keys: ['badem'],    bs: 'Badem',            en: 'Almonds',       allergenBs: 'orašasti plodovi (badem)',         allergenEn: 'tree nuts (almonds)' },
   { keys: ['indijski'], bs: 'Indijski orah',    en: 'Cashews',       allergenBs: 'orašasti plodovi (indijski orah)', allergenEn: 'tree nuts (cashews)' },
   { keys: ['kikiriki'], bs: 'Kikiriki',         en: 'Peanuts',       allergenBs: 'kikiriki',                         allergenEn: 'peanuts' },
