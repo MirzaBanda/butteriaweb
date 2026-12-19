@@ -1,0 +1,63 @@
+<!-- =================== NARUDŽBE RADNJI =================== -->
+<section class="panel no-print" style="margin-top:18px">
+  <div class="pr-row" style="justify-content:space-between">
+    <div>
+      <h2 style="margin:0">Narudžbe radnji</h2>
+      <p class="muted" style="margin:6px 0 0">Upiši šta je radnja naručila i narudžba ulazi u plan u tabu Proizvodnja. Kad je napravljena i isporučena, označi „Napravljeno“ i izdaj fakturu u tabu Fakture.</p>
+    </div>
+    <button type="button" class="pr-btn" (click)="newStore()" *ngIf="!draft">+ Narudžba radnje</button>
+  </div>
+
+  <div *ngIf="draft as d" class="pr-box" style="margin-bottom:14px">
+    <h4>{{d.id ? 'Uredi narudžbu radnje' : 'Nova narudžba radnje'}}</h4>
+    <div class="pr-grid">
+      <label>Radnja
+        <select [ngModel]="d.customerId" (ngModelChange)="pickCustomer($event)">
+          <option [ngValue]="null">— upiši ručno —</option>
+          <option *ngFor="let c of customers" [ngValue]="c.id">{{c.storeName || c.name}}</option>
+        </select>
+      </label>
+      <label>Naziv<input [(ngModel)]="d.customerName" maxlength="200"></label>
+      <label>Rok isporuke<input type="date" [(ngModel)]="d.dueDate"></label>
+    </div>
+    <table class="pr-items">
+      <thead><tr><th>Puter</th><th class="n">Komada</th><th></th></tr></thead>
+      <tbody><tr *ngFor="let it of d.items; let i = index">
+        <td>
+          <select *ngIf="prices.length" [ngModel]="it.priceItemId" (ngModelChange)="pickPrice(it,$event)">
+            <option [ngValue]="null">— odaberi —</option>
+            <option *ngFor="let p of prices" [ngValue]="p.id">{{p.name}}</option>
+          </select>
+          <input *ngIf="!prices.length" [(ngModel)]="it.name" maxlength="200" placeholder="npr. Kikiriki puter 200 g">
+        </td>
+        <td style="width:110px"><input type="number" min="1" step="1" [(ngModel)]="it.quantity"></td>
+        <td class="n" style="width:50px"><button type="button" class="pr-btn sm danger" (click)="removeLine(i)">✕</button></td>
+      </tr></tbody>
+    </table>
+    <div class="pr-actions"><button type="button" class="pr-btn sm sec" (click)="addLine()">+ Dodaj puter</button></div>
+    <label style="display:grid;gap:4px;margin-top:10px" class="muted">Napomena<textarea [(ngModel)]="d.note" maxlength="2000"></textarea></label>
+    <div class="pr-actions">
+      <button type="button" class="pr-btn" (click)="saveStore()" [disabled]="busy">Sačuvaj</button>
+      <button type="button" class="pr-btn sec" (click)="draft=null">Odustani</button>
+    </div>
+  </div>
+
+  <div class="muted" style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input id="nr-done" type="checkbox" style="width:auto;margin:0" [(ngModel)]="showDone" (ngModelChange)="loadOrders()"><span (click)="showDone=!showDone;loadOrders()" style="cursor:pointer">Prikaži i napravljene</span></div>
+  <p class="err" *ngIf="error">{{error}}</p><p class="ok" *ngIf="notice">{{notice}}</p>
+  <p class="muted" *ngIf="!storeOrders.length && !error">Nema narudžbi radnji.</p>
+  <div class="pr-wrap" *ngIf="storeOrders.length"><table>
+    <thead><tr><th>Radnja</th><th>Šta</th><th>Rok</th><th>Status</th><th></th></tr></thead>
+    <tbody><tr *ngFor="let s of storeOrders" [style.opacity]="s.status==='done' ? .55 : 1">
+      <td><b>{{s.customerName}}</b><br><small class="muted" *ngIf="s.note">{{s.note}}</small></td>
+      <td>{{storeText(s)}}</td>
+      <td [class.late]="s.status==='open' && isLate(s.dueDate)">{{dmy(s.dueDate)}}</td>
+      <td>{{s.status==='done' ? 'Napravljeno' : 'U planu'}}</td>
+      <td class="n" style="white-space:nowrap">
+        <button type="button" class="pr-btn sm" *ngIf="s.status==='open'" (click)="setStoreStatus(s,'done')">Napravljeno</button>
+        <button type="button" class="pr-btn sm sec" *ngIf="s.status==='done'" (click)="setStoreStatus(s,'open')">Vrati u plan</button>
+        <button type="button" class="pr-btn sm sec" (click)="editStore(s)">Uredi</button>
+        <button type="button" class="pr-btn sm danger" (click)="deleteStore(s)">Obriši</button>
+      </td>
+    </tr></tbody>
+  </table></div>
+</section>

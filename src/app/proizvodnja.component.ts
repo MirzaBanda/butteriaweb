@@ -6,14 +6,12 @@ import { ApiService, errorText } from './api';
 import { RAW_RECIPES } from './sirovine';
 import { plain } from './municipalities';
 import { butterColor } from './colors';
-import { Customer, PriceItem, dmy, today } from './fakture';
+import { dmy, today } from './fakture';
+import { StoreItem, StoreOrder } from './narudzbe-radnji.component';
 
 interface WebItem { productName:string; quantity:number; unitPrice:number; weightGrams?:number|null; }
 interface WebOrder { id:string; customerName:string; customerPhone:string; address:string; city?:string; note?:string; status:string; createdAtUtc:string; items:WebItem[]; }
 interface Product { id:string; name:string; price:number; weightGrams?:number|null; }
-interface StoreItem { priceItemId:number|null; name:string; quantity:number|null; }
-interface StoreOrder { id:number; customerId:number|null; customerName:string; dueDate:string|null; note:string; items:StoreItem[]; status:'open'|'done'; doneAt?:string|null; createdAt?:string; }
-interface StoreDraft { id:number|null; customerId:number|null; customerName:string; dueDate:string; note:string; items:StoreItem[]; }
 /** Jedna stavka za proizvodnju, bez obzira odakle dolazi. */
 interface Line { flavor:string; grams:number; quantity:number; }
 interface Source { key:string; kind:'web'|'store'; title:string; sub:string; date:string; parcel:boolean; lines:Line[]; }
@@ -81,12 +79,11 @@ export class ProizvodnjaComponent implements OnInit {
 
   busy = false; error = ''; notice = '';
   webOrders:WebOrder[] = []; storeOrders:StoreOrder[] = [];
-  products:Product[] = []; customers:Customer[] = []; prices:PriceItem[] = [];
-  showDone = false;
+  products:Product[] = [];
+  storeError = '';
   /** Izvori koje je korisnik isključio iz plana (ključ izvora). */
   excluded = new Set<string>();
   kalo = 0;
-  draft:StoreDraft|null = null;
 
   /* izračunato */
   sources:Source[] = [];
@@ -102,12 +99,15 @@ export class ProizvodnjaComponent implements OnInit {
     if (this.busy) return;
     this.busy = true; this.error = '';
     try {
-      const [orders, products, store] = await Promise.all([
+      const [orders, products] = await Promise.all([
         firstValueFrom(this.api.get<WebOrder[]>('/api/admin/shop/orders')),
-        firstValueFrom(this.api.get<Product[]>('/api/admin/shop/products')),
-        firstValueFrom(this.api.get<StoreOrder[]>('/api/admin/prod/store-orders' + (this.showDone ? '?all=1' : '')))
+        firstValueFrom(this.api.get<Product[]>('/api/admin/shop/products'))
       ]);
-      this.products = products; this.storeOrders = store;
+      this.products = products;
+      // Narudžbe radnji idu posebno: ako ih server nema, plan i dalje pokazuje web narudžbe.
+      this.storeError = '';
+      try { this.storeOrders = await firstValueFrom(this.api.get<StoreOrder[]>('/api/admin/prod/store-orders')); }
+      catch (e) { this.storeOrders = []; this.storeError = errorText(e); }
       const open = orders.filter(o => o.status === 'New');
       // Lista narudžbi ne mora imati stavke – dopuni ih iz detalja.
       const full:WebOrder[] = [];
@@ -118,11 +118,6 @@ export class ProizvodnjaComponent implements OnInit {
         })));
       }
       this.webOrders = full.sort((a, b) => a.createdAtUtc.localeCompare(b.createdAtUtc));
-      // Kupci i cjenovnik iz Faktura (za narudžbe radnji). Ako nisu dostupni, plan i dalje radi.
-      try {
-        const [c, p] = await Promise.all([firstValueFrom(this.api.get<Customer[]>('/api/admin/fin/customers')), firstValueFrom(this.api.get<PriceItem[]>('/api/admin/fin/prices'))]);
-        this.customers = c.filter(x => x.isActive); this.prices = p.filter(x => x.isActive && x.id !== null);
-      } catch { /* bez faktura */ }
       this.compute();
     } catch (e) { this.error = errorText(e); } finally { this.busy = false; }
   }
@@ -194,41 +189,4 @@ export class ProizvodnjaComponent implements OnInit {
     document.body.classList.add('printing-production');
     try { window.print(); } finally { document.body.classList.remove('printing-production'); }
   }
-
-  /* ---------- narudžbe radnji ---------- */
-  newStore() { this.draft = { id: null, customerId: null, customerName: '', dueDate: '', note: '', items: [{ priceItemId: null, name: '', quantity: 1 }] }; }
-  editStore(s:StoreOrder) { this.draft = { id: s.id, customerId: s.customerId, customerName: s.customerName, dueDate: s.dueDate ?? '', note: s.note, items: s.items.map(i => ({ ...i })) }; }
-  pickCustomer(id:number|null) {
-    const d = this.draft; if (!d) return;
-    d.customerId = id;
-    const c = this.customers.find(x => x.id === id);
-    if (c) d.customerName = c.storeName || c.name;
-  }
-  pickPrice(it:StoreItem, id:number|null) { it.priceItemId = id; const p = this.prices.find(x => x.id === id); if (p) it.name = p.name; }
-  addLine() { this.draft?.items.push({ priceItemId: null, name: '', quantity: 1 }); }
-  removeLine(i:number) { const d = this.draft; if (!d) return; d.items.splice(i, 1); if (!d.items.length) this.addLine(); }
-  async saveStore() {
-    const d = this.draft; if (!d || this.busy) return;
-    this.busy = true; this.error = ''; this.notice = '';
-    try {
-      const body = { ...d, dueDate: d.dueDate || null, items: d.items.filter(i => i.name.trim()) };
-      await firstValueFrom(d.id ? this.api.put<StoreOrder>('/api/admin/prod/store-orders/' + d.id, body) : this.api.post<StoreOrder>('/api/admin/prod/store-orders', body));
-      this.draft = null; this.notice = 'Narudžba radnje je sačuvana.';
-    } catch (e) { this.error = errorText(e); } finally { this.busy = false; }
-    if (!this.draft) await this.load();
-  }
-  async setStoreStatus(s:StoreOrder, status:'open'|'done') {
-    if (this.busy) return;
-    this.busy = true; this.error = '';
-    try { await firstValueFrom(this.api.patch<StoreOrder>('/api/admin/prod/store-orders/' + s.id + '/status', { status })); this.notice = status === 'done' ? 'Označeno kao napravljeno.' : 'Vraćeno u plan.'; }
-    catch (e) { this.error = errorText(e); } finally { this.busy = false; }
-    await this.load();
-  }
-  async deleteStore(s:StoreOrder) {
-    if (!confirm('Obrisati narudžbu radnje ' + s.customerName + '? Ovo se ne može vratiti.') || this.busy) return;
-    this.busy = true; this.error = '';
-    try { await firstValueFrom(this.api.delete('/api/admin/prod/store-orders/' + s.id)); } catch (e) { this.error = errorText(e); } finally { this.busy = false; }
-    await this.load();
-  }
-  storeText(s:StoreOrder) { return s.items.map(i => `${i.quantity}× ${i.name}`).join(', '); }
 }
