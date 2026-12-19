@@ -93,12 +93,17 @@ const SEED_PRODUCTS = [
 /* Sastojci čistih putera (19.12.2026.). Upisuju se samo gdje je polje prazno. */
 const SEED_INGREDIENTS = {
   'Badem puter': 'Badem', 'Indijski orah puter': 'Indijski orah', 'Kikiriki puter': 'Kikiriki',
-  'Susam puter': 'Susam', 'Bundeva puter': 'Sjemenke bundeve', 'Pistacija puter': 'Pistacija'
+  'Susam puter': 'Susam', 'Bundeva puter': 'Sjemenke bundeve', 'Pistacija puter': 'Pistacija', 'Lješnjak puter': 'Lješnjak',
+  'Badem + tamna čokolada': 'Badem puter, tamna belgijska čokolada sa 70,5 % kakaa [kakao masa, šećer, kakao maslac, emulgator: sojin lecitin E322, aroma prirodne vanilije]',
+  'Badem + bijela čokolada': 'Badem puter, bijela belgijska čokolada sa 30,1 % kakaa [šećer, kakao puter, punomasno mlijeko u prahu, emulgator: sojin lecitin E322, aroma prirodne vanilije]',
+  'Lješnjak + kakao maslac': 'Lješnjak puter, kakao maslac, kakao u prahu, kokosov šećer, kokosovo ulje, agavin sirup'
 };
 
 const SEED_ALLERGENS = {
   'Badem puter': 'orašasti plodovi (badem)', 'Indijski orah puter': 'orašasti plodovi (indijski orah)', 'Kikiriki puter': 'kikiriki',
-  'Susam puter': 'susam', 'Pistacija puter': 'orašasti plodovi (pistacija)', 'Lješnjak puter': 'orašasti plodovi (lješnjak)'
+  'Susam puter': 'susam', 'Pistacija puter': 'orašasti plodovi (pistacija)', 'Lješnjak puter': 'orašasti plodovi (lješnjak)',
+  'Badem + tamna čokolada': 'orašasti plodovi (badem), soja', 'Badem + bijela čokolada': 'orašasti plodovi (badem), mlijeko, soja',
+  'Lješnjak + kakao maslac': 'orašasti plodovi (lješnjak)'
 };
 
 const T = (subject, body) => ({ subject, body });
