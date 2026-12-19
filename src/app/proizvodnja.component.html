@@ -71,3 +71,62 @@
     </div>
   </div>
 </section>
+
+<!-- =================== RECEPTURE (samo admin) =================== -->
+<section class="panel pr-np" style="margin-top:18px">
+  <div class="pr-row" style="justify-content:space-between">
+    <div>
+      <h2 style="margin:0">Recepture</h2>
+      <p class="muted" style="margin:6px 0 0">Samo za administraciju. Čuvaju se u bazi i ne vide se na stranici. Upiši grame za jednu šaržu, a izračun po tegli je automatski. Čisti puteri su 100 % plod i ne treba ih upisivati.</p>
+    </div>
+    <div class="pr-actions" style="margin:0">
+      <button type="button" class="pr-btn sec" (click)="showRecipes=!showRecipes">{{showRecipes ? 'Sakrij' : 'Prikaži'}} ({{recipes.length}})</button>
+      <button type="button" class="pr-btn" (click)="newRecipe(); showRecipes=true" *ngIf="!recipeDraft">+ Receptura</button>
+    </div>
+  </div>
+  <p class="err" *ngIf="recipeError">Recepture se ne mogu učitati ({{recipeError}}).</p>
+
+  <div *ngIf="recipeDraft as d" class="pr-box" style="margin-bottom:14px">
+    <h4>{{d.id ? 'Uredi recepturu' : 'Nova receptura'}}</h4>
+    <div class="pr-grid">
+      <label>Naziv putera<input [(ngModel)]="d.name" maxlength="120" placeholder="npr. Badem + bijela čokolada"></label>
+      <label>Riječi iz naziva proizvoda<input [(ngModel)]="d.keys" maxlength="200" placeholder="npr. badem, bijela"></label>
+    </div>
+    <table class="pr-items">
+      <thead><tr><th>Sirovina</th><th class="n">Grama u šarži</th><th class="n">%</th><th class="n">200 g</th><th class="n">650 g</th><th class="n">1 kg</th><th></th></tr></thead>
+      <tbody><tr *ngFor="let p of d.parts; let i = index">
+        <td><input [(ngModel)]="p.name" maxlength="100" placeholder="npr. Badem"></td>
+        <td style="width:120px"><input type="number" min="0" step="1" [(ngModel)]="p.grams"></td>
+        <td class="n">{{pctOf(d,p) | number:'1.2-2'}}</td>
+        <td class="n">{{perJar(d,p,200) | number:'1.1-1'}} g</td>
+        <td class="n">{{perJar(d,p,650) | number:'1.1-1'}} g</td>
+        <td class="n">{{perJar(d,p,1000) | number:'1.0-0'}} g</td>
+        <td class="n" style="width:50px"><button type="button" class="pr-btn sm danger" (click)="removePart(i)">✕</button></td>
+      </tr>
+      <tr class="grand"><td>Ukupno šarža</td><td class="n">{{recipeTotal(d) | number:'1.0-2'}} g</td><td class="n">100</td><td class="n">200 g</td><td class="n">650 g</td><td class="n">1000 g</td><td></td></tr></tbody>
+    </table>
+    <div class="pr-actions"><button type="button" class="pr-btn sm sec" (click)="addPart()">+ Dodaj sirovinu</button></div>
+    <label style="display:grid;gap:4px;margin-top:10px" class="muted">Napomena<textarea [(ngModel)]="d.note" maxlength="2000"></textarea></label>
+    <div class="pr-actions">
+      <button type="button" class="pr-btn" (click)="saveRecipe()" [disabled]="busy">Sačuvaj recepturu</button>
+      <button type="button" class="pr-btn sec" (click)="recipeDraft=null">Odustani</button>
+      <button type="button" class="pr-btn danger" *ngIf="d.id" (click)="deleteDraft()">Obriši</button>
+    </div>
+  </div>
+
+  <ng-container *ngIf="showRecipes && !recipeDraft">
+    <p class="muted" *ngIf="!recipes.length && !recipeError">Još nema upisanih receptura.</p>
+    <div class="pr-box" *ngFor="let r of recipes" style="margin-bottom:12px">
+      <div class="pr-row" style="justify-content:space-between;margin:0 0 6px">
+        <h4 style="margin:0"><i class="dot" [style.background]="color(r.name)"></i>{{r.name}} <small class="muted">· šarža {{recipeTotal(r) | number:'1.0-2'}} g</small></h4>
+        <button type="button" class="pr-btn sm sec" (click)="editRecipe(r)">Uredi</button>
+      </div>
+      <div class="pr-wrap"><table>
+        <thead><tr><th>Sirovina</th><th class="n">Šarža</th><th class="n">%</th><th class="n">200 g</th><th class="n">650 g</th><th class="n">1 kg</th></tr></thead>
+        <tbody><tr *ngFor="let p of r.parts"><td>{{p.name}}</td><td class="n">{{p.grams}} g</td><td class="n">{{pctOf(r,p) | number:'1.2-2'}}</td>
+          <td class="n">{{perJar(r,p,200) | number:'1.1-1'}} g</td><td class="n">{{perJar(r,p,650) | number:'1.1-1'}} g</td><td class="n">{{perJar(r,p,1000) | number:'1.0-0'}} g</td></tr></tbody>
+      </table></div>
+      <p class="muted" *ngIf="r.note" style="margin:6px 0 0">{{r.note}}</p>
+    </div>
+  </ng-container>
+</section>

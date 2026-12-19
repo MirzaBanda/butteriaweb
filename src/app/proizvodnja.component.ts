@@ -15,6 +15,9 @@ interface Product { id:string; name:string; price:number; weightGrams?:number|nu
 /** Jedna stavka za proizvodnju, bez obzira odakle dolazi. */
 interface Line { flavor:string; grams:number; quantity:number; }
 interface Source { key:string; kind:'web'|'store'; title:string; sub:string; date:string; parcel:boolean; lines:Line[]; }
+export interface RecipePart { name:string; grams:number|null; }
+export interface Recipe { id:number; name:string; keys:string; parts:RecipePart[]; note:string; }
+interface RecipeDraft { id:number|null; name:string; keys:string; parts:RecipePart[]; note:string; }
 interface FlavorRow { name:string; bySize:Record<string,number>; kg:number; webKg:number; storeKg:number; }
 
 const SIZE_RE = /(\d+(?:[.,]\d+)?)\s*(kg|g)\b/i;
@@ -81,6 +84,7 @@ export class ProizvodnjaComponent implements OnInit {
   webOrders:WebOrder[] = []; storeOrders:StoreOrder[] = [];
   products:Product[] = [];
   storeError = '';
+  recipes:Recipe[] = []; recipeError = ''; recipeDraft:RecipeDraft|null = null; showRecipes = false;
   /** Izvori koje je korisnik isključio iz plana (ključ izvora). */
   excluded = new Set<string>();
   kalo = 0;
@@ -108,6 +112,10 @@ export class ProizvodnjaComponent implements OnInit {
       this.storeError = '';
       try { this.storeOrders = await firstValueFrom(this.api.get<StoreOrder[]>('/api/admin/prod/store-orders')); }
       catch (e) { this.storeOrders = []; this.storeError = errorText(e); }
+      // Recepture mješavina su samo u bazi (povjerljivo); bez njih se koriste čisti puteri iz sirovine.ts.
+      this.recipeError = '';
+      try { this.recipes = await firstValueFrom(this.api.get<Recipe[]>('/api/admin/prod/recipes')); }
+      catch (e) { this.recipes = []; this.recipeError = errorText(e); }
       const open = orders.filter(o => o.status === 'New');
       // Lista narudžbi ne mora imati stavke – dopuni ih iz detalja.
       const full:WebOrder[] = [];
@@ -164,11 +172,52 @@ export class ProizvodnjaComponent implements OnInit {
     const raw = new Map<string, number>(); this.missing = [];
     const loss = Math.min(Math.max(this.kalo, 0), 59) / 100;
     for (const r of this.rows) {
-      const n = plain(r.name), rec = RAW_RECIPES.find(x => x.keys.some(k => n.includes(k)));
-      if (!rec?.parts) { this.missing.push(r.name); continue; }
-      for (const p of rec.parts) raw.set(p.name, (raw.get(p.name) ?? 0) + r.kg * p.pct / 100 / (1 - loss));
+      const parts = this.partsFor(r.name);
+      if (!parts) { this.missing.push(r.name); continue; }
+      for (const p of parts) raw.set(p.name, (raw.get(p.name) ?? 0) + r.kg * p.pct / 100 / (1 - loss));
     }
     this.raw = [...raw.entries()].map(([name, kg]) => ({ name, kg })).sort((a, b) => b.kg - a.kg);
+  }
+
+  /** Receptura iz baze (sve riječi iz "keys" moraju biti u nazivu), a ako je nema – iz sirovine.ts. */
+  recipeFor(name:string):Recipe|undefined {
+    const n = plain(name);
+    return this.recipes
+      .map(r => ({ r, keys: r.keys.split(/[,\s]+/).map(k => plain(k)).filter(Boolean) }))
+      .filter(x => x.keys.length && x.keys.every(k => n.includes(k)))
+      .sort((a, b) => b.keys.length - a.keys.length)[0]?.r;
+  }
+  private partsFor(name:string):{name:string;pct:number}[]|null {
+    const rec = this.recipeFor(name);
+    if (rec) { const t = this.recipeTotal(rec); return t > 0 ? rec.parts.map(p => ({ name: p.name, pct: (p.grams ?? 0) / t * 100 })) : null; }
+    const n = plain(name), raw = RAW_RECIPES.find(x => x.keys.some(k => n.includes(k)));
+    return raw?.parts ?? null;
+  }
+
+  /* ---------- recepture ---------- */
+  recipeTotal(r:{parts:RecipePart[]}) { return r.parts.reduce((a, p) => a + (Number(p.grams) || 0), 0); }
+  perJar(r:{parts:RecipePart[]}, p:RecipePart, jar:number) { const t = this.recipeTotal(r); return t > 0 ? (Number(p.grams) || 0) / t * jar : 0; }
+  pctOf(r:{parts:RecipePart[]}, p:RecipePart) { const t = this.recipeTotal(r); return t > 0 ? (Number(p.grams) || 0) / t * 100 : 0; }
+  newRecipe() { this.recipeDraft = { id: null, name: '', keys: '', parts: [{ name: '', grams: null }], note: '' }; }
+  editRecipe(r:Recipe) { this.recipeDraft = { id: r.id, name: r.name, keys: r.keys, parts: r.parts.map(p => ({ ...p })), note: r.note }; }
+  addPart() { this.recipeDraft?.parts.push({ name: '', grams: null }); }
+  removePart(i:number) { const d = this.recipeDraft; if (!d) return; d.parts.splice(i, 1); if (!d.parts.length) this.addPart(); }
+  async saveRecipe() {
+    const d = this.recipeDraft; if (!d || this.busy) return;
+    this.busy = true; this.error = ''; this.notice = '';
+    try {
+      const body = { ...d, parts: d.parts.filter(p => p.name.trim()) };
+      await firstValueFrom(d.id ? this.api.put<Recipe>('/api/admin/prod/recipes/' + d.id, body) : this.api.post<Recipe>('/api/admin/prod/recipes', body));
+      this.recipes = await firstValueFrom(this.api.get<Recipe[]>('/api/admin/prod/recipes'));
+      this.recipeDraft = null; this.notice = 'Receptura je sačuvana.'; this.compute();
+    } catch (e) { this.error = errorText(e); } finally { this.busy = false; }
+  }
+  deleteDraft() { const id = this.recipeDraft?.id; const r = this.recipes.find(x => x.id === id); if (r) void this.deleteRecipe(r); }
+  async deleteRecipe(r:Recipe) {
+    if (!confirm('Obrisati recepturu ' + r.name + '? Ovo se ne može vratiti.') || this.busy) return;
+    this.busy = true; this.error = '';
+    try { await firstValueFrom(this.api.delete('/api/admin/prod/recipes/' + r.id)); this.recipes = this.recipes.filter(x => x.id !== r.id); this.recipeDraft = null; this.compute(); }
+    catch (e) { this.error = errorText(e); } finally { this.busy = false; }
   }
 
   /* ---------- prikaz ---------- */
