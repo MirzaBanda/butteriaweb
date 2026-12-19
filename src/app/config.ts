@@ -1,7 +1,7 @@
 export const config = {
   apiUrl: '',
   /** Fakture, narudžbe radnji i recepture: Cloudflare Worker (cloudflare/worker.js). Shop ostaje na apiUrl. */
-  dataUrl: 'https://podaci.butteria.ba',
+  dataUrl: 'https://butteria-podaci.mirza-banda.workers.dev',
   companySlug: 'butteria', companyName: 'Butteria'
 };
 /** Putanje koje idu na server podataka (Cloudflare), a ne na shop server. */

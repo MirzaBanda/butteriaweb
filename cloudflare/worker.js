@@ -8,7 +8,7 @@
    - Worker "butteria-podaci", ovaj fajl kao kod.
    - D1 baza "butteria-podaci", povezana kao binding DB.
    - Varijabla SHOP_ORIGIN = https://www.butteria.ba (adresa shopa).
-   - Custom domain: podaci.butteria.ba.
+   - Adresa: https://butteria-podaci.mirza-banda.workers.dev (workers.dev; može i custom domain).
    Tabele se prave same pri prvom pozivu. Nema ličnih podataka u ovom fajlu.
    ===================================================================== */
 
