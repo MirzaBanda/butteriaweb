@@ -26,7 +26,7 @@
 <p class="pdesc" *ngIf="full&&v.description">{{v.description}}</p>
 <div class="sizes" *ngIf="g.variants.length>1" role="group" [attr.aria-label]="tr('Veličina tegle')"><button type="button" *ngFor="let x of g.variants" [class.on]="x.id===v.id" [attr.aria-pressed]="x.id===v.id" (click)="pick(g,x)">{{x.weightGrams ? x.weightGrams+' g' : '—'}}</button></div>
 <span class="size-one" *ngIf="g.variants.length===1&&v.weightGrams">{{v.weightGrams}} g</span>
-<details *ngIf="full&&(v.ingredients||v.allergens)"><summary>{{tr('Sastav i alergeni')}}</summary><p *ngIf="v.ingredients">{{tr('Sastojci:')}} {{v.ingredients}}</p><p *ngIf="v.allergens"><strong>{{tr('Alergeni:')}}</strong> {{v.allergens}}</p></details>
+<details *ngIf="full&&(ingredientsOf(v)||v.allergens)"><summary>{{tr('Sastav i alergeni')}}</summary><p *ngIf="ingredientsOf(v)">{{tr('Sastojci:')}} {{ingredientsOf(v)}}</p><p *ngIf="v.allergens"><strong>{{tr('Alergeni:')}}</strong> {{v.allergens}}</p></details>
 <div class="pcard-foot"><strong class="price">{{v.price|number:'1.2-2'}} KM</strong>
 <button type="button" class="cartbtn" *ngIf="!quantity(v)" (click)="add(v)" [attr.aria-label]="tr('Dodaj u korpu')+': '+label(v)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>{{tr('Dodaj u korpu')}}</button>
 <div class="stepper" *ngIf="quantity(v)"><button type="button" (click)="remove(v)" [attr.aria-label]="tr('Ukloni ')+label(v)">−</button><span>{{quantity(v)}} {{tr('u korpi')}}</span><button type="button" (click)="add(v)" [attr.aria-label]="tr('Dodaj ')+label(v)">+</button></div></div>
@@ -36,7 +36,7 @@
 <ng-container *ngIf="view==='home'">
 <section class="bt-hero3"><img src="img/hero-pistacija.jpg" [alt]="tr('Tegla Butteria putera od pistacije na drvenoj dasci sa pistacijama')" width="2200" height="1467">
 <div class="bt-hero3-text"><div class="bt-hero3-eyebrow">{{tr('Probrani plodovi')}}</div><h1>{{tr('Puterizacija')}}<small>{{tr('Ispod kamena')}}</small></h1>
-<p>{{tr('Puteri od orašastih plodova, polako mljeveni na kamenom mlinu i pravljeni tek kad ih naručite.')}}</p>
+<p>{{tr('Puteri od orašastih plodova i sjemenki, polako mljeveni na kamenom mlinu i pravljeni tek kad ih naručite.')}}</p>
 <div class="bt-hero-actions"><a class="button btn-light" href="#shop">{{tr('Probaj odmah')}} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button type="button" class="button btn-outline-light" (click)="openMap()">{{tr('Gdje kupiti?')}}</button></div></div></section>
 
 <div class="bt-wrap"><div class="bt-perks">
@@ -67,7 +67,7 @@
 
 <section class="bt-hero3 bt-rec-banner"><img [src]="recipeHeroImage" [alt]="tr('Smoothie zdjele s bananom, granolom i kokosom na drvenom stolu')" loading="lazy" width="1920" height="1280">
 <div class="bt-hero3-text"><div class="bt-hero3-eyebrow">{{tr('Recepti')}}</div><h2>{{tr('Čarobni recepti')}}<small>{{tr('sa Butteria puterima')}}</small></h2>
-<p>{{tr('Od brzog doručka do slatkih zalogaja bez pečenja. Jednostavne ideje u kojima puter od orašastih plodova igra glavnu ulogu.')}}</p>
+<p>{{tr('Od brzog doručka do slatkih zalogaja bez pečenja. Jednostavne ideje u kojima puter od orašastih plodova i sjemenki igra glavnu ulogu.')}}</p>
 <div class="bt-hero-actions"><a class="button btn-light" href="#recepti">{{tr('Pogledaj recepte')}} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="button btn-outline-light" href="#shop">{{tr('Idi u shop')}}</a></div></div></section>
 </ng-container>
 

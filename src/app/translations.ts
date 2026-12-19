@@ -1,6 +1,6 @@
 export const translations:Record<string,{en:string;ar?:string}>={
-  "ORAŠASTI NAMAZI": {
-    "en": "NUT BUTTERS"
+  "PUTERI OD ORAŠASTIH PLODOVA I SJEMENKI": {
+    "en": "NUT & SEED BUTTERS"
   },
   "Prodavnica": {
     "en": "Shop"
@@ -23,8 +23,8 @@ export const translations:Record<string,{en:string;ar?:string}>={
   "namazom.": {
     "en": "spread."
   },
-  "Orašasti namazi za doručak, užinu i svaki trenutak kada želite nešto ukusno.": {
-    "en": "Nut butters for breakfast, snacks and every delicious moment."
+  "Puteri od orašastih plodova i sjemenki za doručak, užinu i svaki trenutak kada želite nešto ukusno.": {
+    "en": "Nut and seed butters for breakfast, snacks and every delicious moment."
   },
   "Istraži ponudu ↓": {
     "en": "Explore our range ↓"
@@ -42,7 +42,7 @@ export const translations:Record<string,{en:string;ar?:string}>={
     "en": "FIND YOUR FAVOURITE"
   },
   "Naši namazi": {
-    "en": "Our nut butters"
+    "en": "Our nut and seed butters"
   },
   "Učitavamo ponudu…": {
     "en": "Loading products…"
@@ -293,8 +293,8 @@ export const translations:Record<string,{en:string;ar?:string}>={
   "Ponovo pošalji email": {
     "en": "Resend email"
   },
-  "Orašasti namazi · Cijene u KM · Plaćanje pouzećem": {
-    "en": "Nut butters · Prices in KM · Cash on delivery"
+  "Puteri od orašastih plodova i sjemenki · Cijene u KM · Plaćanje pouzećem": {
+    "en": "Nut and seed butters · Prices in KM · Cash on delivery"
   },
   "Nema rezultata pretrage.": {
     "en": "No matching products."
@@ -376,7 +376,7 @@ export const translations:Record<string,{en:string;ar?:string}>={
   },
   "1 smrznuta banana, 1 žlica putera od indijskog oraha, 200 ml mlijeka po izboru.": { "en": "1 frozen banana, 1 tablespoon cashew butter, 200 ml milk of your choice." },
   "4 žlice lješnjak + kakao putera, 100 g zobenih pahuljica, 2 žlice meda, prstohvat cimeta.": { "en": "4 tablespoons hazelnut + cocoa butter, 100 g rolled oats, 2 tablespoons honey, a pinch of cinnamon." },
-  "Butteria je mali biznis posvećen proizvodnji putera od orašastih plodova.": { "en": "Butteria is a small business dedicated to making nut butters." },
+  "Butteria je mali biznis posvećen proizvodnji putera od orašastih plodova i sjemenki.": { "en": "Butteria is a small business dedicated to making nut and seed butters." },
   "Butteria puteri se prave po narudžbi. Naručite putem web shopa, a plaćate pouzećem.": { "en": "Butteria butters are made to order. Order through the web shop and pay on delivery." },
   "Cijene u KM · Plaćanje pouzećem": { "en": "Prices in KM · Cash on delivery" },
   "Doručak s puterom od badema": { "en": "Breakfast with almond butter" },
@@ -403,9 +403,9 @@ export const translations:Record<string,{en:string;ar?:string}>={
   "Početna": { "en": "Home" },
   "Primjer": { "en": "Example" },
   "Probaj odmah": { "en": "Try it now" },
-  "Probrani plodovi": { "en": "Hand-picked nuts" },
+  "Probrani plodovi": { "en": "Hand-picked nuts and seeds" },
   "Puter pravimo po narudžbi, tek kad ga naručite. Ne držimo velike zalihe na skladištu, pa u teglu stiže svježe samljeven plod, bez čekanja na polici.": { "en": "We make butter to order, only when you order it. We do not keep large stocks in storage, so freshly ground nuts go into your jar, without waiting on a shelf." },
-  "Puteri od orašastih plodova, mljeveni na kamenom mlinu.": { "en": "Nut butters, ground on a stone mill." },
+  "Puteri od orašastih plodova i sjemenki, mljeveni na kamenom mlinu.": { "en": "Nut and seed butters, ground on a stone mill." },
   "Puterizacija": { "en": "Butterization" },
   "Recenzije": { "en": "Reviews" },
   "Recepti": { "en": "Recipes" },
@@ -415,7 +415,7 @@ export const translations:Record<string,{en:string;ar?:string}>={
   "Sve izmiješajte, oblikujte male kuglice i ohladite pola sata u frižideru.": { "en": "Mix everything, shape small balls and chill for half an hour in the fridge." },
   "Sve izmiksajte dok ne postane glatko i kremasto.": { "en": "Blend until smooth and creamy." },
   "Treba:": { "en": "You need:" },
-  "U naše čiste putere ide samo plod, bez dodanog ulja, soli i drugih namirnica. Ono što stoji na etiketi je ono što je u tegli.": { "en": "Our pure butters contain only the nut, with no added oil, salt or other ingredients. What is on the label is what is in the jar." },
+  "U naše čiste putere ide samo plod, bez dodanog ulja, soli i drugih namirnica. Ono što stoji na etiketi je ono što je u tegli.": { "en": "Our pure butters contain only the nut or seed, with no added oil, salt or other ingredients. What is on the label is what is in the jar." },
   "Uvijek svježe": { "en": "Always fresh" },
   "Uz čiste putere pravimo i kombinacije s čokoladom, kakaom, cimetom i vanilijom, za one koji vole nešto slađe.": { "en": "Besides pure butters we make combinations with chocolate, cocoa, cinnamon and vanilla for those who like something sweeter." },
   "Web shop": { "en": "Web shop" },
@@ -447,7 +447,7 @@ Object.assign(translations, {
   "Slažem se da Butteria objavi moj komentar sa skraćenim imenom.": { "en": "I agree that Butteria may publish my comment with my shortened name." },
   "Pošalji komentar putem:": { "en": "Send your comment via:" },
   "Sljedeća": { "en": "Next" },
-  "Domaći proizvod, napravljen od probranih plodova.": { "en": "A local product made from hand-picked nuts." },
+  "Domaći proizvod, napravljen od probranih plodova.": { "en": "A local product made from hand-picked nuts and seeds." },
   "Glavni meni": { "en": "Main menu" },
   "Iza svake tegle stoji žena i njen mali, domaći biznis.": { "en": "Every jar is made by a woman and her small local business." },
   "Jedan puter može imati teglu od 200 g i od 650 g. Svaka veličina ima svoju cijenu i svoju sliku.": { "en": "One butter can come in a 200 g and a 650 g jar. Each size has its own price and image." },
@@ -460,7 +460,7 @@ Object.assign(translations, {
   "Nazad na korpu": { "en": "Back to cart" },
   "Nazad na početnu": { "en": "Back to home" },
   "Novi puter": { "en": "New butter" },
-  "Od brzog doručka do slatkih zalogaja bez pečenja. Jednostavne ideje u kojima puter od orašastih plodova igra glavnu ulogu.": { "en": "From a quick breakfast to no-bake sweet bites. Simple ideas where nut butter takes the lead." },
+  "Od brzog doručka do slatkih zalogaja bez pečenja. Jednostavne ideje u kojima puter od orašastih plodova i sjemenki igra glavnu ulogu.": { "en": "From a quick breakfast to no-bake sweet bites. Simple ideas where nut and seed butters take the lead." },
   "Odaberite okus i veličinu tegle, pa dodajte u korpu.": { "en": "Choose a flavour and jar size, then add it to your cart." },
   "Odustani": { "en": "Cancel" },
   "Otkrijte čarobne recepte sa Butteria puterima": { "en": "Discover magical recipes with Butteria butters" },
@@ -475,7 +475,7 @@ Object.assign(translations, {
   "Pronađite Butteria puter": { "en": "Find Butteria butter" },
   "Puter meljemo tek kad ga naručite, bez stajanja na polici.": { "en": "We grind your butter only once you order it, so it never sits on a shelf." },
   "Puteri (": { "en": "Butters (" },
-  "Puteri od orašastih plodova, polako mljeveni na kamenom mlinu i pravljeni tek kad ih naručite.": { "en": "Nut butters, slowly ground on a stone mill and made only when you order them." },
+  "Puteri od orašastih plodova i sjemenki, polako mljeveni na kamenom mlinu i pravljeni tek kad ih naručite.": { "en": "Nut and seed butters, slowly ground on a stone mill and made only when you order them." },
   "Recepti i 4 istaknuta proizvoda na početnoj za sada se mijenjaju u fajlovima recipes.ts i featured.ts.": { "en": "Recipes and the 4 featured products on the home page are edited in recipes.ts and featured.ts for now." },
   "Sačuvaj puter": { "en": "Save butter" },
   "Slika za": { "en": "Image for" },
@@ -575,8 +575,8 @@ Object.assign(translations, {
   "Porodica Butteria": { "en": "The Butteria family" },
   "Naše prve tegle, još pod imenom Bonsai Natural.": { "en": "Our first jars, still under the name Bonsai Natural." },
   "Prve tegle kikiriki i lješnjak putera pod imenom Bonsai Natural": { "en": "Early jars of peanut and hazelnut butter under the name Bonsai Natural" },
-  "Kamen, plod i strpljenje": { "en": "Stone, nuts and patience" },
-  "Kameni mlin satima melje plod dok iz njega ne poteče gladak, sjajan puter. Bez dodanog ulja, samo plod i vrijeme.": { "en": "The stone mill grinds the nuts for hours until smooth, glossy butter flows out. No added oil, just nuts and time." },
+  "Kamen, plod i strpljenje": { "en": "Stone, nuts, seeds and patience" },
+  "Kameni mlin satima melje plod dok iz njega ne poteče gladak, sjajan puter. Bez dodanog ulja, samo plod i vrijeme.": { "en": "The stone mill grinds nuts and seeds for hours until smooth, glossy butter flows out. No added oil, just nuts or seeds and time." },
   "Sipanje samljevenog ploda u kameni mlin": { "en": "Pouring ground nuts into the stone mill" },
   "Kremasti kikiriki puter u kamenom mlinu": { "en": "Creamy peanut butter in the stone mill" },
   "Puter s čokoladom u kamenom mlinu": { "en": "Chocolate nut butter in the stone mill" },

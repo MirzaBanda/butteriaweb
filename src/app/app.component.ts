@@ -2,6 +2,7 @@ import { EmailEditorComponent } from './email-editor.component';
 import { FaktureComponent } from './fakture.component';
 import { ProizvodnjaComponent } from './proizvodnja.component';
 import { NarudzbeRadnjiComponent } from './narudzbe-radnji.component';
+import { defaultIngredients } from './ingredients';
 import { translations } from './translations';
 import { REVIEWS } from './reviews';
 import { RECIPES, RECIPE_HERO_IMAGE, LocalText } from './recipes';
@@ -66,6 +67,8 @@ export class AppComponent implements OnInit, OnDestroy {
   private initLanguage(){const v=localStorage.getItem('butteria-web-lang');this.setLanguage(v==='en'?'en':'bs');}
   tr(value:string):string {return this.language==='bs'?value:(translations[value]?.[this.language]??value);}
   t(text:LocalText|undefined):string {return text?text[this.language]:'';}
+  /** Sastojci iz admina, a ako nisu upisani – iz ingredients.ts. */
+  ingredientsOf(p:Product):string {return (p.ingredients||'').trim()||defaultIngredients(p.name,this.language);}
 
   /* ---------- Stranice (#shop, #recepti, #o-nama, #korpa) ---------- */
   view:View='home'; step:1|2=1; mapOpen=false; activeLocation=0;
