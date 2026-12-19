@@ -14,26 +14,20 @@
   <p class="muted pr-np" *ngIf="busy">Učitavanje…</p>
   <p class="muted" style="margin:4px 0 14px">Datum: {{dmy(todayStr)}} · narudžbi u planu: <b>{{included.length}}</b> od {{sources.length}}</p>
 
-  <div class="pr-cards">
-    <div class="pr-card"><small>Napraviti putera</small><b>{{totalKg | number:'1.2-2'}} kg</b></div>
-    <div class="pr-card"><small>Tegli ukupno</small><b>{{totalJars}}</b></div>
-    <div class="pr-card" *ngFor="let g of sizes"><small>Tegle {{sizeLabel(g)}}</small><b>{{sizeTotal(g)}}</b></div>
-  </div>
-
-  <h3>Po okusu</h3>
+  <h3>Šta napraviti</h3>
   <p class="muted" *ngIf="!busy && !rows.length">Nema ništa za proizvodnju.</p>
-  <div class="pr-wrap" *ngIf="rows.length"><table>
-    <thead><tr><th>Okus</th><th class="n" *ngFor="let g of sizes">{{sizeLabel(g)}} (kom)</th><th class="n">Web kg</th><th class="n">Radnje kg</th><th class="n">Napraviti kg</th></tr></thead>
+  <div class="pr-wrap" *ngIf="rows.length"><table class="pr-todo">
+    <thead><tr><th>Puter</th><th>Tegla</th><th class="n">Komada</th></tr></thead>
     <tbody>
-      <tr *ngFor="let r of rows">
-        <td><i class="dot" [style.background]="color(r.name)"></i>{{r.name}}</td>
-        <td class="n" *ngFor="let g of sizes">{{count(r,g) || '–'}}</td>
-        <td class="n">{{r.webKg | number:'1.2-2'}}</td><td class="n">{{r.storeKg | number:'1.2-2'}}</td>
-        <td class="n"><b>{{r.kg | number:'1.2-2'}}</b></td>
+      <tr *ngFor="let l of todo">
+        <td><i class="dot" [style.background]="color(l.name)"></i>{{l.name}}</td>
+        <td>{{sizeLabel(l.grams)}}</td>
+        <td class="n"><b>{{l.count}}</b></td>
       </tr>
-      <tr class="grand"><td>Ukupno</td><td class="n" *ngFor="let g of sizes">{{sizeTotal(g)}}</td><td></td><td></td><td class="n">{{totalKg | number:'1.2-2'}}</td></tr>
+      <tr class="grand"><td>Ukupno</td><td></td><td class="n"><b>{{totalJars}}</b> {{jarWord(totalJars)}}</td></tr>
     </tbody>
   </table></div>
+  <p class="muted" *ngIf="rows.length" style="margin:6px 0 0">Ukupno putera: {{totalKg | number:'1.2-2'}} kg</p>
 
   <div class="pr-two" *ngIf="rows.length" style="margin-top:16px">
     <div class="pr-box">

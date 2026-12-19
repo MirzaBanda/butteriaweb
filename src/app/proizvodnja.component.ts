@@ -72,6 +72,7 @@ tr.grand td{font-weight:700;border-top:2px solid var(--ink)}
 .err{color:#a02424}.ok{color:#1f6b3a}.muted{color:var(--muted,#7a6a5c)}
 h3{margin:20px 0 10px;font-size:1.2rem}
 .pr-items td{padding:4px}
+.pr-todo td{font-size:1rem;padding:10px 6px}.pr-todo td.n b{font-size:1.15rem}
 @media print{.pr-np{display:none!important}.pr-box,.pr-card{border:1px solid #bbb}:host{margin:0}}
 `]
 })
@@ -223,6 +224,9 @@ export class ProizvodnjaComponent implements OnInit {
   /* ---------- prikaz ---------- */
   count(r:FlavorRow, g:number) { return r.bySize[String(g)] ?? 0; }
   sizeTotal(g:number) { return this.rows.reduce((a, r) => a + this.count(r, g), 0); }
+  /** Jednostavan spisak: puter, tegla, komada (sortirano po puteru pa po tegli). */
+  get todo() { return this.rows.flatMap(r => this.sizes.filter(g => this.count(r, g) > 0).map(g => ({ name: r.name, grams: g, count: this.count(r, g) }))); }
+  jarWord(n:number) { const d = n % 10, h = n % 100; return d === 1 && h !== 11 ? 'tegla' : d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'tegle' : 'tegli'; }
   get totalKg() { return this.rows.reduce((a, r) => a + r.kg, 0); }
   get totalJars() { return this.sizes.reduce((a, g) => a + this.sizeTotal(g), 0); }
   get included() { return this.sources.filter(s => !this.excluded.has(s.key)); }
