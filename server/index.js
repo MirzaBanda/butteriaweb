@@ -17,6 +17,7 @@ const { query, tx } = require('./db');
 const { migrate } = require('./schema');
 const email = require('./email');
 const { migrateFin, registerFin } = require('./fin');
+const { migrateProd, registerProd } = require('./proizvodnja');
 
 const PORT = Number(process.env.PORT || 10000);
 const WEB_ROOT = path.resolve(process.env.WEB_ROOT || path.join(__dirname, '..', 'dist', 'butteria-web', 'browser'));
@@ -360,6 +361,8 @@ route('GET', '/api/images/([0-9a-f-]{36})', async (req, [id], url, res) => {
 
 /* Fakture, kupci, dobavljači, ulazne fakture (server/fin.js). */
 registerFin(route, { json, bad, HttpError, str, num, uploadedFile, getSettings });
+/* Proizvodnja: narudžbe radnji (server/proizvodnja.js). */
+registerProd(route, { json, bad, HttpError, str });
 
 /* ---------- stranica (statički fajlovi) ---------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json',
@@ -410,5 +413,6 @@ const server = http.createServer(async (req, res) => {
   if (!SECRET) console.warn('UPOZORENJE: JWT_SECRET nije postavljen – prijava u admin neće raditi.');
   await migrate();
   await migrateFin();
+  await migrateProd();
   server.listen(PORT, () => console.log('Butteria server radi na portu ' + PORT));
 })().catch(e => { console.error(e); process.exit(1); });

@@ -1,0 +1,136 @@
+<section class="panel">
+  <div class="pr-row" style="justify-content:space-between">
+    <div>
+      <h2 style="margin:0">Proizvodnja</h2>
+      <p class="muted" style="margin:6px 0 0">Šta treba napraviti: web narudžbe u statusu „Nova“ i otvorene narudžbe radnji. Isključi narudžbu ako je ne praviš u ovoj turi.</p>
+    </div>
+    <div class="pr-actions pr-np" style="margin:0">
+      <button type="button" class="pr-btn sec" (click)="load()" [disabled]="busy">Osvježi ↻</button>
+      <button type="button" class="pr-btn" (click)="print()" [disabled]="!rows.length">Štampaj plan</button>
+    </div>
+  </div>
+  <p class="err pr-np" *ngIf="error">{{error}}</p>
+  <p class="ok pr-np" *ngIf="notice">{{notice}}</p>
+  <p class="muted pr-np" *ngIf="busy">Učitavanje…</p>
+  <p class="muted" style="margin:4px 0 14px">Datum: {{dmy(todayStr)}} · narudžbi u planu: <b>{{included.length}}</b> od {{sources.length}}</p>
+
+  <div class="pr-cards">
+    <div class="pr-card"><small>Napraviti putera</small><b>{{totalKg | number:'1.2-2'}} kg</b></div>
+    <div class="pr-card"><small>Tegli ukupno</small><b>{{totalJars}}</b></div>
+    <div class="pr-card" *ngFor="let g of sizes"><small>Tegle {{sizeLabel(g)}}</small><b>{{sizeTotal(g)}}</b></div>
+  </div>
+
+  <h3>Po okusu</h3>
+  <p class="muted" *ngIf="!busy && !rows.length">Nema ništa za proizvodnju.</p>
+  <div class="pr-wrap" *ngIf="rows.length"><table>
+    <thead><tr><th>Okus</th><th class="n" *ngFor="let g of sizes">{{sizeLabel(g)}} (kom)</th><th class="n">Web kg</th><th class="n">Radnje kg</th><th class="n">Napraviti kg</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let r of rows">
+        <td><i class="dot" [style.background]="color(r.name)"></i>{{r.name}}</td>
+        <td class="n" *ngFor="let g of sizes">{{count(r,g) || '–'}}</td>
+        <td class="n">{{r.webKg | number:'1.2-2'}}</td><td class="n">{{r.storeKg | number:'1.2-2'}}</td>
+        <td class="n"><b>{{r.kg | number:'1.2-2'}}</b></td>
+      </tr>
+      <tr class="grand"><td>Ukupno</td><td class="n" *ngFor="let g of sizes">{{sizeTotal(g)}}</td><td></td><td></td><td class="n">{{totalKg | number:'1.2-2'}}</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="pr-two" *ngIf="rows.length" style="margin-top:16px">
+    <div class="pr-box">
+      <h4>Sirovine</h4>
+      <div class="pr-row pr-np" style="margin-bottom:6px"><label style="max-width:190px">Kalo (gubitak) %<input type="number" min="0" max="59" step="1" [(ngModel)]="kalo" (ngModelChange)="saveKalo()"></label></div>
+      <div class="between" *ngFor="let r of raw"><span>{{r.name}}</span><b>{{r.kg | number:'1.2-2'}} kg</b></div>
+      <p class="muted" *ngIf="kalo>0">Uračunat kalo {{kalo}} %.</p>
+      <p class="muted" *ngIf="!kalo">Bez dodatka za kalo.</p>
+      <p class="muted" *ngIf="missing.length">Receptura nije upisana za: {{missing.join(', ')}}. Za njih je gore samo količina putera.</p>
+    </div>
+    <div class="pr-box">
+      <h4>Ambalaža i slanje</h4>
+      <div class="between" *ngFor="let g of sizes"><span>Tegle {{sizeLabel(g)}} + poklopci</span><b>{{sizeTotal(g)}}</b></div>
+      <div class="between"><span>Etikete</span><b>{{totalJars}}</b></div>
+      <div class="between"><span>Paketi za brzu poštu (web)</span><b>{{parcels}}</b></div>
+      <div class="between"><span>Lično preuzimanje (web)</span><b>{{pickups}}</b></div>
+      <div class="between"><span>Isporuke radnjama</span><b>{{storeDeliveries}}</b></div>
+    </div>
+  </div>
+
+  <h3>Narudžbe u planu</h3>
+  <div class="pr-actions pr-np" style="margin-top:0" *ngIf="sources.length">
+    <button type="button" class="pr-btn sm sec" (click)="setAll(true)">Uključi sve</button>
+    <button type="button" class="pr-btn sm sec" (click)="setAll(false)">Isključi sve</button>
+  </div>
+  <p class="muted" *ngIf="!busy && !sources.length">Nema novih web narudžbi ni otvorenih narudžbi radnji.</p>
+  <div class="src" *ngFor="let s of sources" [class.off]="excluded.has(s.key)" [class.pr-np]="excluded.has(s.key)">
+    <input class="pr-np" type="checkbox" [checked]="!excluded.has(s.key)" (change)="toggle(s)" title="U planu">
+    <div class="who">
+      <span class="tag" [class.store]="s.kind==='store'">{{s.kind==='web' ? 'Web' : 'Radnja'}}</span><b>{{s.title}}</b>
+      <small> · {{s.kind==='web' ? 'naručeno ' + dmy(s.date) : (s.date ? 'rok ' + dmy(s.date) : 'bez roka')}}</small>
+      <small *ngIf="s.kind==='store' && isLate(s.date)" class="late"> · kasni</small><br>
+      <span>{{linesText(s)}}</span><br>
+      <small *ngIf="s.sub">{{s.sub}}</small>
+    </div>
+  </div>
+</section>
+
+<!-- =================== NARUDŽBE RADNJI =================== -->
+<section class="panel pr-np" style="margin-top:18px">
+  <div class="pr-row" style="justify-content:space-between">
+    <div>
+      <h2 style="margin:0">Narudžbe radnji</h2>
+      <p class="muted" style="margin:6px 0 0">Upiši šta je radnja naručila, pa ulazi u plan. Kad je napravljeno i isporučeno, označi „Napravljeno“ i izdaj fakturu u tabu Fakture.</p>
+    </div>
+    <button type="button" class="pr-btn" (click)="newStore()" *ngIf="!draft">+ Narudžba radnje</button>
+  </div>
+
+  <div *ngIf="draft as d" class="pr-box" style="margin-bottom:14px">
+    <h4>{{d.id ? 'Uredi narudžbu radnje' : 'Nova narudžba radnje'}}</h4>
+    <div class="pr-grid">
+      <label>Radnja
+        <select [ngModel]="d.customerId" (ngModelChange)="pickCustomer($event)">
+          <option [ngValue]="null">— upiši ručno —</option>
+          <option *ngFor="let c of customers" [ngValue]="c.id">{{c.storeName || c.name}}</option>
+        </select>
+      </label>
+      <label>Naziv<input [(ngModel)]="d.customerName" maxlength="200"></label>
+      <label>Rok isporuke<input type="date" [(ngModel)]="d.dueDate"></label>
+    </div>
+    <table class="pr-items">
+      <thead><tr><th>Puter</th><th class="n">Komada</th><th></th></tr></thead>
+      <tbody><tr *ngFor="let it of d.items; let i = index">
+        <td>
+          <select *ngIf="prices.length" [ngModel]="it.priceItemId" (ngModelChange)="pickPrice(it,$event)">
+            <option [ngValue]="null">— odaberi —</option>
+            <option *ngFor="let p of prices" [ngValue]="p.id">{{p.name}}</option>
+          </select>
+          <input *ngIf="!prices.length" [(ngModel)]="it.name" maxlength="200" placeholder="npr. Kikiriki puter 200 g">
+        </td>
+        <td style="width:110px"><input type="number" min="1" step="1" [(ngModel)]="it.quantity"></td>
+        <td class="n" style="width:50px"><button type="button" class="pr-btn sm danger" (click)="removeLine(i)">✕</button></td>
+      </tr></tbody>
+    </table>
+    <div class="pr-actions"><button type="button" class="pr-btn sm sec" (click)="addLine()">+ Dodaj puter</button></div>
+    <label style="display:grid;gap:4px;margin-top:10px" class="muted">Napomena<textarea [(ngModel)]="d.note" maxlength="2000"></textarea></label>
+    <div class="pr-actions">
+      <button type="button" class="pr-btn" (click)="saveStore()" [disabled]="busy">Sačuvaj</button>
+      <button type="button" class="pr-btn sec" (click)="draft=null">Odustani</button>
+    </div>
+  </div>
+
+  <label class="muted" style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" [(ngModel)]="showDone" (ngModelChange)="load()"> Prikaži i napravljene</label>
+  <p class="muted" *ngIf="!storeOrders.length">Nema narudžbi radnji.</p>
+  <div class="pr-wrap" *ngIf="storeOrders.length"><table>
+    <thead><tr><th>Radnja</th><th>Šta</th><th>Rok</th><th>Status</th><th></th></tr></thead>
+    <tbody><tr *ngFor="let s of storeOrders" [style.opacity]="s.status==='done' ? .55 : 1">
+      <td><b>{{s.customerName}}</b><br><small class="muted" *ngIf="s.note">{{s.note}}</small></td>
+      <td>{{storeText(s)}}</td>
+      <td [class.late]="s.status==='open' && isLate(s.dueDate)">{{dmy(s.dueDate)}}</td>
+      <td>{{s.status==='done' ? 'Napravljeno' : 'U planu'}}</td>
+      <td class="n" style="white-space:nowrap">
+        <button type="button" class="pr-btn sm" *ngIf="s.status==='open'" (click)="setStoreStatus(s,'done')">Napravljeno</button>
+        <button type="button" class="pr-btn sm sec" *ngIf="s.status==='done'" (click)="setStoreStatus(s,'open')">Vrati u plan</button>
+        <button type="button" class="pr-btn sm sec" (click)="editStore(s)">Uredi</button>
+        <button type="button" class="pr-btn sm danger" (click)="deleteStore(s)">Obriši</button>
+      </td>
+    </tr></tbody>
+  </table></div>
+</section>
