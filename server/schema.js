@@ -96,6 +96,11 @@ const SEED_INGREDIENTS = {
   'Susam puter': 'Susam', 'Bundeva puter': 'Sjemenke bundeve', 'Pistacija puter': 'Pistacija'
 };
 
+const SEED_ALLERGENS = {
+  'Badem puter': 'orašasti plodovi (badem)', 'Indijski orah puter': 'orašasti plodovi (indijski orah)', 'Kikiriki puter': 'kikiriki',
+  'Susam puter': 'susam', 'Pistacija puter': 'orašasti plodovi (pistacija)', 'Lješnjak puter': 'orašasti plodovi (lješnjak)'
+};
+
 const T = (subject, body) => ({ subject, body });
 const DEFAULT_TEMPLATES = {
   OrderConfirmed: T('Butteria – narudžba #{{orderId}} je zaprimljena',
@@ -125,6 +130,9 @@ async function migrate() {
   }
   for (const [name, ing] of Object.entries(SEED_INGREDIENTS)) {
     await query(`update products set ingredients = $2 where lower(trim(name)) = lower($1) and coalesce(trim(ingredients), '') = ''`, [name, ing]);
+  }
+  for (const [name, a] of Object.entries(SEED_ALLERGENS)) {
+    await query(`update products set allergens = $2 where lower(trim(name)) = lower($1) and coalesce(trim(allergens), '') = ''`, [name, a]);
   }
   for (const [type, t] of Object.entries(DEFAULT_TEMPLATES)) {
     await query(`insert into email_templates (template_type, subject, body_text) values ($1,$2,$3) on conflict (template_type) do nothing`, [type, t.subject, t.body]);

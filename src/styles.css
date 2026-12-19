@@ -420,3 +420,4 @@ h3{font-size:20px}
 @media print{body.printing-invoice .bt-header,body.printing-invoice .bt-footer,body.printing-invoice .header,body.printing-invoice .footer,body.printing-invoice .admin> :not(app-fakture),body.printing-invoice app-fakture .fk-np{display:none!important}body.printing-invoice{background:#fff}body.printing-invoice .admin{padding:0;margin:0;max-width:none}body.printing-invoice app-fakture{margin:0}}
 @page{size:A4;margin:12mm}
 @media print{body.printing-production .bt-header,body.printing-production .bt-footer,body.printing-production .header,body.printing-production .footer,body.printing-production .admin> :not(app-proizvodnja){display:none!important}body.printing-production{background:#fff}body.printing-production .panel{box-shadow:none;border:0}}
+.ptraces{margin-top:4px;opacity:.75;font-size:.85em;line-height:1.35}
