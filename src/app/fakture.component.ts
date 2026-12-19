@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { ApiService, errorText } from './api';
-import { config } from './config';
+import { urlFor } from './config';
 import {
   Customer, Invoice, InvoiceItem, InvoiceSettings, PriceItem, Purchase, Summary, Supplier,
   addDays, amountInWords, dmy, km, lineNet, numberFor, r2, today
@@ -140,7 +140,7 @@ export class FaktureComponent implements OnInit {
   async open(s:Sub) {
     this.sub = s; this.error = ''; this.notice = '';
     if (s !== 'prodajne') { this.draft = null; this.printInvoice = null; }
-    if (s === 'pregled') await this.run(async () => { this.summary = await this.get<Summary>('/summary' + this.range()); });
+    if (s === 'pregled') await this.run(async () => { this.summary = await this.loadSummary(); });
     if (s === 'prodajne') await this.loadInvoices();
     if (s === 'ulazne') await this.run(async () => { this.purchases = await this.get<Purchase[]>('/purchases' + this.range()); });
     if (s === 'kupci') await this.run(async () => { this.customers = await this.get<Customer[]>('/customers'); });
@@ -148,6 +148,27 @@ export class FaktureComponent implements OnInit {
     if (s === 'cjenovnik') await this.run(async () => { this.setPrices(await this.get<PriceItem[]>('/prices')); });
   }
   reload() { void this.open(this.sub); }
+  /** Pregled: fakture i troškovi sa servera podataka, a web prodaja iz završenih narudžbi shopa. */
+  private async loadSummary():Promise<Summary> {
+    const s = await this.get<Summary>('/summary' + this.range());
+    try {
+      const orders = await firstValueFrom(this.api.get<{status:string;createdAtUtc:string;total:number;shippingPrice?:number}[]>('/api/admin/shop/orders'));
+      const web = new Map<string, number>();
+      for (const o of orders) {
+        if (o.status !== 'Completed') continue;
+        const day = new Date(o.createdAtUtc).toLocaleDateString('sv-SE', { timeZone: 'Europe/Sarajevo' });
+        if (day < this.from || day > this.to) continue;
+        const k = day.slice(0, 7);
+        web.set(k, (web.get(k) ?? 0) + (Number(o.total) || 0) - (Number(o.shippingPrice) || 0));
+      }
+      for (const [period, amount] of web) {
+        const m = s.months.find(x => x.period === period);
+        if (m) m.web = r2(amount); else s.months.push({ period, b2b: 0, web: r2(amount), costs: 0 });
+      }
+      s.months.sort((a, b) => a.period.localeCompare(b.period));
+    } catch { /* bez web narudžbi */ }
+    return s;
+  }
   private async loadInvoices() { await this.run(async () => { this.invoices = await this.get<Invoice[]>('/invoices' + this.range()); }); }
 
   /* ---------- pomoćne za prikaz ---------- */
@@ -265,7 +286,7 @@ export class FaktureComponent implements OnInit {
       const u = await firstValueFrom(this.api.patch<Invoice>(FIN + '/invoices/' + i.id + '/status', { status, paidDate }));
       this.invoices = this.invoices.map(x => x.id === u.id ? { ...u, items: undefined } : x);
       if (this.printInvoice?.id === u.id) this.printInvoice = u;
-      if (this.summary) this.summary = await this.get<Summary>('/summary' + this.range());
+      if (this.summary) this.summary = await this.loadSummary();
     }, 'Status je promijenjen.');
   }
   async deleteInvoice(i:Invoice) {
@@ -345,7 +366,7 @@ export class FaktureComponent implements OnInit {
       const p = await firstValueFrom(d.id ? this.api.put<Purchase>(FIN + '/purchases/' + d.id, body) : this.api.post<Purchase>(FIN + '/purchases', body));
       if (this.purchaseFile) {
         const form = new FormData(); form.append('file', this.purchaseFile);
-        await firstValueFrom(this.http.post<Purchase>(config.apiUrl + FIN + '/purchases/' + p.id + '/file', form, { headers: { 'x-file-name': encodeURIComponent(this.purchaseFile.name) } }));
+        await firstValueFrom(this.http.post<Purchase>(urlFor(FIN + '/purchases/' + p.id + '/file'), form, { headers: { 'x-file-name': encodeURIComponent(this.purchaseFile.name) } }));
       }
       this.purchaseDraft = null; this.purchaseFile = null;
       this.purchases = await this.get<Purchase[]>('/purchases' + this.range());
@@ -357,7 +378,7 @@ export class FaktureComponent implements OnInit {
     await this.run(async () => {
       const u = await firstValueFrom(this.api.patch<Purchase>(FIN + '/purchases/' + p.id + '/status', { status: p.status === 'paid' ? 'unpaid' : 'paid', paidDate }));
       this.purchases = this.purchases.map(x => x.id === u.id ? u : x);
-      if (this.summary) this.summary = await this.get<Summary>('/summary' + this.range());
+      if (this.summary) this.summary = await this.loadSummary();
     }, 'Status je promijenjen.');
   }
   async deletePurchase(p:Purchase) {
@@ -368,7 +389,7 @@ export class FaktureComponent implements OnInit {
   async openFile(p:Purchase) {
     const w = window.open('', '_blank');
     try {
-      const blob = await firstValueFrom(this.http.get(config.apiUrl + FIN + '/purchases/' + p.id + '/file', { responseType: 'blob' }));
+      const blob = await firstValueFrom(this.http.get(urlFor(FIN + '/purchases/' + p.id + '/file'), { responseType: 'blob' }));
       const url = URL.createObjectURL(blob);
       if (w) w.location.href = url; else window.location.href = url;
       setTimeout(() => URL.revokeObjectURL(url), 60_000);

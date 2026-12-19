@@ -1,1 +1,9 @@
-export const config = { apiUrl: '', companySlug: 'butteria', companyName: 'Butteria' };
+export const config = {
+  apiUrl: '',
+  /** Fakture, narudžbe radnji i recepture: Cloudflare Worker (cloudflare/worker.js). Shop ostaje na apiUrl. */
+  dataUrl: 'https://podaci.butteria.ba',
+  companySlug: 'butteria', companyName: 'Butteria'
+};
+/** Putanje koje idu na server podataka (Cloudflare), a ne na shop server. */
+export const isDataPath = (path: string) => path.startsWith('/api/admin/fin') || path.startsWith('/api/admin/prod');
+export const urlFor = (path: string) => (isDataPath(path) ? config.dataUrl : config.apiUrl) + path;
