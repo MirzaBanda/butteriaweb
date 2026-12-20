@@ -1,8 +1,7 @@
 export const config = {
   apiUrl: '',
-  /** Fakture, narudžbe radnji i recepture: Cloudflare Worker (cloudflare/worker.js). Shop ostaje na apiUrl. */
-  // Na probnoj adresi vlastitog servera (…onrender.com) sve ide na taj server; na butteria.ba za sada Cloudflare.
-  dataUrl: (typeof location !== 'undefined' && /\.onrender\.com$/.test(location.hostname)) ? '' : 'https://butteria-podaci.mirza-banda.workers.dev',
+  /** Sve (shop, fakture, proizvodnja) ide na vlastiti server na Renderu – i na butteria.ba i na …onrender.com. */
+  dataUrl: '',
   companySlug: 'butteria', companyName: 'Butteria'
 };
 /** Putanje koje idu na server podataka (Cloudflare), a ne na shop server. */
