@@ -1,5 +1,6 @@
 # Render Blueprint za Butteriu (render.com → New → Blueprint → ovaj repozitorij).
-# Pravi jedan web servis (stranica + API) i jednu Postgres bazu, oba u Frankfurtu.
+# Pravi jedan web servis (stranica + API) u Frankfurtu, Starter (7 $/mj).
+# Baza je Neon Postgres (besplatni plan, Frankfurt): DATABASE_URL se kopira iz Neona.
 # Tajne vrijednosti (sync: false) Render traži pri prvom pokretanju – upisuje ih vlasnik, nikad u kod.
 services:
   - type: web
@@ -15,9 +16,7 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: DATABASE_URL
-        fromDatabase:
-          name: butteria-db
-          property: connectionString
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: ADMIN_EMAIL
@@ -31,11 +30,3 @@ services:
       - key: BREVO_API_KEY
         sync: false
 
-databases:
-  - name: butteria-db
-    region: frankfurt
-    plan: 0.1c-256mb
-    postgresMajorVersion: "17"
-    databaseName: butteria
-    user: butteria
-    ipAllowList: []

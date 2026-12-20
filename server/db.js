@@ -32,7 +32,10 @@ function getPool() {
     // Renderova interna adresa (npr. dpg-abc123-a) nema tačku u imenu i ne treba SSL; vanjska treba.
     let host = ''; try { host = new URL(url).hostname; } catch { /* ostaje prazno */ }
     const noSsl = !host || !host.includes('.') || /^(localhost|127\.0\.0\.1)$/.test(host) || process.env.PGSSL === 'off';
-    pool = new Pool({ connectionString: url, max: 5, ssl: noSsl ? false : { rejectUnauthorized: false } });
+    // Neon (besplatni plan) uspava bazu kad nema prometa: veze koje miruju zatvaramo nakon 60 s,
+    // a prekinutu vezu samo zabilježimo da server ne padne.
+    pool = new Pool({ connectionString: url, max: 5, idleTimeoutMillis: 60000, connectionTimeoutMillis: 15000, ssl: noSsl ? false : { rejectUnauthorized: false } });
+    pool.on('error', e => console.error('Baza: veza prekinuta', e && e.message));
   }
   return pool;
 }
