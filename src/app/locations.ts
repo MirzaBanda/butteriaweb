@@ -20,7 +20,7 @@ export const LOCATIONS: ShopLocation[] = [
   { name: 'Trgovina ALPO', address: 'Trg ZAVNOBiH-a 17', city: 'Sarajevo', image: 'img/radnje/alpo.jpg' },
   { name: 'Delicije', address: 'Džemala Bijedića 33', city: 'Sarajevo', image: 'img/radnje/delicije.jpg' },
   { name: 'Halva lokum', address: 'Zelenih beretki 28', city: 'Sarajevo', image: 'img/radnje/halva-lokum.jpg' },
-  { name: 'Butteria', address: 'Huseina Đoze 130', city: 'Sarajevo', note: { bs: 'Naša adresa, lično preuzimanje', en: 'Our address, pickup' }, mapsUrl: 'https://maps.app.goo.gl/w4SB7vDsm1Rsb2yQ7', image: 'img/radnje/butteria.jpg' },
+  { name: 'Butteria', address: 'Huseina Đoze 130', city: 'Ilidža', note: { bs: 'Naša adresa, lično preuzimanje', en: 'Our address, pickup' }, mapsUrl: 'https://maps.app.goo.gl/w4SB7vDsm1Rsb2yQ7', image: 'img/radnje/butteria.jpg' },
   { name: 'Slatinski vrt & Market Zrno', address: 'Nikole Pašića 51', city: 'Banja Luka', image: 'img/radnje/zrno.jpg' },
   { name: 'Menprom', address: 'Sjenjak', city: 'Tuzla', image: 'img/radnje/menprom.jpg' },
   { name: 'Dnevna soba', address: 'Branilaca grada bb', city: 'Gračanica', image: 'img/radnje/dnevna-soba.jpg' },
@@ -28,4 +28,4 @@ export const LOCATIONS: ShopLocation[] = [
 ];
 
 /** Naša adresa za lično preuzimanje (korpa). */
-export const PICKUP = { address: 'Huseina Đoze 130', city: 'Sarajevo', postalCode: '71000', mapsUrl: 'https://maps.app.goo.gl/w4SB7vDsm1Rsb2yQ7' };
+export const PICKUP = { address: 'Huseina Đoze 130', city: 'Ilidža', postalCode: '71210', mapsUrl: 'https://maps.app.goo.gl/w4SB7vDsm1Rsb2yQ7' };

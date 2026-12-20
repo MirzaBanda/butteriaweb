@@ -454,6 +454,7 @@ Object.assign(translations, {
   "Jednostavni recepti s Butteria puterima.": { "en": "Simple recipes with Butteria butters." },
   "Mapa prodajnih mjesta": { "en": "Map of shops" },
   "Najprodavaniji puteri": { "en": "Best-selling butters" },
+  "Miljenici kašike": { "en": "Spoon favourites" },
   "Naručite online, dostava na adresu i plaćanje pouzećem.": { "en": "Order online, home delivery, cash on delivery." },
   "Nastavi kupovinu": { "en": "Continue shopping" },
   "Nastavi na podatke za dostavu": { "en": "Continue to delivery details" },
@@ -601,5 +602,7 @@ Object.assign(translations, {
   "Svi gradovi": { "en": "All cities" },
   "mjesto": { "en": "place" },
   "mjesta": { "en": "places" },
-  "Nema radnje u vašem gradu?": { "en": "No shop in your city?" }
+  "Nema radnje u vašem gradu?": { "en": "No shop in your city?" },
+  "Puteri od orašastih plodova i sjemenki, svježe mljeveni na kamenom mlinu.": { "en": "Nut and seed butters, freshly ground on a stone mill." },
+  "Brzi linkovi": { "en": "Quick links" }
 });

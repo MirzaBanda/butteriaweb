@@ -20,7 +20,7 @@
    =================================================================== */
 :root{--bg:#f7f2ec;--surface:#fffdfa;--beige:#efe5da;--brand:#84461f;--brand-dark:#6a3615;--accent:#c98b5a;--ink:#35261c;--muted:#7a6a5c;--line:#e8ddd0;
   --green:#84461f;--cream:#fffdfa;
-  --head:"Fraunces",Georgia,serif;--body:"DM Sans","Segoe UI",system-ui,sans-serif;--script:"DM Sans","Segoe UI",system-ui,sans-serif;
+  --head:"DM Sans","Segoe UI",system-ui,sans-serif;--body:"DM Sans","Segoe UI",system-ui,sans-serif;--script:"DM Sans","Segoe UI",system-ui,sans-serif;
   --shadow:0 10px 30px rgba(84,52,28,.08);--radius:18px;
   background:var(--bg);color:var(--ink);font-family:var(--body)}
 body{background:var(--bg);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -469,3 +469,27 @@ h3{font-size:20px}
 .bt-story-photo figcaption{font-family:var(--head);font-style:italic;font-size:18px}
 .bt-story-quote cite{font-family:var(--head);font-style:italic;font-size:18px}
 .bt-hero .script{font-family:var(--head)}
+
+/* ---------- Naslovi u istom stilu kao naslov na slici (DM Sans, debelo, zbijeno) ---------- */
+h1,h2,h3{font-weight:800;letter-spacing:-.03em;line-height:1.05}
+h3{letter-spacing:-.015em}
+.bt-sec-head h2,.bt-stories-head h2{font-size:clamp(32px,4.2vw,54px)}
+.bt-page-head h1{font-size:clamp(36px,5.4vw,64px);line-height:1}
+.bt-story-photo figcaption,.bt-story-quote cite{font-style:normal;font-weight:700}
+
+/* ---------- Header: Instagram i Facebook ---------- */
+.bt-hsoc{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line,#e4d7ca);color:var(--brand,#84461f);background:#fff}
+.bt-hsoc:hover{background:var(--brand,#84461f);border-color:var(--brand,#84461f);color:#fff}
+.bt-hsoc+.bt-hsoc{margin-right:8px}
+@media(max-width:600px){.bt-hsoc{display:none}}
+
+/* ---------- Miljenici kašike: veće kartice na desktopu ---------- */
+@media(min-width:1100px){.bt-sec-wide .bt-wrap{max-width:1400px}.bt-sec-wide .bt-grid{gap:28px}}
+
+/* ---------- Footer ---------- */
+.bt-foot-brand{display:flex;flex-direction:column;gap:14px;max-width:360px}
+.bt-foot-tag{margin:0;font-size:1rem;line-height:1.5;color:var(--ink)}
+.bt-foot-firm{margin:0;font-size:.92rem;line-height:1.55;color:var(--muted,#7a6a5c)}
+.bt-foot-firm b{color:var(--ink)}
+.bt-foot-links{display:flex;flex-direction:column;gap:8px}
+.bt-foot-links strong{color:var(--brand);margin-bottom:4px;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}

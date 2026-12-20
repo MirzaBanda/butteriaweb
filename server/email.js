@@ -27,7 +27,7 @@ function values(o, settings) {
     orderId: o.id, shopName: settings.shopName || 'Butteria',
     items: o.items.map(i => `• ${i.quantity} × ${i.productName}${i.weightGrams ? ' ' + i.weightGrams + ' g' : ''} – ${km(i.unitPrice * i.quantity)}`).join('\n'),
     shipping: pickup ? 'besplatno (lično preuzimanje)' : km(o.shippingPrice), total: km(o.total),
-    deliveryMethod: pickup ? 'Lično preuzimanje – Huseina Đoze 130, Sarajevo' : 'Brza pošta',
+    deliveryMethod: pickup ? 'Lično preuzimanje – Huseina Đoze 130, 71210 Ilidža' : 'Brza pošta',
     address: pickup ? 'Lično preuzimanje' : `${o.address}, ${o.postalCode} ${o.city}`,
     weight: (o.weightGrams / 1000).toFixed(2).replace('.', ',') + ' kg', note: o.note || '—',
     deliveryInfo: pickup ? `Javit ćemo ti se telefonom, WhatsAppom ili Viberom kad narudžba bude spremna za preuzimanje (${settings.deliveryDaysMin}–${settings.deliveryDaysMax} dana).`
