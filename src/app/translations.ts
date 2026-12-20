@@ -595,5 +595,11 @@ Object.assign(translations, {
   "Puteri od orašastih plodova i sjemenki": { "en": "Nut and seed butters" },
   "Kamen melje.": { "en": "The stone grinds." },
   "Ti mažeš.": { "en": "You spread." },
-  "Svježe i polahko mljeveno, za teksturu koja se topi.": { "en": "Freshly and slowly ground, for a texture that melts in your mouth." }
+  "Svježe i polahko mljeveno, za teksturu koja se topi.": { "en": "Freshly and slowly ground, for a texture that melts in your mouth." },
+  "Butteria na policama": { "en": "Butteria on the shelves" },
+  "Naše putere pronađite u ovim radnjama širom BiH, ili ih naručite online.": { "en": "Find our butters in these shops across Bosnia and Herzegovina, or order online." },
+  "Svi gradovi": { "en": "All cities" },
+  "mjesto": { "en": "place" },
+  "mjesta": { "en": "places" },
+  "Nema radnje u vašem gradu?": { "en": "No shop in your city?" }
 });

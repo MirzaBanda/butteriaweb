@@ -7,7 +7,7 @@
 <a href="#shop" [class.active]="view==='shop'" (click)="closeNav(navToggle)">Shop</a>
 <a href="#o-nama" [class.active]="view==='o-nama'" (click)="closeNav(navToggle)">{{tr('O nama')}}</a>
 <a href="#recepti" [class.active]="view==='recepti'" (click)="closeNav(navToggle)">{{tr('Recepti')}}</a>
-<button type="button" class="bt-linkbtn" (click)="openMap();closeNav(navToggle)">{{tr('Gdje kupiti?')}}</button>
+<a href="#gdje-kupiti" [class.active]="view==='gdje-kupiti'" (click)="closeNav(navToggle)">{{tr('Gdje kupiti?')}}</a>
 <a href="#kontakt" (click)="closeNav(navToggle)">{{tr('Kontakt')}}</a>
 <a href="#korpa" class="bt-cart" [class.active]="view==='korpa'" (click)="closeNav(navToggle)"><span>{{tr('Korpa')}}</span><span class="bt-cart-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><b *ngIf="cartCount">{{cartCount}}</b></span></a>
 </ng-container>
@@ -37,7 +37,7 @@
 <section class="bt-hero3 bt-hero-home"><img src="img/hero-pistacija.jpg" [alt]="tr('Tegla Butteria putera od pistacije na drvenoj dasci sa pistacijama')" width="2200" height="1467">
 <div class="bt-hero3-text"><div class="bt-hero3-eyebrow">{{tr('Puteri od orašastih plodova i sjemenki')}}</div><h1>{{tr('Kamen melje.')}}<br>{{tr('Ti mažeš.')}}</h1>
 <p>{{tr('Svježe i polahko mljeveno, za teksturu koja se topi.')}}</p>
-<div class="bt-hero-actions"><a class="button btn-light" href="#shop">{{tr('Probaj odmah')}} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button type="button" class="button btn-outline-light" (click)="openMap()">{{tr('Gdje kupiti?')}}</button></div></div></section>
+<div class="bt-hero-actions"><a class="button btn-light" href="#shop">{{tr('Probaj odmah')}} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="button btn-outline-light" href="#gdje-kupiti">{{tr('Gdje kupiti?')}}</a></div></div></section>
 
 
 
@@ -65,6 +65,25 @@
 <div class="bt-hero3-text"><div class="bt-hero3-eyebrow">{{tr('Recepti')}}</div><h2>{{tr('Čarobni recepti')}}<small>{{tr('sa Butteria puterima')}}</small></h2>
 <p>{{tr('Od brzog doručka do slatkih zalogaja bez pečenja. Jednostavne ideje u kojima puter od orašastih plodova i sjemenki igra glavnu ulogu.')}}</p>
 <div class="bt-hero-actions"><a class="button btn-light" href="#recepti">{{tr('Pogledaj recepte')}} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="button btn-outline-light" href="#shop">{{tr('Idi u shop')}}</a></div></div></section>
+</ng-container>
+
+<!-- ================= GDJE KUPITI ================= -->
+<ng-container *ngIf="view==='gdje-kupiti'">
+<section class="bt-page-head"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Gdje kupiti?')}}</div><h1>{{tr('Butteria na policama')}}</h1><p class="lead">{{tr('Naše putere pronađite u ovim radnjama širom BiH, ili ih naručite online.')}}</p>
+<div class="bt-cityfilter" role="group" [attr.aria-label]="tr('Grad')"><button type="button" [class.on]="!cityFilter" [attr.aria-pressed]="!cityFilter" (click)="cityFilter=''">{{tr('Svi gradovi')}}</button><button type="button" *ngFor="let c of cities" [class.on]="cityFilter===c.city" [attr.aria-pressed]="cityFilter===c.city" (click)="cityFilter=c.city">{{c.city}} <span>{{c.shops.length}}</span></button></div>
+</div></section>
+<section class="bt-sec bt-sec-top0"><div class="bt-wrap">
+<div class="bt-city" *ngFor="let c of cities" [hidden]="cityFilter&&cityFilter!==c.city">
+<div class="bt-city-name"><h2>{{c.city}}</h2><small>{{c.shops.length}} {{c.shops.length===1?tr('mjesto'):tr('mjesta')}}</small></div>
+<div class="bt-stores">
+<article class="bt-store" *ngFor="let s of c.shops; let k=index" [class.flip]="k%2===1">
+<div class="bt-store-img"><img *ngIf="s.l.image&&!missingImg.has(s.i);else storeInitial" [src]="s.l.image" [alt]="s.l.name" loading="lazy" (error)="missingImg.add(s.i)"><ng-template #storeInitial><div class="bt-store-ph" aria-hidden="true"><span>{{s.l.name.charAt(0)}}</span></div></ng-template></div>
+<div class="bt-store-body"><h3>{{s.l.name}}</h3><p class="bt-store-addr">{{s.l.address}}, {{s.l.city}}</p><p class="bt-store-note" *ngIf="s.l.note">{{t(s.l.note)}}</p>
+<a class="button ghost small" [href]="mapLink(s.i)" target="_blank" rel="noopener">{{tr('Otvori u Google Maps')}} ↗</a></div>
+</article>
+</div></div>
+<div class="bt-store-online"><div><h2>{{tr('Nema radnje u vašem gradu?')}}</h2><p>{{tr('Naručite online, dostava na adresu i plaćanje pouzećem.')}}</p></div><a class="button big" href="#shop">{{tr('Idi u shop')}} →</a></div>
+</div></section>
 </ng-container>
 
 <!-- ================= SHOP ================= -->
@@ -202,13 +221,6 @@
 <div class="bt-thanks-meta"><span>{{tr('Broj narudžbe')}}: <b>{{thankYou.id}}</b></span><span *ngIf="thankYou.total!==null">{{tr('Za platiti')}}: <b>{{thankYou.total|number:'1.2-2'}} KM</b></span><span>{{thankYou.delivery==='pickup'?tr('Spremno za:'):tr('Očekivana dostava:')}} <b>{{deliveryDays}} {{tr('dana')}}</b></span></div>
 <button type="button" class="button full" (click)="closeThankYou()">{{tr('Nazad na početnu')}}</button></div></div>
 
-<div class="bt-modal no-print" *ngIf="mapOpen" (click)="closeMap()"><div class="bt-modal-card" role="dialog" aria-modal="true" aria-labelledby="bt-map-title" (click)="$event.stopPropagation()">
-<div class="bt-modal-head"><div><div class="bt-eyebrow">{{tr('Gdje kupiti?')}}</div><h2 id="bt-map-title">{{tr('Pronađite Butteria puter')}}</h2></div><button type="button" class="bt-close" (click)="closeMap()" [attr.aria-label]="tr('Zatvori')">×</button></div>
-<div class="bt-map-body">
-<ul class="bt-locs"><li *ngFor="let l of locations; let i=index"><button type="button" [class.on]="!myMapsUrl&&i===activeLocation" (click)="activeLocation=i"><span class="pin" aria-hidden="true">●</span><span><b>{{l.name}}</b><small>{{l.address}}, {{l.city}}<ng-container *ngIf="l.note"> · {{t(l.note)}}</ng-container></small></span></button><a class="link small" [href]="mapLink(i)" target="_blank" rel="noopener">{{tr('Otvori u Google Maps')}} ↗</a></li>
-<li class="bt-loc-online"><a href="#shop" (click)="closeMap()"><b>{{tr('Web shop')}}</b><small>{{tr('Naručite online, dostava na adresu i plaćanje pouzećem.')}}</small></a></li></ul>
-<div class="bt-map"><iframe *ngIf="myMapsUrl;else oneMap" [src]="myMapsUrl" [title]="tr('Mapa prodajnih mjesta')" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><ng-template #oneMap><iframe [src]="mapUrls[activeLocation]" [title]="tr('Mapa prodajnih mjesta')" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></ng-template></div>
-</div></div></div>
 <main class="shell admin" *ngIf="mode==='admin'"><div class="section-head no-print"><div><p class="eyebrow">BUTTERIA / ADMIN</p><h1>{{tr('Administracija')}}</h1></div><button *ngIf="authenticated" class="button secondary" (click)="logout()">{{tr('Odjava')}}</button></div><p class="message bad no-print" *ngIf="adminError">{{adminError}}</p><p class="message success no-print" *ngIf="adminNotice">{{adminNotice}}</p>
 <form class="panel login no-print" *ngIf="!authenticated" (ngSubmit)="login()" #loginForm="ngForm"><h2>{{tr('Prijava administratora')}}</h2><label>Email<input name="email" type="email" email [(ngModel)]="email" required autocomplete="username"></label><label>{{tr('Lozinka')}}<input name="password" type="password" [(ngModel)]="password" required autocomplete="current-password"></label><button class="button full" [disabled]="loginForm.invalid||adminBusy">{{tr('Prijavi se')}}</button></form>
 <ng-container *ngIf="authenticated">

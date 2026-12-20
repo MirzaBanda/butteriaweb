@@ -20,7 +20,7 @@
    =================================================================== */
 :root{--bg:#f7f2ec;--surface:#fffdfa;--beige:#efe5da;--brand:#84461f;--brand-dark:#6a3615;--accent:#c98b5a;--ink:#35261c;--muted:#7a6a5c;--line:#e8ddd0;
   --green:#84461f;--cream:#fffdfa;
-  --head:"Fraunces",Georgia,serif;--body:"DM Sans","Segoe UI",system-ui,sans-serif;--script:"Caveat",cursive;
+  --head:"Fraunces",Georgia,serif;--body:"DM Sans","Segoe UI",system-ui,sans-serif;--script:"DM Sans","Segoe UI",system-ui,sans-serif;
   --shadow:0 10px 30px rgba(84,52,28,.08);--radius:18px;
   background:var(--bg);color:var(--ink);font-family:var(--body)}
 body{background:var(--bg);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -354,7 +354,7 @@ h3{font-size:20px}
 .bt-eta span{font-size:13px;opacity:.85}
 .bt-thanks{width:min(480px,100%);text-align:center;padding:34px 30px}
 .bt-thanks-jar{display:grid;place-items:center;margin:0 auto 10px;animation:btPop .5s ease-out}
-.bt-thanks h2{font-family:'Caveat',cursive;font-size:44px;letter-spacing:0;color:var(--brand);margin:0 0 6px}
+.bt-thanks h2{font-family:var(--head);font-size:36px;letter-spacing:0;color:var(--brand);margin:0 0 6px}
 .bt-thanks .lead{font-weight:700;margin-bottom:10px}
 .bt-thanks p{line-height:1.6;color:var(--ink)}
 .bt-thanks-meta{display:grid;gap:6px;margin:18px 0 6px;padding:14px;border-radius:12px;background:#f4ece2;font-size:14px}
@@ -431,3 +431,41 @@ h3{font-size:20px}
 .bt-hero-home p{margin:22px 0 32px;max-width:560px;font-size:clamp(1.05rem,1.4vw,1.25rem);line-height:1.5}
 .bt-hero-home .bt-hero-actions{justify-content:flex-start}
 @media(max-width:700px){.bt-hero-home::before{background:linear-gradient(180deg,rgba(30,18,10,.35),rgba(30,18,10,.66))}.bt-hero-home .bt-hero3-text{padding:48px 22px 56px}}
+
+/* ---------- Gdje kupiti: radnje po gradovima ---------- */
+.bt-cityfilter{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.bt-cityfilter button{border:1.5px solid var(--line,#e4d7ca);background:#fff;color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:600;font-size:.95rem}
+.bt-cityfilter button span{display:inline-block;min-width:22px;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--beige,#efe5da);font-size:.8rem}
+.bt-cityfilter button.on{background:var(--brand,#84461f);border-color:var(--brand,#84461f);color:#fff}
+.bt-cityfilter button.on span{background:rgba(255,255,255,.2)}
+.bt-city{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;padding:40px 0;border-top:1px solid var(--line,#e4d7ca)}
+.bt-city:first-child{border-top:0;padding-top:8px}
+.bt-city-name{position:sticky;top:110px;align-self:start}
+.bt-city-name h2{margin:0;font-size:clamp(30px,3.4vw,44px);line-height:1}
+.bt-city-name small{display:block;margin-top:8px;color:var(--muted,#7a6a5c);font-weight:600}
+.bt-stores{display:flex;flex-direction:column;gap:18px}
+.bt-store{display:grid;grid-template-columns:300px minmax(0,1fr);background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 1px 0 var(--line,#e4d7ca),0 10px 30px rgba(53,38,28,.06)}
+.bt-store.flip{grid-template-columns:minmax(0,1fr) 300px}
+.bt-store.flip .bt-store-img{order:2}
+.bt-store-img{position:relative;min-height:200px;background:var(--beige,#efe5da)}
+.bt-store-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bt-store-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--brand,#84461f)}
+.bt-store-ph span{font-family:var(--head);font-weight:700;font-size:96px;line-height:1;color:#f3dcc4}
+.bt-store:nth-child(3n+2) .bt-store-ph{background:#35261c}
+.bt-store:nth-child(3n+3) .bt-store-ph{background:#c98b5a}.bt-store:nth-child(3n+3) .bt-store-ph span{color:#fff8ef}
+.bt-store-body{padding:28px 32px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px}
+.bt-store-body h3{margin:0;font-size:1.6rem}
+.bt-store-addr{margin:0;color:var(--muted,#7a6a5c);font-size:1.02rem}
+.bt-store-note{margin:2px 0 0;font-size:.9rem;font-weight:700;color:var(--brand,#84461f)}
+.bt-store-body .button{margin-top:14px}
+.bt-store-online{margin-top:40px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;background:var(--brand,#84461f);color:#fff8ef;border-radius:28px;padding:36px 40px}
+.bt-store-online h2{margin:0 0 6px;color:#fff8ef}.bt-store-online p{margin:0;color:#f6e6d6}
+.bt-store-online .button{background:#fff8ef;color:var(--brand,#84461f)}
+@media(max-width:860px){.bt-city{grid-template-columns:1fr;gap:16px}.bt-city-name{position:static}.bt-store,.bt-store.flip{grid-template-columns:1fr}.bt-store.flip .bt-store-img{order:0}.bt-store-img{min-height:190px}.bt-store-body{padding:22px}}
+
+/* ---------- Dva fonta: Fraunces za naslove, DM Sans za sve ostalo (bez rukopisnog fonta) ---------- */
+.bt-rec-banner h2{font-family:var(--body);font-weight:800;font-size:clamp(2.8rem,5.6vw,5.2rem);line-height:.95;letter-spacing:-.035em}
+.bt-rec-banner h2 small{font-family:var(--body)}
+.bt-story-photo figcaption{font-family:var(--head);font-style:italic;font-size:18px}
+.bt-story-quote cite{font-family:var(--head);font-style:italic;font-size:18px}
+.bt-hero .script{font-family:var(--head)}

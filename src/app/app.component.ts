@@ -8,7 +8,7 @@ import { translations } from './translations';
 import { REVIEWS } from './reviews';
 import { RECIPES, RECIPE_HERO_IMAGE, LocalText } from './recipes';
 import { FEATURED_PRODUCTS } from './featured';
-import { LOCATIONS, MY_MAPS_EMBED_URL, PICKUP } from './locations';
+import { LOCATIONS, PICKUP } from './locations';
 import { MUNICIPALITIES, Municipality, plain } from './municipalities';
 import { RAW_RECIPES, JAR_NET } from './sirovine';
 import { STORY, STORY_TITLE, STORY_LEAD, STORY_OUTRO, STORY_THANKS } from './story';
@@ -16,7 +16,6 @@ import { butterColor } from './colors';
 import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { firstValueFrom } from 'rxjs';
 import { ApiService, errorText } from './api';
 
@@ -27,11 +26,11 @@ interface Settings { shopName:string; shopEmail?:string|null; currency:string; s
 interface Item { productName:string; quantity:number; unitPrice:number; weightGrams?:number|null; }
 interface MixRow { name:string; s200:number; s650:number; kg:number; revenue:number; }
 interface Order { id:string; customerName:string; customerPhone:string; customerEmail?:string; address:string; city?:string; postalCode?:string; note?:string; total:number; shippingPrice:number; status:string; createdAtUtc:string; estimatedDeliveryDate?:string; trackingNumber?:string; items:Item[]; }
-type View = 'home'|'shop'|'recepti'|'o-nama'|'korpa';
+type View = 'home'|'shop'|'recepti'|'o-nama'|'korpa'|'gdje-kupiti';
 type SizeKey = 's200'|'s650';
 interface SizeDraft { enabled:boolean; wasActive:boolean; id:string|null; price:number|null; imageUrl:string; file:File|null; }
 
-const VIEWS: View[] = ['shop','recepti','o-nama','korpa'];
+const VIEWS: View[] = ['shop','recepti','o-nama','korpa','gdje-kupiti'];
 const SIZES: readonly {key:SizeKey;grams:number}[] = [{key:'s200',grams:200},{key:'s650',grams:650}];
 const cartKey = 'butteria-web-cart';
 const norm = (s:string) => s.trim().toLocaleLowerCase('bs');
@@ -58,9 +57,11 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly locations = LOCATIONS;
   readonly sizeKeys = SIZES;
   readonly year = new Date().getFullYear();
-  private sanitizer = inject(DomSanitizer);
-  readonly myMapsUrl:SafeResourceUrl|null = MY_MAPS_EMBED_URL.startsWith('https://www.google.com/maps/d/') ? this.sanitizer.bypassSecurityTrustResourceUrl(MY_MAPS_EMBED_URL) : null;
-  readonly mapUrls:SafeResourceUrl[] = LOCATIONS.map(l => this.sanitizer.bypassSecurityTrustResourceUrl('https://maps.google.com/maps?q='+encodeURIComponent(`${l.name}, ${l.address}, ${l.city}`)+'&z=15&output=embed'));
+  /** Gradovi redom kako su upisani u locations.ts, sa svojim radnjama. */
+  readonly cities:{city:string;shops:{l:typeof LOCATIONS[number];i:number}[]}[] = LOCATIONS.reduce((acc,l,i)=>{let c=acc.find(x=>x.city===l.city);if(!c){c={city:l.city,shops:[]};acc.push(c);}c.shops.push({l,i});return acc;},[] as {city:string;shops:{l:typeof LOCATIONS[number];i:number}[]}[]);
+  cityFilter='';
+  /** Slike radnji koje nisu (još) dodane: kartica tada pokazuje inicijal. */
+  missingImg=new Set<number>();
   mapLink(i:number){const l=LOCATIONS[i];if(l.mapsUrl)return l.mapsUrl;return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(`${l.address}, ${l.city}`);}
 
   language:'bs'|'en'='bs';
@@ -75,22 +76,19 @@ export class AppComponent implements OnInit, OnDestroy {
   get traces():string {return TRACES[this.language];}
 
   /* ---------- Stranice (#shop, #recepti, #o-nama, #korpa) ---------- */
-  view:View='home'; step:1|2=1; mapOpen=false; activeLocation=0;
+  view:View='home'; step:1|2=1; 
   @HostListener('window:hashchange') onHashChange(){this.applyHash();}
-  @HostListener('document:keydown.escape') onEscape(){this.mapOpen=false;this.reviewOpen=false;this.thankYou=null;this.muniOpen=false;}
+  @HostListener('document:keydown.escape') onEscape(){this.reviewOpen=false;this.thankYou=null;this.muniOpen=false;}
   private applyHash(){
     const h=location.hash.slice(1);
     if(h==='admin'){if(this.mode!=='admin')void this.openAdmin();return;}
     if(h==='kontakt')return;
-    if(h==='gdje-kupiti'){this.openMap();return;}
     if(this.mode==='admin'){this.mode='store';void this.refreshStore();}
     const v:View=(VIEWS as string[]).includes(h)?h as View:'home';
     if(v!==this.view){this.view=v;if(v==='korpa')this.step=1;window.scrollTo({top:0});}
   }
   /** Zatvara mobilni meni. Ne vraća false, jer Angular tada poništi klik na link. */
   closeNav(t:HTMLInputElement):void{t.checked=false;}
-  openMap(){this.mapOpen=true;}
-  closeMap(){this.mapOpen=false;}
   goStep(s:1|2){this.step=s;window.scrollTo({top:0});}
 
   private api=inject(ApiService);
