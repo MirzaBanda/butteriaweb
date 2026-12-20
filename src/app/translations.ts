@@ -591,5 +591,9 @@ Object.assign(translations, {
   "Naša adresa na Google Maps": { "en": "Our address on Google Maps" },
   "Brza pošta do": { "en": "Express post up to" },
   "Brza pošta preko": { "en": "Express post over" },
-  "Granica težine (kg)": { "en": "Weight limit (kg)" }
+  "Granica težine (kg)": { "en": "Weight limit (kg)" },
+  "Puteri od orašastih plodova i sjemenki": { "en": "Nut and seed butters" },
+  "Kamen melje.": { "en": "The stone grinds." },
+  "Ti mažeš.": { "en": "You spread." },
+  "Svježe i polahko mljeveno, za teksturu koja se topi.": { "en": "Freshly and slowly ground, for a texture that melts in your mouth." }
 });

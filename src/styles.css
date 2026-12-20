@@ -421,3 +421,13 @@ h3{font-size:20px}
 @page{size:A4;margin:12mm}
 @media print{body.printing-production .bt-header,body.printing-production .bt-footer,body.printing-production .header,body.printing-production .footer,body.printing-production .admin> :not(app-proizvodnja){display:none!important}body.printing-production{background:#fff}body.printing-production .panel{box-shadow:none;border:0}}
 .ptraces{margin-top:4px;opacity:.75;font-size:.85em;line-height:1.35}
+
+/* Naslovna: tekst lijevo preko pistacija, tegla desno ostaje čista */
+.bt-hero-home{justify-content:flex-start;text-align:left}
+.bt-hero-home::before{background:linear-gradient(90deg,rgba(30,18,10,.66) 0%,rgba(30,18,10,.42) 45%,rgba(30,18,10,.08) 75%,rgba(30,18,10,0) 100%)}
+.bt-hero-home .bt-hero3-text{width:100%;max-width:1200px;margin:0 auto;padding:60px 32px 80px}
+.bt-hero-home .bt-hero3-eyebrow{margin-bottom:18px}
+.bt-hero-home h1{font-family:var(--body);font-weight:800;font-size:clamp(3rem,6.4vw,6rem);line-height:.95;letter-spacing:-.035em;max-width:640px}
+.bt-hero-home p{margin:22px 0 32px;max-width:560px;font-size:clamp(1.05rem,1.4vw,1.25rem);line-height:1.5}
+.bt-hero-home .bt-hero-actions{justify-content:flex-start}
+@media(max-width:700px){.bt-hero-home::before{background:linear-gradient(180deg,rgba(30,18,10,.35),rgba(30,18,10,.66))}.bt-hero-home .bt-hero3-text{padding:48px 22px 56px}}
