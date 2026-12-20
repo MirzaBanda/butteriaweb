@@ -113,7 +113,10 @@ function registerUvoz(route, h) {
     const f = data.fin;
     if (f && typeof f === 'object' && !f.error) {
       await tx(async c => {
-        await c.query('delete from invoice_items; delete from invoices; delete from purchases; delete from store_orders; delete from recipes; delete from price_list; delete from customers; delete from suppliers;');
+        // Stare fakture iz Excela (legacy) ostaju; zamjenjuju se samo nove fakture i ostali podaci.
+        await c.query(`delete from invoice_items where invoice_id in (select id from invoices where not legacy); delete from invoices where not legacy;
+          update invoices set customer_id = null where legacy;
+          delete from purchases; delete from store_orders; delete from recipes; delete from price_list; delete from customers; delete from suppliers;`);
         for (const r of f.customers || []) await c.query(`insert into customers (id, name, store_name, address, city, id_number, phone, email, delivery_method, payment_method, payment_days, discounts, note, is_active)
           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13,$14)`, [r.id, s(r.name, 200), s(r.storeName, 120), s(r.address, 200), s(r.city, 100), s(r.idNumber, 30), s(r.phone, 60), s(r.email, 254),
           s(r.deliveryMethod, 60), s(r.paymentMethod, 60), Math.round(n(r.paymentDays)), JSON.stringify(r.discounts || {}), s(r.note), r.isActive !== false]);
@@ -122,15 +125,16 @@ function registerUvoz(route, h) {
         for (const r of f.prices || []) await c.query('insert into price_list (id, name, code, unit, price, sort, is_active) values ($1,$2,$3,$4,$5,$6,$7)',
           [r.id, s(r.name, 150), s(r.code, 40), s(r.unit, 10) || 'kom', n(r.price), Math.round(n(r.sort)), r.isActive !== false]);
         for (const r of f.invoices || []) {
-          await c.query(`insert into invoices (id, seq, number, customer_id, buyer_name, buyer_address, buyer_id_number, buyer_phone, issue_date, delivery_date, ship_method, ship_date,
+          // Bez starog id-a: stare fakture iz Excela već zauzimaju neke brojeve redova.
+          const ins = await c.query(`insert into invoices (seq, number, customer_id, buyer_name, buyer_address, buyer_id_number, buyer_phone, issue_date, delivery_date, ship_method, ship_date,
               payment_method, payment_days, due_date, delivery_terms, place, issued_by, note, status, paid_date, total)
-            values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)`,
-            [r.id, r.seq, s(r.number, 40), r.customerId || null, s(r.buyerName, 200), s(r.buyerAddress, 300), s(r.buyerIdNumber, 30), s(r.buyerPhone, 60), d(r.issueDate), d(r.deliveryDate),
+            values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21) returning id`,
+            [r.seq, s(r.number, 40), r.customerId || null, s(r.buyerName, 200), s(r.buyerAddress, 300), s(r.buyerIdNumber, 30), s(r.buyerPhone, 60), d(r.issueDate), d(r.deliveryDate),
               s(r.shipMethod, 60), d(r.shipDate), s(r.paymentMethod, 60), r.paymentDays ?? null, d(r.dueDate), s(r.deliveryTerms, 200), s(r.place, 100), s(r.issuedBy, 100), s(r.note),
               ['unpaid', 'paid', 'cancelled'].includes(r.status) ? r.status : 'unpaid', d(r.paidDate), n(r.total)]);
           let pos = 0;
           for (const i of r.items || []) await c.query(`insert into invoice_items (invoice_id, pos, price_item_id, code, barcode, name, unit, quantity, price, discount1, discount2, net)
-            values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`, [r.id, ++pos, i.priceItemId || null, s(i.code, 40), s(i.barcode, 40), s(i.name, 200), s(i.unit, 10) || 'kom',
+            values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`, [ins.rows[0].id, ++pos, i.priceItemId || null, s(i.code, 40), s(i.barcode, 40), s(i.name, 200), s(i.unit, 10) || 'kom',
             n(i.quantity), n(i.price), n(i.discount1), n(i.discount2), n(i.net)]);
         }
         for (const r of f.purchases || []) {
@@ -147,6 +151,7 @@ function registerUvoz(route, h) {
           [r.id, r.customerId || null, s(r.customerName, 200), d(r.dueDate), s(r.note), JSON.stringify(r.items || []), r.status === 'done' ? 'done' : 'open', r.doneAt ? new Date(String(r.doneAt).replace(' ', 'T') + (String(r.doneAt).includes('Z') ? '' : 'Z')) : null]);
         for (const r of f.recipes || []) await c.query('insert into recipes (id, name, keys, parts, note) values ($1,$2,$3,$4::jsonb,$5)',
           [r.id, s(r.name, 120), s(r.keys, 200), JSON.stringify(r.parts || []), s(r.note)]);
+        await c.query(`update invoices i set customer_id = c.id from customers c where i.legacy and i.customer_id is null and lower(regexp_replace(i.buyer_name, '\\W', '', 'g')) = lower(regexp_replace(c.name, '\\W', '', 'g'))`);
         for (const t of ['customers', 'suppliers', 'price_list', 'invoices', 'invoice_items', 'purchases', 'store_orders', 'recipes']) {
           await c.query(`select setval(pg_get_serial_sequence('${t}', 'id'), coalesce((select max(id) from ${t}), 1), (select max(id) from ${t}) is not null)`);
         }
@@ -159,6 +164,35 @@ function registerUvoz(route, h) {
         purchases: (f.purchases || []).length, storeOrders: (f.storeOrders || []).length, recipes: (f.recipes || []).length };
     }
     return out;
+  }, true);
+
+  /* Stare fakture iz Excela: samo se dodaju (ponovni uvoz ih ne duplira), ništa se ne briše. */
+  route('POST', '/api/admin/import-history', async req => {
+    const buf = await readBody(req, 20 * 1024 * 1024);
+    let data;
+    try { data = JSON.parse(buf.toString('utf8')); } catch { throw bad('Fajl nije ispravan JSON.'); }
+    if (!data || data.format !== 'butteria-stare-fakture' || !Array.isArray(data.invoices)) throw bad('Ovo nije fajl sa starim fakturama.');
+    let added = 0, skipped = 0;
+    for (const r of data.invoices) {
+      const key = s(r.legacyKey, 300);
+      if (!key || !/^\d{4}-\d{2}-\d{2}$/.test(r.issueDate || '')) { skipped++; continue; }
+      const ex = await query('select 1 from invoices where legacy_key = $1', [key]);
+      if (ex.rows[0]) { skipped++; continue; }
+      await tx(async c => {
+        const cust = await c.query(`select id from customers where lower(regexp_replace(name, '\\W', '', 'g')) = lower(regexp_replace($1, '\\W', '', 'g')) limit 1`, [s(r.buyerName, 200)]);
+        const ins = await c.query(`insert into invoices (seq, number, customer_id, buyer_name, buyer_address, buyer_id_number, buyer_phone, issue_date, delivery_date, ship_method,
+            payment_method, payment_days, due_date, issued_by, note, status, paid_date, total, legacy, legacy_key)
+          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,true,$19) returning id`,
+          [Math.round(n(r.seq)), s(r.number, 40), cust.rows[0] ? cust.rows[0].id : null, s(r.buyerName, 200) || '-', s(r.buyerAddress, 300), s(r.buyerIdNumber, 30), s(r.buyerPhone, 60),
+            r.issueDate, d(r.deliveryDate), s(r.shipMethod, 60), s(r.paymentMethod, 60), r.paymentDays ?? null, d(r.dueDate), s(r.issuedBy, 100), s(r.note),
+            r.status === 'unpaid' ? 'unpaid' : 'paid', r.status === 'unpaid' ? null : (d(r.dueDate) || r.issueDate), n(r.total), key]);
+        let pos = 0;
+        for (const i of r.items || []) await c.query(`insert into invoice_items (invoice_id, pos, name, unit, quantity, price, discount1, discount2, net) values ($1,$2,$3,'kom',$4,$5,$6,$7,$8)`,
+          [ins.rows[0].id, ++pos, s(i.name, 200) || '-', n(i.quantity), n(i.price), n(i.discount1), n(i.discount2), n(i.net)]);
+      });
+      added++;
+    }
+    return { added, skipped };
   }, true);
 }
 

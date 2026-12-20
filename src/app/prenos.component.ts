@@ -101,10 +101,16 @@ export class PrenosComponent {
     const input = ev.target as HTMLInputElement, file = input.files?.[0];
     input.value = '';
     if (!file) return;
-    if (!confirm('Uvesti podatke iz fajla ' + file.name + '? Proizvodi i postavke se ažuriraju, narudžbe se dodaju, a fakture, kupci, dobavljači i recepture na ovom serveru se zamijene onima iz fajla.')) return;
+    if (!confirm('Uvesti podatke iz fajla ' + file.name + '? Ako je to izvoz sa starog servera: proizvodi i postavke se ažuriraju, narudžbe se dodaju, a nove fakture, kupci, dobavljači i recepture se zamijene onima iz fajla. Ako je to fajl sa starim fakturama: one se samo dodaju.')) return;
     this.busy = true; this.error = ''; this.result = ''; this.step = 'Uvoz…';
     try {
       const text = await file.text();
+      // Fajl sa starim fakturama iz Excela ide na poseban uvoz (samo dodaje, ništa ne briše).
+      if (text.slice(0, 200).includes('butteria-stare-fakture')) {
+        const h = await firstValueFrom(this.http.post<any>(urlFor('/api/admin/import-history'), text, { headers: { 'content-type': 'application/json' } }));
+        this.result = `Stare fakture: dodano ${h.added}, preskočeno ${h.skipped} (već postoje).\nOsvježi stranicu (F5) i pogledaj Fakture → Pregled → Po godinama.`;
+        return;
+      }
       const r = await firstValueFrom(this.http.post<any>(urlFor('/api/admin/import'), text, { headers: { 'content-type': 'application/json' } }));
       const f = r.fin || {};
       this.result = `Uvezeno: ${r.products} proizvoda (${r.productsNew} novih), ${r.orders} narudžbi (${r.ordersSkipped} već postoji), ${r.templates} email šablona` +

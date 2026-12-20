@@ -197,6 +197,8 @@ export class FaktureComponent implements OnInit {
   get sumProfit() { return r2(this.sumB2b + this.sumWeb - this.sumCosts); }
   get sumReceivable() { return r2((this.summary?.receivables ?? []).reduce((a, i) => a + i.total, 0)); }
   get sumPayable() { return r2((this.summary?.payables ?? []).reduce((a, p) => a + p.amount, 0)); }
+  get yearMax() { return Math.max(1, ...(this.summary?.years ?? []).map(y => y.b2b + y.web)); }
+  yearGrowth(i:number) { const y = this.summary?.years ?? []; if (i < 1) return null; const a = y[i - 1].b2b + y[i - 1].web, b = y[i].b2b + y[i].web; return a > 0 ? Math.round((b - a) / a * 100) : null; }
   get monthMax() { return Math.max(1, ...(this.summary?.months ?? []).map(m => Math.max(m.b2b + m.web, m.costs))); }
   pct(x:number, max:number) { return Math.max(0, Math.min(100, (x / max) * 100)); }
   monthName(p:string) { const [y, m] = p.split('-'); return ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'][Number(m) - 1] + ' ' + y; }

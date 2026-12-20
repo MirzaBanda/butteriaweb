@@ -12,6 +12,7 @@ export interface Summary {
   categories:{category:string;amount:number;count:number}[];
   topProducts:{name:string;quantity:number;amount:number}[];
   byCustomer:{name:string;count:number;amount:number}[];
+  years?:{year:number;b2b:number;invoices:number;web:number;costs:number}[];
   receivables:Invoice[]; payables:Purchase[];
 }
 
