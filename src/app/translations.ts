@@ -475,7 +475,7 @@ Object.assign(translations, {
   "Pronađite Butteria puter": { "en": "Find Butteria butter" },
   "Puter meljemo tek kad ga naručite, bez stajanja na polici.": { "en": "We grind your butter only once you order it, so it never sits on a shelf." },
   "Puteri (": { "en": "Butters (" },
-  "Puteri od orašastih plodova i sjemenki, polako mljeveni na kamenom mlinu i pravljeni tek kad ih naručite.": { "en": "Nut and seed butters, slowly ground on a stone mill and made only when you order them." },
+  "Puteri od orašastih plodova i sjemenki, polako mljeveni na kamenom mlinu.": { "en": "Nut and seed butters, slowly ground on a stone mill." },
   "Recepti i 4 istaknuta proizvoda na početnoj za sada se mijenjaju u fajlovima recipes.ts i featured.ts.": { "en": "Recipes and the 4 featured products on the home page are edited in recipes.ts and featured.ts for now." },
   "Sačuvaj puter": { "en": "Save butter" },
   "Slika za": { "en": "Image for" },
