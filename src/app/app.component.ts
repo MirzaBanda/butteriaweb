@@ -2,6 +2,7 @@ import { EmailEditorComponent } from './email-editor.component';
 import { FaktureComponent } from './fakture.component';
 import { ProizvodnjaComponent } from './proizvodnja.component';
 import { NarudzbeRadnjiComponent } from './narudzbe-radnji.component';
+import { PrenosComponent } from './prenos.component';
 import { defaultAllergens, defaultIngredients, TRACES } from './ingredients';
 import { translations } from './translations';
 import { REVIEWS } from './reviews';
@@ -48,7 +49,7 @@ const blankSize = (enabled:boolean):SizeDraft => ({enabled,wasActive:false,id:nu
 const blankProduct = () => ({name:'',description:'',ingredients:'',allergens:'',isActive:true,sizes:{s200:blankSize(true),s650:blankSize(true)} as Record<SizeKey,SizeDraft>});
 const blankSettings = () => ({shopName:'Butteria',shopEmail:'',shippingPrice:null as number|null,freeShippingFrom:null as number|null,minimumOrderAmount:0,deliveryDaysMin:5,deliveryDaysMax:7,isActive:false,shippingPriceHeavy:null as number|null,heavyFromKg:10 as number|null});
 
-@Component({selector:'app-root',standalone:true,imports:[CommonModule,FormsModule,EmailEditorComponent,FaktureComponent,ProizvodnjaComponent,NarudzbeRadnjiComponent],templateUrl:'./app.component.html'})
+@Component({selector:'app-root',standalone:true,imports:[CommonModule,FormsModule,EmailEditorComponent,FaktureComponent,ProizvodnjaComponent,NarudzbeRadnjiComponent,PrenosComponent],templateUrl:'./app.component.html'})
 export class AppComponent implements OnInit, OnDestroy {
   readonly reviews = REVIEWS;
   readonly recipes = RECIPES;

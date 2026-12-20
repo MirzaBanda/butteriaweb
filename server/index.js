@@ -18,6 +18,7 @@ const { migrate } = require('./schema');
 const email = require('./email');
 const { migrateFin, registerFin } = require('./fin');
 const { migrateProd, registerProd } = require('./proizvodnja');
+const { migrateUvoz, registerUvoz } = require('./uvoz');
 
 const PORT = Number(process.env.PORT || 10000);
 const WEB_ROOT = path.resolve(process.env.WEB_ROOT || path.join(__dirname, '..', 'dist', 'butteria-web', 'browser'));
@@ -363,6 +364,8 @@ route('GET', '/api/images/([0-9a-f-]{36})', async (req, [id], url, res) => {
 registerFin(route, { json, bad, HttpError, str, num, uploadedFile, getSettings });
 /* Proizvodnja: narudžbe radnji (server/proizvodnja.js). */
 registerProd(route, { json, bad, HttpError, str });
+/* Jednokratni uvoz podataka sa starog servera (server/uvoz.js). */
+registerUvoz(route, { readBody, bad, getSettings });
 
 /* ---------- stranica (statički fajlovi) ---------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json',
@@ -414,5 +417,6 @@ const server = http.createServer(async (req, res) => {
   await migrate();
   await migrateFin();
   await migrateProd();
+  await migrateUvoz();
   server.listen(PORT, () => console.log('Butteria server radi na portu ' + PORT));
 })().catch(e => { console.error(e); process.exit(1); });
