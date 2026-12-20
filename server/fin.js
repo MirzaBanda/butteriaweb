@@ -150,6 +150,11 @@ const SEED_PRICES = [
   ['Badem + bijela čokolada 200 g', 11], ['Badem + cimet + vanilija 200 g', 11]
 ];
 
+/* Kupac upisan imenom i prezimenom je fizičko lice; naziv s oznakom firme ili radnje je radnja.
+   Kupac odabran iz baze kupaca (customer_id) je uvijek radnja. */
+const FIRM_RE = /d\.?\s?o\.?\s?o|\bvl\.|s\.p\.|\btr\b|\bt\.r\.|caff|cafe|kafi|restoran|market|shop|\bur\b|\bu\.r\.|studio|podru|lab|pharm|magaza|halva|sweets|kashana|kasahana|kašahana|almond|zrno|delicije|alpo|tajm|t\.a\.j\.m|menprom|intermezzo|corner|bistro|pekar|apoteka|slatk|fabrika|centar|hotel|bazar|commerce|"|“|„|”/i;
+const isFirm = (name, customerId) => customerId !== null && customerId !== undefined ? true : FIRM_RE.test(name || '');
+
 const CATEGORIES = ['Sirovine', 'Ambalaža', 'Etikete i štampa', 'Dostava i pošta', 'Režije', 'Oprema', 'Marketing', 'Takse i porezi', 'Ostalo'];
 const INVOICE_STATUSES = ['unpaid', 'paid', 'cancelled'];
 
@@ -571,6 +576,15 @@ function registerFin(route, h) {
         union all
         select extract(year from issue_date)::int, 0, 0, 0, sum(amount) from purchases group by 1)
       select year, sum(b2b) as b2b, sum(n)::int as n, sum(web) as web, sum(costs) as costs from y group by year order by year`);
+    // Fakture po godini razdvojene na radnje i fizička lica (po nazivu kupca).
+    const byBuyer = await query(`select extract(year from issue_date)::int as year, buyer_name, (max(customer_id) is not null) as linked, sum(total) as amount, count(*)::int as n
+      from invoices where status <> 'cancelled' group by 1, 2`);
+    const split = {};
+    for (const r of byBuyer.rows) {
+      const y = (split[r.year] = split[r.year] || { firms: 0, firmInv: 0, people: 0, peopleInv: 0, firmNames: new Set(), peopleNames: new Set() });
+      if (isFirm(r.buyer_name, r.linked ? 1 : null)) { y.firms += num(r.amount); y.firmInv += Number(r.n); y.firmNames.add(r.buyer_name.toLowerCase().replace(/\W/g, '')); }
+      else { y.people += num(r.amount); y.peopleInv += Number(r.n); y.peopleNames.add(r.buyer_name.toLowerCase().replace(/\W/g, '')); }
+    }
     const receivables = await query(`select ${INV_COLS} from invoices where status = 'unpaid' order by coalesce(due_date, issue_date), seq`);
     const payables = await query(`select ${PUR_COLS} from purchases where status = 'unpaid' order by coalesce(due_date, issue_date), id`);
     return {
@@ -578,7 +592,10 @@ function registerFin(route, h) {
       categories: cats.rows.map(r => ({ category: r.category, amount: num(r.amount), count: Number(r.n) })),
       topProducts: top.rows.map(r => ({ name: r.name, quantity: num(r.quantity), amount: num(r.amount) })),
       byCustomer: byCustomer.rows.map(r => ({ name: r.name, count: Number(r.n), amount: num(r.amount) })),
-      years: years.rows.map(r => ({ year: Number(r.year), b2b: num(r.b2b), invoices: Number(r.n), web: num(r.web), costs: num(r.costs) })),
+      years: years.rows.map(r => { const sp = split[Number(r.year)] || { firms: 0, firmInv: 0, people: 0, peopleInv: 0, firmNames: new Set(), peopleNames: new Set() };
+        return { year: Number(r.year), b2b: num(r.b2b), invoices: Number(r.n), web: num(r.web), costs: num(r.costs),
+          firms: Math.round(sp.firms * 100) / 100, firmInvoices: sp.firmInv, firmCount: sp.firmNames.size,
+          people: Math.round(sp.people * 100) / 100, peopleInvoices: sp.peopleInv, peopleCount: sp.peopleNames.size }; }),
       receivables: receivables.rows.map(r => invoiceOut(r)),
       payables: payables.rows.map(purchaseOut)
     };
