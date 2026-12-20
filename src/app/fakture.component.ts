@@ -155,7 +155,7 @@ export class FaktureComponent implements OnInit {
       const orders = await firstValueFrom(this.api.get<{status:string;createdAtUtc:string;total:number;shippingPrice?:number}[]>('/api/admin/shop/orders'));
       const web = new Map<string, number>();
       for (const o of orders) {
-        if (o.status !== 'Completed') continue;
+        if (o.status === 'Cancelled') continue;
         const day = new Date(o.createdAtUtc).toLocaleDateString('sv-SE', { timeZone: 'Europe/Sarajevo' });
         if (day < this.from || day > this.to) continue;
         const k = day.slice(0, 7);

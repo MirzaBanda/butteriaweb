@@ -23,16 +23,16 @@
 <section class="panel fk-np" *ngIf="sub==='pregled' && summary as s">
   <div class="fk-cards">
     <div class="fk-card"><small>Prodaja radnjama</small><b>{{km(sumB2b)}} KM</b></div>
-    <div class="fk-card"><small>Web prodaja (završene)</small><b>{{km(sumWeb)}} KM</b></div>
+    <div class="fk-card"><small>Web shop – fizička lica</small><b>{{km(sumWeb)}} KM</b></div>
     <div class="fk-card"><small>Troškovi (ulazne)</small><b>{{km(sumCosts)}} KM</b></div>
     <div class="fk-card" [class.pos]="sumProfit>=0" [class.neg]="sumProfit<0"><small>Razlika</small><b>{{km(sumProfit)}} KM</b></div>
     <div class="fk-card"><small>Radnje nam duguju</small><b>{{km(sumReceivable)}} KM</b></div>
     <div class="fk-card"><small>Mi dugujemo</small><b>{{km(sumPayable)}} KM</b></div>
   </div>
 
-  <h3>Po godinama <small class="muted">(sve godine, bez obzira na izabrani period; fizičko lice = kupac upisan imenom i prezimenom, web shop = završene narudžbe sa stranice)</small></h3>
+  <h3>Po godinama <small class="muted">(sve godine, bez obzira na izabrani period; fizičko lice = kupac upisan imenom i prezimenom, web shop = narudžbe sa stranice osim otkazanih (od decembra 2026.))</small></h3>
   <div class="fk-wrap" *ngIf="s.years?.length"><table>
-    <thead><tr><th>Godina</th><th class="n">Radnje (KM)</th><th class="n">Radnji / faktura</th><th class="n">Fizička lica (KM)</th><th class="n">Osoba / faktura</th><th class="n">Web shop (KM)</th><th class="n">Ukupno prodaja</th><th class="n">Rast</th><th class="n">Troškovi</th><th style="width:20%"></th></tr></thead>
+    <thead><tr><th>Godina</th><th class="n">Radnje (KM)</th><th class="n">Radnji / faktura</th><th class="n">Fizička lica – fakture (KM)</th><th class="n">Osoba / faktura</th><th class="n">Fizička lica – web shop (KM)</th><th class="n">Ukupno prodaja</th><th class="n">Rast</th><th class="n">Troškovi</th><th style="width:20%"></th></tr></thead>
     <tbody><tr *ngFor="let y of s.years; let i = index">
       <td><b>{{y.year}}</b></td><td class="n">{{km(y.firms)}}</td><td class="n">{{y.firmCount ?? 0}} / {{y.firmInvoices ?? 0}}</td><td class="n">{{km(y.people)}}</td><td class="n">{{y.peopleCount ?? 0}} / {{y.peopleInvoices ?? 0}}</td><td class="n">{{km(y.web)}}</td><td class="n"><b>{{km(y.b2b+y.web)}}</b></td>
       <td class="n" [class.late-text]="(yearGrowth(i) ?? 0) < 0">{{yearGrowth(i) === null ? '–' : ((yearGrowth(i)! > 0 ? '+' : '') + yearGrowth(i) + ' %')}}</td>
@@ -163,7 +163,7 @@
   </section>
 
   <!-- spisak -->
-  <section class="panel fk-np" *ngIf="!draft">
+  <section class="panel fk-np" *ngIf="!draft && !printInvoice">
     <div class="fk-row" style="justify-content:space-between">
       <h2 style="margin:0">Prodajne fakture</h2>
       <button type="button" class="fk-btn" (click)="newInvoice()">+ Nova faktura</button>

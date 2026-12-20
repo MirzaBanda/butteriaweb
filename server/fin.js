@@ -560,7 +560,7 @@ function registerFin(route, h) {
           where status <> 'cancelled' and issue_date between $1::date and $2::date group by 1
         union all
         select to_char(created_at at time zone 'Europe/Sarajevo', 'YYYY-MM'), 0, sum(subtotal), 0 from orders
-          where status = 'Completed' and (created_at at time zone 'Europe/Sarajevo')::date between $1::date and $2::date group by 1
+          where status <> 'Cancelled' and (created_at at time zone 'Europe/Sarajevo')::date between $1::date and $2::date group by 1
         union all
         select to_char(issue_date, 'YYYY-MM'), 0, 0, sum(amount) from purchases where issue_date between $1::date and $2::date group by 1)
       select period, sum(b2b) as b2b, sum(web) as web, sum(costs) as costs from m group by period order by period`, [from, to]);
@@ -572,7 +572,7 @@ function registerFin(route, h) {
     const years = await query(`with y as (
         select extract(year from issue_date)::int as year, sum(total) as b2b, count(*)::int as n, 0::numeric as web, 0::numeric as costs from invoices where status <> 'cancelled' group by 1
         union all
-        select extract(year from (created_at at time zone 'Europe/Sarajevo'))::int, 0, 0, sum(subtotal), 0 from orders where status = 'Completed' group by 1
+        select extract(year from (created_at at time zone 'Europe/Sarajevo'))::int, 0, 0, sum(subtotal), 0 from orders where status <> 'Cancelled' group by 1
         union all
         select extract(year from issue_date)::int, 0, 0, 0, sum(amount) from purchases group by 1)
       select year, sum(b2b) as b2b, sum(n)::int as n, sum(web) as web, sum(costs) as costs from y group by year order by year`);
