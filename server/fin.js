@@ -585,6 +585,16 @@ function registerFin(route, h) {
       if (isFirm(r.buyer_name, r.linked ? 1 : null)) { y.firms += num(r.amount); y.firmInv += Number(r.n); y.firmNames.add(r.buyer_name.toLowerCase().replace(/\W/g, '')); }
       else { y.people += num(r.amount); y.peopleInv += Number(r.n); y.peopleNames.add(r.buyer_name.toLowerCase().replace(/\W/g, '')); }
     }
+    // Isto razdvajanje za odabrani period (kartice na vrhu).
+    const pb = await query(`select buyer_name, (max(customer_id) is not null) as linked, sum(total) as amount, count(*)::int as n
+      from invoices where status <> 'cancelled' and issue_date between $1::date and $2::date group by 1`, [from, to]);
+    const period = { firms: 0, firmInvoices: 0, firmCount: 0, people: 0, peopleInvoices: 0, peopleCount: 0 };
+    { const fn = new Set(), pn = new Set();
+      for (const r of pb.rows) { const k = r.buyer_name.toLowerCase().replace(/\W/g, '');
+        if (isFirm(r.buyer_name, r.linked ? 1 : null)) { period.firms += num(r.amount); period.firmInvoices += Number(r.n); fn.add(k); }
+        else { period.people += num(r.amount); period.peopleInvoices += Number(r.n); pn.add(k); } }
+      period.firms = Math.round(period.firms * 100) / 100; period.people = Math.round(period.people * 100) / 100;
+      period.firmCount = fn.size; period.peopleCount = pn.size; }
     const receivables = await query(`select ${INV_COLS} from invoices where status = 'unpaid' order by coalesce(due_date, issue_date), seq`);
     const payables = await query(`select ${PUR_COLS} from purchases where status = 'unpaid' order by coalesce(due_date, issue_date), id`);
     return {
@@ -596,6 +606,7 @@ function registerFin(route, h) {
         return { year: Number(r.year), b2b: num(r.b2b), invoices: Number(r.n), web: num(r.web), costs: num(r.costs),
           firms: Math.round(sp.firms * 100) / 100, firmInvoices: sp.firmInv, firmCount: sp.firmNames.size,
           people: Math.round(sp.people * 100) / 100, peopleInvoices: sp.peopleInv, peopleCount: sp.peopleNames.size }; }),
+      period,
       receivables: receivables.rows.map(r => invoiceOut(r)),
       payables: payables.rows.map(purchaseOut)
     };

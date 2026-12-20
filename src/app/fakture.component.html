@@ -22,8 +22,9 @@
 <!-- =================== PREGLED =================== -->
 <section class="panel fk-np" *ngIf="sub==='pregled' && summary as s">
   <div class="fk-cards">
-    <div class="fk-card"><small>Prodaja radnjama</small><b>{{km(sumB2b)}} KM</b></div>
-    <div class="fk-card"><small>Web shop – fizička lica</small><b>{{km(sumWeb)}} KM</b></div>
+    <div class="fk-card"><small>Radnje (fakture)</small><b>{{km(perFirms)}} KM</b><span class="fk-sub" *ngIf="summary?.period as p">{{p.firmCount}} radnji · {{p.firmInvoices}} faktura</span></div>
+    <div class="fk-card"><small>Fizička lica ukupno</small><b>{{km(perPeople)}} KM</b><span class="fk-sub">fakture {{km(perPeopleInv)}} + web shop {{km(sumWeb)}}</span></div>
+    <div class="fk-card"><small>Fizička lica – web shop</small><b>{{km(sumWeb)}} KM</b><span class="fk-sub">narudžbe sa stranice, bez otkazanih</span></div>
     <div class="fk-card"><small>Troškovi (ulazne)</small><b>{{km(sumCosts)}} KM</b></div>
     <div class="fk-card" [class.pos]="sumProfit>=0" [class.neg]="sumProfit<0"><small>Razlika</small><b>{{km(sumProfit)}} KM</b></div>
     <div class="fk-card"><small>Radnje nam duguju</small><b>{{km(sumReceivable)}} KM</b></div>

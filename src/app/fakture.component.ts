@@ -54,6 +54,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .fk-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
 .fk-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .fk-card small{display:block;color:var(--muted,#7a6a5c);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.fk-sub{display:block;margin-top:4px;color:var(--muted,#7a6a5c);font-size:.78rem}
 .fk-card b{display:block;font-size:1.45rem;margin-top:4px}
 .fk-card.pos b{color:#1f6b3a}.fk-card.neg b{color:#a02424}
 .fk-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
@@ -191,6 +192,9 @@ export class FaktureComponent implements OnInit {
   get invoicesUnpaid() { return r2(this.filteredInvoices.filter(i => i.status === 'unpaid').reduce((a, i) => a + i.total, 0)); }
   get purchasesTotal() { return r2(this.purchases.reduce((a, p) => a + p.amount, 0)); }
   get purchasesUnpaid() { return r2(this.purchases.filter(p => p.status === 'unpaid').reduce((a, p) => a + p.amount, 0)); }
+  get perFirms() { return this.summary?.period ? this.summary.period.firms : this.sumB2b; }
+  get perPeopleInv() { return this.summary?.period?.people ?? 0; }
+  get perPeople() { return r2(this.perPeopleInv + this.sumWeb); }
   get sumB2b() { return r2((this.summary?.months ?? []).reduce((a, m) => a + m.b2b, 0)); }
   get sumWeb() { return r2((this.summary?.months ?? []).reduce((a, m) => a + m.web, 0)); }
   get sumCosts() { return r2((this.summary?.months ?? []).reduce((a, m) => a + m.costs, 0)); }
