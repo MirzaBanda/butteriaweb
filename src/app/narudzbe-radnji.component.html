@@ -18,7 +18,7 @@
         </select>
       </label>
       <label>Naziv<input [(ngModel)]="d.customerName" maxlength="200"></label>
-      <label>Rok isporuke<input type="date" [(ngModel)]="d.dueDate"></label>
+      <label>Rok isporuke<app-datum [(ngModel)]="d.dueDate"></app-datum></label>
     </div>
     <table class="pr-items">
       <thead><tr><th>Puter</th><th class="n">Komada</th><th></th></tr></thead>

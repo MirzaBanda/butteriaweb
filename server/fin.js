@@ -499,15 +499,25 @@ function registerFin(route, h) {
     const { rows } = await query(`select ${PUR_COLS} from purchases where issue_date between $1::date and $2::date order by issue_date desc, id desc`, [from, to]);
     return rows.map(purchaseOut);
   }, true);
+  /** Ulazna faktura s ručno upisanim dobavljačem: nađi ga u bazi po nazivu ili ga dodaj. */
+  async function ensureSupplier(v) {
+    if (v.supplierId || !v.supplierName || !v.supplierName.trim()) return v;
+    const key = v.supplierName.trim();
+    const norm = 'lower(regexp_replace(name, \'[^[:alnum:]]\', \'\', \'g\'))';
+    const found = await query(`select id from suppliers where ${norm} = lower(regexp_replace($1, '[^[:alnum:]]', '', 'g')) order by is_active desc, id limit 1`, [key]);
+    if (found.rows[0]) return { ...v, supplierId: Number(found.rows[0].id) };
+    const ins = await query(`insert into suppliers (name, category) values ($1, $2) returning id`, [key, v.category || '']);
+    return { ...v, supplierId: Number(ins.rows[0].id) };
+  }
   route('POST', FIN + '/purchases', async req => {
-    const v = purchaseIn(await json(req));
+    const v = await ensureSupplier(purchaseIn(await json(req)));
     const { rows } = await query(`insert into purchases (supplier_id, supplier_name, number, issue_date, due_date, amount, category, description, payment_method, status, paid_date)
       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning id`,
       [v.supplierId, v.supplierName, v.number, v.issueDate, v.dueDate, v.amount, v.category, v.description, v.paymentMethod, v.status, v.paidDate]);
     return loadPurchase(Number(rows[0].id));
   }, true);
   route('PUT', FIN + '/purchases/(\\d+)', async (req, [idText]) => {
-    const id = idOf(idText), v = purchaseIn(await json(req));
+    const id = idOf(idText), v = await ensureSupplier(purchaseIn(await json(req)));
     const { rowCount } = await query(`update purchases set supplier_id=$2, supplier_name=$3, number=$4, issue_date=$5, due_date=$6, amount=$7, category=$8, description=$9,
       payment_method=$10, status=$11, paid_date=$12 where id=$1 returning id`,
       [id, v.supplierId, v.supplierName, v.number, v.issueDate, v.dueDate, v.amount, v.category, v.description, v.paymentMethod, v.status, v.paidDate]);

@@ -1,4 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { DatumComponent } from './datum.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -11,7 +12,7 @@ interface StoreDraft { id:number|null; customerId:number|null; customerName:stri
 
 /** Narudžbe radnji (tab Narudžbe). Otvorene narudžbe ulaze u plan u tabu Proizvodnja. */
 @Component({
-  selector: 'app-narudzbe-radnji', standalone: true, imports: [CommonModule, FormsModule],
+  selector: 'app-narudzbe-radnji', standalone: true, imports: [CommonModule, FormsModule, DatumComponent],
   templateUrl: './narudzbe-radnji.component.html',
   styles: [`
 :host{display:block;margin-top:18px}

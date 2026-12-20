@@ -13,8 +13,8 @@
   <p class="muted" *ngIf="busy">Učitavanje…</p>
 
   <div class="fk-row" *ngIf="sub==='pregled' || (sub==='prodajne' && !draft) || (sub==='ulazne' && !purchaseDraft)">
-    <label>Od<input type="date" [(ngModel)]="from"></label>
-    <label>Do<input type="date" [(ngModel)]="to"></label>
+    <label>Od<app-datum [(ngModel)]="from"></app-datum></label>
+    <label>Do<app-datum [(ngModel)]="to"></app-datum></label>
     <button type="button" class="fk-btn sec" (click)="reload()" [disabled]="busy">Prikaži</button>
   </div>
 </div>
@@ -117,13 +117,13 @@
     </div>
     <div class="fk-grid">
       <label>Redni broj fakture<input type="number" min="1" [(ngModel)]="d.seq"></label>
-      <label>Datum dokumenta<input type="date" [(ngModel)]="d.issueDate" (ngModelChange)="recalcDue()"></label>
-      <label>Datum isporuke<input type="date" [(ngModel)]="d.deliveryDate"></label>
+      <label>Datum dokumenta<app-datum [(ngModel)]="d.issueDate" (ngModelChange)="recalcDue()"></app-datum></label>
+      <label>Datum isporuke<app-datum [(ngModel)]="d.deliveryDate"></app-datum></label>
       <label>Način slanja<select [(ngModel)]="d.shipMethod"><option *ngFor="let m of shipMethods" [ngValue]="m">{{m}}</option></select></label>
-      <label>Datum slanja<input type="date" [(ngModel)]="d.shipDate"></label>
+      <label>Datum slanja<app-datum [(ngModel)]="d.shipDate"></app-datum></label>
       <label>Način plaćanja<select [(ngModel)]="d.paymentMethod"><option *ngFor="let m of payMethods" [ngValue]="m">{{m}}</option></select></label>
       <label>Dana odgode plaćanja<input type="number" min="0" max="365" [(ngModel)]="d.paymentDays" (ngModelChange)="recalcDue()"></label>
-      <label>Datum plaćanja (rok)<input type="date" [(ngModel)]="d.dueDate"></label>
+      <label>Datum plaćanja (rok)<app-datum [(ngModel)]="d.dueDate"></app-datum></label>
       <label>Uslovi isporuke<input [(ngModel)]="d.deliveryTerms" maxlength="200"></label>
       <label>Mjesto izdavanja<input [(ngModel)]="d.place" maxlength="100"></label>
       <label>Obradio/la<input [(ngModel)]="d.issuedBy" maxlength="100"></label>
@@ -274,21 +274,25 @@
   <section class="panel fk-np" *ngIf="purchaseDraft as d">
     <h2>{{d.id ? 'Izmjena ulazne fakture' : 'Nova ulazna faktura'}}</h2>
     <div class="fk-grid">
-      <label class="wide">Dobavljač (iz baze)
-        <select [ngModel]="d.supplierId" (ngModelChange)="pickSupplier($event)">
-          <option [ngValue]="null">— upiši ručno —</option>
-          <option *ngFor="let s of activeSuppliers" [ngValue]="s.id">{{s.name}}</option>
-        </select>
+      <label class="wide fk-ac">Dobavljač
+        <input [(ngModel)]="d.supplierName" (ngModelChange)="supplierTyped()" (focus)="acOpen=true" (blur)="acOpen=false" (keydown)="acKey($event)"
+          maxlength="200" autocomplete="off" placeholder="Počnite kucati naziv, npr. penny" role="combobox" [attr.aria-expanded]="acOpen && supplierMatches.length>0">
+        <ul class="fk-ac-list" *ngIf="acOpen && supplierMatches.length" role="listbox">
+          <li *ngFor="let s of supplierMatches; let i=index" role="option" [attr.aria-selected]="i===acIndex">
+            <button type="button" tabindex="-1" [class.on]="i===acIndex" (mousedown)="$event.preventDefault(); chooseSupplier(s)">{{s.name}}<small *ngIf="s.city"> · {{s.city}}</small></button>
+          </li>
+        </ul>
+        <small class="fk-ac-hint" *ngIf="d.supplierId">✓ Dobavljač iz baze</small>
+        <small class="fk-ac-hint new" *ngIf="!d.supplierId && d.supplierName.trim().length>1">Novi dobavljač – sačuvat će se u bazu dobavljača zajedno s fakturom.</small>
       </label>
-      <label>Naziv dobavljača<input [(ngModel)]="d.supplierName" maxlength="200"></label>
       <label>Broj fakture<input [(ngModel)]="d.number" maxlength="60"></label>
-      <label>Datum fakture<input type="date" [(ngModel)]="d.issueDate"></label>
-      <label>Rok plaćanja<input type="date" [(ngModel)]="d.dueDate"></label>
+      <label>Datum fakture<app-datum [(ngModel)]="d.issueDate"></app-datum></label>
+      <label>Rok plaćanja<app-datum [(ngModel)]="d.dueDate"></app-datum></label>
       <label>Iznos (KM)<input type="number" min="0" step="0.01" [(ngModel)]="d.amount"></label>
       <label>Vrsta troška<select [(ngModel)]="d.category"><option *ngFor="let c of categories" [ngValue]="c">{{c}}</option></select></label>
       <label>Način plaćanja<select [(ngModel)]="d.paymentMethod"><option *ngFor="let m of payMethods" [ngValue]="m">{{m}}</option></select></label>
       <label>Status<select [(ngModel)]="d.status"><option ngValue="unpaid">Neplaćeno</option><option ngValue="paid">Plaćeno</option></select></label>
-      <label *ngIf="d.status==='paid'">Datum plaćanja<input type="date" [(ngModel)]="d.paidDate"></label>
+      <label *ngIf="d.status==='paid'">Datum plaćanja<app-datum [(ngModel)]="d.paidDate"></app-datum></label>
       <label class="wide">Opis (šta je kupljeno)<textarea [(ngModel)]="d.description" maxlength="2000" placeholder="npr. kikiriki 40 kg, tegle 200 g × 500"></textarea></label>
       <label class="wide">Prilog: slika ili PDF fakture (nije obavezno, do 5 MB)<input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" (change)="selectFile($event)"></label>
     </div>

@@ -1,4 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { DatumComponent } from './datum.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -22,7 +23,7 @@ const blankSupplier = ():Supplier => ({ id: 0, name: '', address: '', city: '', 
 const blankPurchase = ():PurchaseDraft => ({ id: null, supplierId: null, supplierName: '', number: '', issueDate: today(), dueDate: '', amount: null, category: 'Sirovine', description: '', paymentMethod: 'Žiralno', status: 'unpaid', paidDate: '' });
 
 @Component({
-  selector: 'app-fakture', standalone: true, imports: [CommonModule, FormsModule],
+  selector: 'app-fakture', standalone: true, imports: [CommonModule, FormsModule, DatumComponent],
   templateUrl: './fakture.component.html',
   styles: [`
 :host{display:block;margin-top:18px}
@@ -67,6 +68,12 @@ h3{margin:18px 0 10px;font-size:1.2rem}
 .disc{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px}
 .disc label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem}
 .disc input{width:80px}
+.fk-ac{position:relative}
+.fk-ac-list{position:absolute;left:0;right:0;top:100%;z-index:20;margin:4px 0 0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(53,38,28,.14);max-height:280px;overflow:auto}
+.fk-ac-list button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:8px;font-weight:600;color:var(--ink);cursor:pointer}
+.fk-ac-list button.on,.fk-ac-list button:hover{background:#f3ece3}
+.fk-ac-list small{font-weight:400;color:var(--muted,#7a6a5c)}
+.fk-ac-hint{font-weight:600;color:#2f6b3a}.fk-ac-hint.new{color:#84461f}
 /* ---------- faktura (A4) ---------- */
 .inv{background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;line-height:1.35;max-width:800px;margin:16px auto;padding:34px 38px;border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.06)}
 .inv .iss{text-align:center;margin-bottom:22px}
@@ -354,6 +361,30 @@ export class FaktureComponent implements OnInit {
       category: p.category, description: p.description, paymentMethod: p.paymentMethod, status: p.status, paidDate: p.paidDate ?? '' } : blankPurchase();
     window.scrollTo({ top: 0 });
   }
+  /* ---------- dobavljač: pretraga dok se kuca (bilo gdje u nazivu) ---------- */
+  acOpen = false; acIndex = 0;
+  private norm(x:string) { return x.toLowerCase().replace(/đ/g, 'dj').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''); }
+  get supplierMatches():Supplier[] {
+    const d = this.purchaseDraft; if (!d) return [];
+    const q = this.norm(d.supplierName || '');
+    const list = this.activeSuppliers.filter(s => !q || this.norm(s.name).includes(q));
+    if (d.supplierId && list.length === 1 && list[0].id === d.supplierId) return [];
+    return list.slice(0, 8);
+  }
+  supplierTyped() {
+    const d = this.purchaseDraft; if (!d) return;
+    const exact = this.activeSuppliers.find(s => this.norm(s.name) === this.norm(d.supplierName || ''));
+    d.supplierId = exact ? exact.id : null;
+    this.acOpen = true; this.acIndex = 0;
+  }
+  chooseSupplier(s:Supplier) { this.pickSupplier(s.id); this.acOpen = false; }
+  acKey(e:KeyboardEvent) {
+    const list = this.supplierMatches;
+    if (e.key === 'ArrowDown') { e.preventDefault(); this.acOpen = true; this.acIndex = Math.min(this.acIndex + 1, list.length - 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); this.acIndex = Math.max(this.acIndex - 1, 0); }
+    else if (e.key === 'Enter' && this.acOpen && list[this.acIndex]) { e.preventDefault(); this.chooseSupplier(list[this.acIndex]); }
+    else if (e.key === 'Escape') this.acOpen = false;
+  }
   pickSupplier(id:number|null) {
     const d = this.purchaseDraft; if (!d) return;
     d.supplierId = id;
@@ -370,6 +401,7 @@ export class FaktureComponent implements OnInit {
     await this.run(async () => {
       const body = { ...d, dueDate: d.dueDate || null, paidDate: d.paidDate || null };
       const p = await firstValueFrom(d.id ? this.api.put<Purchase>(FIN + '/purchases/' + d.id, body) : this.api.post<Purchase>(FIN + '/purchases', body));
+      if (!d.supplierId) this.suppliers = await this.get<Supplier[]>('/suppliers');
       if (this.purchaseFile) {
         const form = new FormData(); form.append('file', this.purchaseFile);
         await firstValueFrom(this.http.post<Purchase>(urlFor(FIN + '/purchases/' + p.id + '/file'), form, { headers: { 'x-file-name': encodeURIComponent(this.purchaseFile.name) } }));
