@@ -688,3 +688,8 @@ h3{letter-spacing:-.015em}
 .bt-why-card{background:#2a1b12;border-color:#2a1b12;box-shadow:0 12px 28px rgba(42,27,18,.18)}
 /* "Najčešće u korpi" poravnato s ostalim naslovima (kartice ispod ostaju šire) */
 @media(min-width:1100px){.bt-sec-wide .bt-sec-head{max-width:1132px;margin-left:auto;margin-right:auto}}
+
+/* Sva glavna dugmad u istoj smeđoj boji kao "Idi u shop" */
+.button.btn-light,.bt-store-online .button,.bt-faq-call{background:var(--brand,#84461f);color:#fff;border-color:var(--brand,#84461f)}
+.button.btn-light:not(:disabled):hover,.bt-store-online .button:hover,.bt-faq-call:hover{background:#6a3615;border-color:#6a3615;color:#fff}
+.bt-store-online{background:#2a1b12}
