@@ -16,6 +16,7 @@ const crypto = require('node:crypto');
 const { query, tx } = require('./db');
 const { migrate } = require('./schema');
 const email = require('./email');
+const { rejectReason } = require('./filter');
 const { migrateFin, registerFin } = require('./fin');
 const { migrateProd, registerProd } = require('./proizvodnja');
 const { migrateUvoz, registerUvoz } = require('./uvoz');
@@ -251,7 +252,9 @@ route('POST', PUB + '/reviews', async req => {
   const product = str(b.product, 80), text = str(b.text, 220), name = str(b.name, 60), about = str(b.about, 40) || '';
   if (!product || !text || !name) throw bad('Popunite puter, komentar i ime.');
   if (b.consent !== true) throw bad('Potrebna je saglasnost za objavu.');
-  await query(`insert into site_reviews (product, text, name, about) values ($1, $2, $3, $4)`, [product, text, name, about]);
+  const blocked = rejectReason(text, name, about);
+  await query(`insert into site_reviews (product, text, name, about, blocked) values ($1, $2, $3, $4, $5)`, [product, text, name, about, blocked]);
+  if (blocked) return { ok: true }; // psovke, uvrede ili linkovi: sačuvano, ali ne ide na email (kupac ne vidi razliku)
   const s = await getSettings();
   const p = name.trim().split(/\s+/), short = p.length > 1 ? `${p[0]} ${p[p.length - 1].charAt(0).toUpperCase()}.` : p[0];
   const body = ['Novi komentar sa butteria.ba', '', `Puter: ${product}`, `Komentar: ${text}`, '', `Ime i prezime: ${name} (na stranici: ${short})`, `O sebi: ${about || '-'}`, '', 'Kupac se slaže da se komentar objavi na stranici sa skraćenim imenom.'].join('\n');
