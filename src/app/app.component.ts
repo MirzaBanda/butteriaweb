@@ -1,4 +1,5 @@
 import { EmailEditorComponent } from './email-editor.component';
+import { KomentariComponent } from './komentari.component';
 import { DatumComponent } from './datum.component';
 import { FaktureComponent } from './fakture.component';
 import { ProizvodnjaComponent } from './proizvodnja.component';
@@ -6,7 +7,7 @@ import { NarudzbeRadnjiComponent } from './narudzbe-radnji.component';
 import { PrenosComponent } from './prenos.component';
 import { defaultAllergens, defaultIngredients, TRACES } from './ingredients';
 import { translations } from './translations';
-import { REVIEWS } from './reviews';
+import { REVIEWS, Review } from './reviews';
 import { RECIPES, RECIPE_HERO_IMAGE, LocalText } from './recipes';
 import { FEATURED_PRODUCTS } from './featured';
 import { LOCATIONS, PICKUP } from './locations';
@@ -49,9 +50,10 @@ const blankSize = (enabled:boolean):SizeDraft => ({enabled,wasActive:false,id:nu
 const blankProduct = () => ({name:'',description:'',ingredients:'',allergens:'',isActive:true,sizes:{s200:blankSize(true),s650:blankSize(true)} as Record<SizeKey,SizeDraft>});
 const blankSettings = () => ({shopName:'Butteria',shopEmail:'',shippingPrice:null as number|null,freeShippingFrom:null as number|null,minimumOrderAmount:0,deliveryDaysMin:5,deliveryDaysMax:7,isActive:false,shippingPriceHeavy:null as number|null,heavyFromKg:10 as number|null});
 
-@Component({selector:'app-root',standalone:true,imports:[CommonModule,FormsModule,DatumComponent,EmailEditorComponent,FaktureComponent,ProizvodnjaComponent,NarudzbeRadnjiComponent,PrenosComponent],templateUrl:'./app.component.html'})
+@Component({selector:'app-root',standalone:true,imports:[CommonModule,FormsModule,DatumComponent,KomentariComponent,EmailEditorComponent,FaktureComponent,ProizvodnjaComponent,NarudzbeRadnjiComponent,PrenosComponent],templateUrl:'./app.component.html'})
 export class AppComponent implements OnInit, OnDestroy {
-  readonly reviews = REVIEWS;
+  /** Objavljeni komentari iz admina idu prvi, zatim stalni iz reviews.ts. */
+  reviews:Review[] = REVIEWS;
   readonly recipes = RECIPES;
   readonly story = STORY; readonly storyTitle = STORY_TITLE; readonly storyLead = STORY_LEAD; readonly storyOutro = STORY_OUTRO; readonly storyThanks = STORY_THANKS;
   readonly recipeHeroImage = RECIPE_HERO_IMAGE;
@@ -94,7 +96,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private api=inject(ApiService);
   private readonly base='/api/public/butteria/shop';
-  mode:'store'|'admin'='store'; tab:'products'|'orders'|'settings'|'reports'|'fakture'|'proizvodnja'='products';
+  mode:'store'|'admin'='store'; tab:'products'|'orders'|'settings'|'reports'|'fakture'|'proizvodnja'|'komentari'='products';
   reportFrom=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Sarajevo'}).slice(0,7)+'-01';
   reportTo=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Sarajevo'});
   reportLoadedFrom=''; reportLoadedTo=''; reportLoadedGroup='';
@@ -258,6 +260,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   async refreshStore(){this.loading=true;this.error='';try{
     this.products=await firstValueFrom(this.api.get<Product[]>(this.base+'/products'));
+    firstValueFrom(this.api.get<Review[]>(this.base+'/reviews')).then(r=>{if(r?.length){const own=REVIEWS.filter(x=>!x.demo),demo=REVIEWS.filter(x=>x.demo);this.reviews=[...r,...own,...(r.length+own.length<6?demo:[])];}}).catch(()=>{});
     try{this.settings=await firstValueFrom(this.api.get<Settings>(this.base+'/settings'));}catch(e){this.settings=null;if((e as {status?:number}).status!==404)this.error=errorText(e);}
   }catch(e){this.error=errorText(e);this.products=[];this.settings=null;}finally{this.buildGroups();this.loading=false;}}
   async placeOrder(){if(!this.canCheckout||this.busy||(this.delivery==='post'&&!this.claimOk))return;

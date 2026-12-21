@@ -262,6 +262,26 @@ route('POST', PUB + '/reviews', async req => {
   return { ok: true };
 });
 
+const shortName = full => { const p = String(full || '').trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1].charAt(0).toUpperCase()}.` : (p[0] || ''); };
+const reviewOut = r => ({ id: Number(r.id), product: r.product, text: r.text, name: r.name, shortName: shortName(r.name), about: r.about, blocked: r.blocked || null, status: r.status, createdAt: r.created_at, decidedAt: r.decided_at });
+// Objavljeni komentari za kartice "Rekli su uz kašiku" (samo skraćeno ime).
+route('GET', PUB + '/reviews', async () => (await query(`select * from site_reviews where status = 'published' order by decided_at desc nulls last, id desc limit 30`)).rows
+  .map(r => ({ product: r.product, name: shortName(r.name), role: r.about || undefined, text: r.text })));
+// Admin: pregled, objava, odbacivanje, brisanje.
+route('GET', '/api/admin/reviews', async () => (await query('select * from site_reviews order by id desc limit 500')).rows.map(reviewOut), true);
+route('PUT', '/api/admin/reviews/(\\d+)', async (req, [id]) => {
+  const b = await json(req);
+  const status = ['new', 'published', 'rejected'].includes(b.status) ? b.status : null;
+  if (!status) throw bad('Nepoznat status.');
+  const text = str(b.text, 220), name = str(b.name, 60), product = str(b.product, 80), about = typeof b.about === 'string' ? str(b.about, 40) : null;
+  const r = await query(`update site_reviews set status = $2, decided_at = case when $2 = 'new' then null else now() end,
+      text = coalesce(nullif($3, ''), text), name = coalesce(nullif($4, ''), name), product = coalesce(nullif($5, ''), product), about = coalesce($6, about)
+    where id = $1 returning *`, [Number(id), status, text, name, product, about]);
+  if (!r.rows[0]) throw new HttpError(404, 'Komentar nije pronađen.');
+  return reviewOut(r.rows[0]);
+}, true);
+route('DELETE', '/api/admin/reviews/(\\d+)', async (req, [id]) => { await query('delete from site_reviews where id = $1', [Number(id)]); return null; }, true);
+
 route('POST', '/api/auth/login', async req => {
   limit(req, 'login', 8, 15 * 60e3);
   const b = await json(req);

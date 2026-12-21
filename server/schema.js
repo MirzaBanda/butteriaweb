@@ -28,6 +28,8 @@ create table if not exists site_reviews (
   created_at timestamptz not null default now()
 );
 alter table site_reviews add column if not exists blocked text;
+alter table site_reviews add column if not exists status text not null default 'new';
+alter table site_reviews add column if not exists decided_at timestamptz;
 create table if not exists settings (
   id int primary key check (id = 1),
   data jsonb not null
