@@ -612,5 +612,14 @@ Object.assign(translations, {
   "Hrskava podloga od keksa, oblak krema s kikiriki puterom i šare od džema od jagoda. Ne pali se rerna, a frižider preko noći odradi ostalo.": { "en": "A crunchy biscuit base, a cloud of peanut butter cream and swirls of strawberry jam. No oven needed, the fridge does the rest overnight." },
   "Pogledaj recept": { "en": "See the recipe" },
   "Svi recepti": { "en": "All recipes" },
-  "Cheesecake kocke s kikiriki puterom i džemom od jagoda": { "en": "Peanut butter cheesecake bars with strawberry jam" }
+  "Cheesecake kocke s kikiriki puterom i džemom od jagoda": { "en": "Peanut butter cheesecake bars with strawberry jam" },
+  "Kašika ide": { "en": "A spoon goes" },
+  "svuda.": { "en": "everywhere." },
+  "Kolači bez pečenja, topli lava kolač, kremasti doručak ili sladoled od banane. Jednostavni recepti u kojima Butteria puter igra glavnu ulogu.": { "en": "No-bake treats, a warm lava cake, a creamy breakfast or banana ice cream. Simple recipes where Butteria butter plays the lead." },
+  "Cheesecake kocke": { "en": "Cheesecake bars" },
+  "Lava kolač": { "en": "Lava cake" },
+  "Brownies s bademom": { "en": "Almond brownies" },
+  "Korpice s čokoladom": { "en": "Chocolate cups" },
+  "Kaša s bademom": { "en": "Almond oatmeal" },
+  "Sladoled od banane": { "en": "Banana ice cream" }
 });

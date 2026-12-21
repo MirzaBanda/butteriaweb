@@ -508,3 +508,31 @@ h3{letter-spacing:-.015em}
 .bt-recfeat-img{margin:0;position:relative;height:580px;max-width:520px;justify-self:end;width:100%;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.35)}
 .bt-recfeat-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media(max-width:860px){.bt-recfeat-in{grid-template-columns:1fr;gap:36px;padding:64px 22px}.bt-recfeat-img{justify-self:stretch;max-width:none;height:420px}}
+
+/* ---------- Naslovna: recepti – tamna traka s kolažom kartica ---------- */
+.bt-recband{position:relative;background:var(--bg,#f7f2ec);padding:40px 0}
+.bt-recband::before{content:"";position:absolute;left:0;right:0;top:130px;bottom:130px;background:#2a1b12}
+.bt-recband-in{position:relative;max-width:1200px;margin:0 auto;padding:0 32px;display:grid;grid-template-columns:minmax(0,1fr) 600px;gap:56px;align-items:center;min-height:640px}
+.bt-recband-text{color:#fff8ef}
+.bt-recband-text h2{margin:0;color:#fff;font-weight:800;font-size:clamp(2.6rem,4.6vw,4.4rem);line-height:.95;letter-spacing:-.035em}
+.bt-recband-text p{margin:20px 0 28px;max-width:470px;font-size:clamp(1rem,1.25vw,1.12rem);line-height:1.6;color:#eadccd}
+.bt-recband-text .bt-hero-actions{justify-content:flex-start}
+.bt-recband-collage{position:relative;height:640px}
+.bt-rc{position:absolute;display:block;border:6px solid #fff8ef;border-radius:20px;overflow:hidden;background:#fff8ef;box-shadow:0 18px 40px rgba(0,0,0,.28);transition:transform .25s ease,box-shadow .25s ease;text-decoration:none}
+.bt-rc img{display:block;width:100%;height:100%;object-fit:cover}
+.bt-rc span{position:absolute;left:8px;bottom:8px;background:#fff8ef;color:#35261c;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.bt-rc:hover{transform:rotate(0) scale(1.04)!important;z-index:10;box-shadow:0 26px 50px rgba(0,0,0,.35)}
+.bt-rc1{left:170px;top:110px;width:270px;height:360px;transform:rotate(2deg);z-index:5}
+.bt-rc2{left:0;top:30px;width:180px;height:215px;transform:rotate(-6deg);z-index:3}
+.bt-rc3{left:20px;top:300px;width:180px;height:235px;transform:rotate(4deg);z-index:4}
+.bt-rc4{left:425px;top:10px;width:170px;height:205px;transform:rotate(6deg);z-index:3}
+.bt-rc5{left:430px;top:255px;width:170px;height:175px;transform:rotate(-3deg);z-index:4}
+.bt-rc6{left:250px;top:440px;width:190px;height:190px;transform:rotate(-5deg);z-index:6}
+@media(prefers-reduced-motion:reduce){.bt-rc{transition:none}}
+@media(max-width:980px){
+ .bt-recband{background:#2a1b12;padding:56px 0}.bt-recband::before{display:none}
+ .bt-recband-in{grid-template-columns:1fr;gap:32px;min-height:0;padding:0 22px}
+ .bt-recband-collage{height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .bt-rc{position:relative;left:auto!important;top:auto!important;width:auto!important;height:200px!important;transform:none!important;border-width:4px}
+ .bt-rc1,.bt-rc6{grid-column:1 / -1;height:260px!important}
+}
