@@ -403,9 +403,9 @@ route('PUT', '/api/admin/email/templates/(\\w+)', async (req, [type]) => {
 }, true);
 route('POST', '/api/admin/email/test', async req => {
   const b = await json(req), s = await getSettings();
-  if (!email.emailSettings().isEnabled) throw bad('Slanje emailova nije podešeno (BREVO_API_KEY i EMAIL_FROM na Renderu).');
+  if (!email.emailSettings().isEnabled) throw bad('Slanje emailova nije podešeno: na Renderu BREVO_API_KEY mora počinjati sa xkeysib- i EMAIL_FROM mora biti upisan.');
   const ok = await email.sendTemplate(String(b.templateType || 'OrderConfirmed'), email.SAMPLE, s, s.shopEmail);
-  if (!ok) throw bad('Testni email nije poslan.');
+  if (!ok) throw bad('Testni email nije poslan. ' + (email.getLastError() || ''));
   return { sent: true };
 }, true);
 

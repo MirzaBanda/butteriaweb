@@ -46,6 +46,8 @@ function html(body, tpl) {
 <p style="text-align:center;font-size:12px;color:#8a7a6e">Butteria · butteria.ba · +387 62 550 007</p></body></html>`;
 }
 
+let lastError = '';
+const getLastError = () => lastError;
 async function send(to, subject, text, tpl) {
   const s = emailSettings();
   if (!s.isEnabled || !to) return false;
@@ -55,7 +57,8 @@ async function send(to, subject, text, tpl) {
     body: JSON.stringify({ sender: { name: s.senderName, email: s.senderEmail }, to: [{ email: to }], replyTo: s.replyToEmail ? { email: s.replyToEmail } : undefined, subject, textContent: text, htmlContent: html(text, tpl) }),
     signal: AbortSignal.timeout(15000)
   });
-  if (!r.ok) { console.error('Brevo', r.status, (await r.text()).slice(0, 300)); return false; }
+  if (!r.ok) { const t = (await r.text()).slice(0, 300); lastError = `Brevo ${r.status}: ${t}`; console.error(lastError); return false; }
+  lastError = '';
   return true;
 }
 
@@ -66,7 +69,7 @@ async function sendTemplate(type, order, settings, to) {
     if (!rows[0]) return false;
     const v = values(order, settings);
     return await send(to, fill(rows[0].subject, v), fill(rows[0].body_text, v), rows[0]);
-  } catch (e) { console.error('email', type, e.message); return false; }
+  } catch (e) { lastError = 'Greška: ' + e.message; console.error('email', type, e.message); return false; }
 }
 
 const SAMPLE = {
@@ -75,4 +78,4 @@ const SAMPLE = {
   items: [{ productName: 'Badem puter', weightGrams: 650, quantity: 1, unitPrice: 27.5 }, { productName: 'Kikiriki puter', weightGrams: 200, quantity: 2, unitPrice: 5.5 }],
   shippingPrice: 10, total: 48.5, estimatedDeliveryDate: null, trackingNumber: 'RR123456789BA'
 };
-module.exports = { TOKENS, emailSettings, sendTemplate, values, SAMPLE, send };
+module.exports = { TOKENS, emailSettings, sendTemplate, values, SAMPLE, send, getLastError };
