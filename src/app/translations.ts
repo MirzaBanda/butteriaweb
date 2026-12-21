@@ -672,5 +672,7 @@ Object.assign(translations, {
   "Šta kažu oni koji su već probali.": { "en": "What people who have tried it say." },
   "Puter ide": { "en": "Butter goes" },
   "Koji je tvoj okus?": { "en": "Which flavour is yours?" },
-  "Od čistog badema do lješnjaka s kakaom. Odaberite okus i veličinu tegle.": { "en": "From pure almond to hazelnut with cocoa. Choose the flavour and jar size." }
+  "Od čistog badema do lješnjaka s kakaom. Odaberite okus i veličinu tegle.": { "en": "From pure almond to hazelnut with cocoa. Choose the flavour and jar size." },
+  "Rekli su uz kašiku.": { "en": "Said over a spoonful." },
+  "Iskreno, i to sa punim ustima.": { "en": "Honest, and with their mouths full." }
 });
