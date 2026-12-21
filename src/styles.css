@@ -589,3 +589,11 @@ h3{letter-spacing:-.015em}
 .bt-faq-list details p,.bt-faq-list details ol{margin:0 0 18px 42px;font-size:.95rem}
 .bt-faq+.bt-stories{padding-top:56px}
 @media(max-width:860px){.bt-faq{padding:48px 0}.bt-faq-list details p,.bt-faq-list details ol{margin-left:0}}
+/* Česta pitanja: lijeva strana veća, centrirana po visini, ne pomjera se pri skrolanju */
+@media(min-width:861px){
+ .bt-faq-in{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:72px;align-items:center}
+ .bt-faq-head{position:static;align-self:center}
+ .bt-faq-head h2{font-size:clamp(44px,5vw,72px)}
+ .bt-faq-head p{font-size:1.1rem;max-width:420px}
+ .bt-faq-call{padding:14px 24px;font-size:1rem}
+}
