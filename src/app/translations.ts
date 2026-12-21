@@ -686,5 +686,7 @@ Object.assign(translations, {
   "Vaš preglednik ne podržava lokaciju.": { "en": "Your browser does not support location." },
   "Karta se nije učitala. Osvježite stranicu.": { "en": "The map did not load. Please refresh the page." },
   "Upute do radnje u Google Maps": { "en": "Directions in Google Maps" },
-  "Karta radnji": { "en": "Shop map" }
+  "Karta radnji": { "en": "Shop map" },
+  "Puter pravimo po narudžbi, bez dugog stajanja na polici.": { "en": "We make butter to order, with no long wait on a shelf." },
+  "Polako mljevenje daje glatku, kremastu teksturu.": { "en": "Slow grinding gives a smooth, creamy texture." }
 });
