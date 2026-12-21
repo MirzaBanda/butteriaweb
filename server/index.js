@@ -215,7 +215,7 @@ async function createOrder(req) {
   });
   const [order] = await loadOrders('where id = $1', [Number(id)]);
   const emailSent = order.customerEmail ? await email.sendTemplate('OrderConfirmed', order, s, order.customerEmail) : false;
-  email.sendTemplate('OrderAdmin', order, s, s.shopEmail).catch(() => {});
+  email.sendTemplate('OrderAdmin', order, s, s.shopEmail || OWNER_EMAIL).catch(() => {});
   return { id: order.id, total: order.total, shippingPrice: order.shippingPrice, weightGrams: order.weightGrams, estimatedDeliveryDate: order.estimatedDeliveryDate, emailSent };
 }
 
@@ -238,6 +238,8 @@ const REPORT_FMT = { week: `'IYYY-"W"IW'`, month: `'YYYY-MM'`, year: `'YYYY'` };
 const routes = [];
 const route = (method, pattern, handler, admin = false) => routes.push({ method, re: new RegExp('^' + pattern + '$'), handler, admin });
 const PUB = '/api/public/' + SHOP_SLUG + '/shop';
+/** Kad u Postavkama nije upisan email radnje, obavijesti idu ovdje. */
+const OWNER_EMAIL = process.env.OWNER_EMAIL || 'butteriabih@gmail.com';
 
 route('GET', PUB + '/products', async () => (await query('select * from products where is_active order by name, weight_grams')).rows.map(productOut));
 route('GET', PUB + '/settings', async () => publicSettings(await getSettings()));
@@ -258,7 +260,7 @@ route('POST', PUB + '/reviews', async req => {
   const s = await getSettings();
   const p = name.trim().split(/\s+/), short = p.length > 1 ? `${p[0]} ${p[p.length - 1].charAt(0).toUpperCase()}.` : p[0];
   const body = ['Novi komentar sa butteria.ba', '', `Puter: ${product}`, `Komentar: ${text}`, '', `Ime i prezime: ${name} (na stranici: ${short})`, `O sebi: ${about || '-'}`, '', 'Kupac se slaže da se komentar objavi na stranici sa skraćenim imenom.'].join('\n');
-  email.send(s.shopEmail, `Novi komentar: ${product} – ${short}`, body, {}).catch(() => {});
+  email.send(s.shopEmail || OWNER_EMAIL, `Novi komentar: ${product} – ${short}`, body, {}).catch(() => {});
   return { ok: true };
 });
 
@@ -404,9 +406,10 @@ route('PUT', '/api/admin/email/templates/(\\w+)', async (req, [type]) => {
 route('POST', '/api/admin/email/test', async req => {
   const b = await json(req), s = await getSettings();
   if (!email.emailSettings().isEnabled) throw bad('Slanje emailova nije podešeno: na Renderu BREVO_API_KEY mora počinjati sa xkeysib- i EMAIL_FROM mora biti upisan.');
-  const ok = await email.sendTemplate(String(b.templateType || 'OrderConfirmed'), email.SAMPLE, s, s.shopEmail);
-  if (!ok) throw bad('Testni email nije poslan. ' + (email.getLastError() || ''));
-  return { sent: true };
+  const to = s.shopEmail || OWNER_EMAIL;
+  const ok = await email.sendTemplate(String(b.templateType || 'OrderConfirmed'), email.SAMPLE, s, to);
+  if (!ok) throw bad('Testni email nije poslan na ' + to + '. ' + (email.getLastError() || 'Provjerite da predložak postoji.'));
+  return { sent: true, to };
 }, true);
 
 route('GET', '/api/images/([0-9a-f-]{36})', async (req, [id], url, res) => {
