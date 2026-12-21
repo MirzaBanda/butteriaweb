@@ -659,5 +659,9 @@ Object.assign(translations, {
   "Od čistog badema do lješnjaka s kakaom. Odaberite okus i veličinu tegle, ostalo je do kašike.": { "en": "From pure almond to hazelnut with cocoa. Choose the flavour and jar size, the spoon does the rest." },
   "Pošalji komentar": { "en": "Send review" },
   "Šaljemo…": { "en": "Sending…" },
-  "Komentar nije poslan. Pokušajte ponovo za minutu.": { "en": "The review was not sent. Please try again in a minute." }
+  "Komentar nije poslan. Pokušajte ponovo za minutu.": { "en": "The review was not sent. Please try again in a minute." },
+  "Pitajte nas:": { "en": "Ask us:" },
+  "Prije prve": { "en": "Before the first" },
+  "kašike.": { "en": "spoonful." },
+  "Odgovori na ono što nas kupci najčešće pitaju.": { "en": "Answers to what customers ask us most." }
 });

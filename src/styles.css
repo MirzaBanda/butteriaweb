@@ -561,3 +561,21 @@ h3{letter-spacing:-.015em}
 .bt-claim-need{margin:8px 0 0;font-size:.9rem}
 
 .bt-hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}
+
+/* ---------- Česta pitanja: tamni blok s brojevima ---------- */
+.bt-faq{background:#2a1b12;color:#fff8ef;padding:88px 0}
+.bt-faq-in{grid-template-columns:360px minmax(0,1fr);gap:80px}
+.bt-faq .bt-eyebrow{color:#e0a46c}
+.bt-faq-head h2{color:#fff;font-size:clamp(40px,4.6vw,64px);line-height:.95;margin:10px 0 16px}
+.bt-faq-head p{color:#eadccd;font-size:1.05rem}
+.bt-faq-call{display:inline-block;margin-top:6px;background:#e0a46c;color:#2a1b12;font-weight:700;padding:14px 24px;border-radius:999px;text-decoration:none}
+.bt-faq-call:hover{background:#f3c89c;color:#2a1b12}
+.bt-faq-list{gap:0;border-bottom:1px solid rgba(255,248,239,.18)}
+.bt-faq-list details{background:transparent;border:0;border-top:1px solid rgba(255,248,239,.18);border-radius:0;padding:0}
+.bt-faq-list summary{display:flex;align-items:center;gap:22px;padding:22px 40px 22px 0;color:#fff8ef;font-size:1.12rem}
+.bt-faq-list summary::after{color:#e0a46c}
+.bt-faq-list summary:hover .bt-faq-q{color:#f3c89c}
+.bt-faq-n{flex:none;width:28px;font-weight:800;font-size:.95rem;color:#e0a46c}
+.bt-faq-list details p,.bt-faq-list details ol{margin:0 0 24px 50px;max-width:640px;color:#eadccd}
+.bt-faq-list details ol a{color:#f3c89c}
+@media(max-width:860px){.bt-faq{padding:60px 0}.bt-faq-in{grid-template-columns:1fr;gap:28px}.bt-faq-list details p,.bt-faq-list details ol{margin-left:0}}

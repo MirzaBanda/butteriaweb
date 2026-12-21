@@ -50,13 +50,13 @@
 </div></section>
 
 <section class="bt-sec bt-faq"><div class="bt-wrap bt-faq-in">
-<div class="bt-faq-head"><div class="bt-eyebrow">{{tr('Česta pitanja')}}</div><h2>{{tr('Prije prve kašike')}}</h2><p>{{tr('Odgovori na ono što nas kupci najčešće pitaju. Niste našli svoje pitanje? Pišite nam.')}}</p><a class="button ghost" href="tel:+38762550007">+387 62 550 007</a></div>
+<div class="bt-faq-head"><div class="bt-eyebrow">{{tr('Česta pitanja')}}</div><h2>{{tr('Prije prve')}}<br>{{tr('kašike.')}}</h2><p>{{tr('Odgovori na ono što nas kupci najčešće pitaju.')}}</p><a class="bt-faq-call" href="tel:+38762550007">{{tr('Pitajte nas:')}} +387 62 550 007</a></div>
 <div class="bt-faq-list">
-<details><summary>{{tr('Kako mogu naručiti i platiti?')}}</summary><p>{{tr('Izaberite putere u shopu, dodajte ih u korpu i potvrdite narudžbu. Plaćate pouzećem, kuriru kada vam donese paket. Možete i lično preuzeti narudžbu na našoj adresi i platiti na licu mjesta.')}}</p></details>
-<details><summary>{{tr('Koliko traje i koliko košta dostava?')}}</summary><p>{{tr('Dostava traje obično')}} {{settings?.deliveryDaysMin??5}}–{{settings?.deliveryDaysMax??7}} {{tr('radnih dana.')}} {{tr('Poštarina je')}} {{priceLight}} KM {{tr('za pakete do')}} {{heavyLimit/1000}} kg, {{tr('a za teže')}} {{priceHeavy}} KM. {{tr('Tačan iznos vidite u korpi prije potvrde.')}}</p></details>
-<details><summary>{{tr('Mogu li lično preuzeti narudžbu?')}}</summary><p>{{tr('Možete, bez poštarine. U korpi izaberite lično preuzimanje, a narudžba vas čeka na adresi')}} {{pickup.address}}, {{pickup.postalCode}} {{pickup.city}}.</p></details>
-<details><summary>{{tr('Na vrhu tegle se izdvojilo malo ulja. Je li to u redu?')}}</summary><p>{{tr('Jeste. To je prirodno ulje iz ploda, jer u puter ne dodajemo stabilizatore. Samo ga dobro promiješajte kašikom.')}}</p></details>
-<details><summary>{{tr('Šta ako paket stigne oštećen?')}}</summary><ol class="bt-claim-steps">
+<details open><summary><span class="bt-faq-n">01</span><span class="bt-faq-q">{{tr('Kako mogu naručiti i platiti?')}}</span></summary><p>{{tr('Izaberite putere u shopu, dodajte ih u korpu i potvrdite narudžbu. Plaćate pouzećem, kuriru kada vam donese paket. Možete i lično preuzeti narudžbu na našoj adresi i platiti na licu mjesta.')}}</p></details>
+<details><summary><span class="bt-faq-n">02</span><span class="bt-faq-q">{{tr('Koliko traje i koliko košta dostava?')}}</span></summary><p>{{tr('Dostava traje obično')}} {{settings?.deliveryDaysMin??5}}–{{settings?.deliveryDaysMax??7}} {{tr('radnih dana.')}} {{tr('Poštarina je')}} {{priceLight}} KM {{tr('za pakete do')}} {{heavyLimit/1000}} kg, {{tr('a za teže')}} {{priceHeavy}} KM. {{tr('Tačan iznos vidite u korpi prije potvrde.')}}</p></details>
+<details><summary><span class="bt-faq-n">03</span><span class="bt-faq-q">{{tr('Mogu li lično preuzeti narudžbu?')}}</span></summary><p>{{tr('Možete, bez poštarine. U korpi izaberite lično preuzimanje, a narudžba vas čeka na adresi')}} {{pickup.address}}, {{pickup.postalCode}} {{pickup.city}}.</p></details>
+<details><summary><span class="bt-faq-n">04</span><span class="bt-faq-q">{{tr('Na vrhu tegle se izdvojilo malo ulja. Je li to u redu?')}}</span></summary><p>{{tr('Jeste. To je prirodno ulje iz ploda, jer u puter ne dodajemo stabilizatore. Samo ga dobro promiješajte kašikom.')}}</p></details>
+<details><summary><span class="bt-faq-n">05</span><span class="bt-faq-q">{{tr('Šta ako paket stigne oštećen?')}}</span></summary><ol class="bt-claim-steps">
 <li><b>{{tr('Otvorite paket odmah po prijemu')}}</b> {{tr('i provjerite da li se nešto oštetilo u dostavi.')}}</li>
 <li><b>{{tr('Ako je oštećen, tražite od dostavljača izjavu o oštećenju.')}}</b> {{tr('Izjava se sačinjava na adresi dostave, dok je dostavljač tu.')}}</li>
 <li><b>{{tr('Javite nam se na')}} <a href="tel:+38762550007">+387 62 550 007</a></b> {{tr('(poziv, WhatsApp ili Viber) i odmah šaljemo novu isporuku.')}}</li>
