@@ -52,8 +52,8 @@ export const STORY: StoryStep[] = [
     compare: true },
   { mark: { bs: 'Danas', en: 'Today' },
     title: { bs: 'Nazad na Ilidži, bliže vama', en: 'Back in Ilidža, closer to you' },
-    text: { bs: 'Vratili smo se na Ilidžu. Tegla po tegla i kupac po kupac, ušli smo u radnje zdrave hrane širom BiH, a sada i u vlastiti web shop. Mlin i dalje radi kao prvog dana: polahko, na kamenu.',
-            en: 'We have moved back to Ilidža. Jar by jar and customer by customer, we found our way into health food shops across Bosnia and Herzegovina, and now into our own web shop. The mill still works the way it did on day one: slowly, on stone.' } }
+    text: { bs: 'Vratili smo se na Ilidžu, a porodica Butteria je u međuvremenu dobila još jednog malog člana. Sada imamo dva najslađa pomoćnika, a probnih tegli nikad dovoljno. Tegla po tegla i kupac po kupac, ušli smo u radnje zdrave hrane širom BiH, a sada i u vlastiti web shop. Mlin i dalje radi kao prvog dana: polahko, na kamenu.',
+            en: 'We have moved back to Ilidža, and in the meantime the Butteria family welcomed one more little member. Now we have two of the sweetest helpers, and never enough tasting jars. Jar by jar and customer by customer, we found our way into health food shops across Bosnia and Herzegovina, and now into our own web shop. The mill still works the way it did on day one: slowly, on stone.' } }
 ];
 
 export const STORY_THANKS: { name: string; text: LocalText }[] = [
