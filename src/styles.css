@@ -637,3 +637,13 @@ h3{letter-spacing:-.015em}
 @media(max-width:860px){.bt-about-in{grid-template-columns:1fr;gap:28px}.bt-about-img{order:-1}}
 @media(max-width:560px){.bt-tl2:before{left:14px}.bt-tl2 li{grid-template-columns:1fr;gap:10px;padding-left:38px}.bt-tl2-mark{justify-self:start}
  .bt-tl2-imgs img{height:200px}.bt-compare{flex-direction:column}.bt-compare-arrow{transform:rotate(90deg)}}
+
+/* ---------- O nama: zahvalnica na tamnoj pozadini ---------- */
+.bt-thanks-sec{background:#2a1b12;color:#fff8ef;padding:64px 0}
+.bt-thanks-sec .bt-eyebrow{color:#e0a46c}
+.bt-thanks-sec h2{color:#fff}
+.bt-thanks-sec .bt-process-lead{color:#eadccd}
+.bt-thanks-sec .bt-thank-card{background:rgba(255,248,239,.06);border:1px solid rgba(255,248,239,.16);box-shadow:none}
+.bt-thanks-sec .bt-thank-card h3{color:#f3c89c}
+.bt-thanks-sec .bt-thank-card p{color:#eadccd}
+.bt-thanks-sec .heart{color:#e0a46c}
