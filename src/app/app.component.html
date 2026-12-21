@@ -82,7 +82,7 @@
 <figcaption><span class="story-av">{{r.name.charAt(0)}}</span><span><b>{{r.name}}</b><small *ngIf="r.role">{{r.role}}</small></span></figcaption></figure>
 </div>
 <div class="bt-stories-nav"><button type="button" class="story-arrow" (click)="revPrev()" [attr.aria-label]="tr('Prethodna')">←</button><div class="story-dots"><button type="button" *ngFor="let r of reviews; let i=index" [class.on]="i===revIndex" (click)="revIndex=i" [attr.aria-label]="(i+1)+'/'+reviews.length"></button></div><button type="button" class="story-arrow" (click)="revNext()" [attr.aria-label]="tr('Sljedeća')">→</button></div>
-<div class="bt-center bt-stories-cta"><button type="button" class="button ghost" (click)="openReview()">{{tr('Napiši svoj komentar')}}</button></div>
+<div class="bt-center bt-stories-cta"><button type="button" class="button big" (click)="openReview()">{{tr('Napiši svoj komentar')}}</button></div>
 </div></section>
 
 <section class="bt-recband"><div class="bt-recband-in">
