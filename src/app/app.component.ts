@@ -261,7 +261,7 @@ export class AppComponent implements OnInit, OnDestroy {
   delivery:'post'|'pickup'='post'; claimOk=false;
   get weightGrams(){return this.cartProducts.reduce((n,p)=>n+(slotOf(p)==='s650'?1000:350)*this.quantity(p),0)+(this.cartCount?350:0);}
   get weightKg(){return Math.round(this.weightGrams/100)/10;}
-  get shipping():number|null{if(this.delivery==='pickup')return 0;return this.weightGrams<=this.heavyLimit?this.priceLight:this.priceHeavy;}
+  get shipping():number|null{if(this.delivery==='pickup'||!this.cartCount)return 0;return this.weightGrams<=this.heavyLimit?this.priceLight:this.priceHeavy;}
   /* Novi server šalje cijene dostave u postavkama; stari ne, pa vrijede 10/15 KM. */
   private get newShipping(){return this.settings?.shippingPriceHeavy!=null;}
   get priceLight(){return this.newShipping?Number(this.settings!.shippingPrice??10):10;}

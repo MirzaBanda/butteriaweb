@@ -166,7 +166,7 @@
 
 <!-- ================= KORPA (1. korpa, 2. podaci za dostavu) ================= -->
 <ng-container *ngIf="view==='korpa'">
-<section class="bt-page-head"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Korpa')}}</div><h1>{{step===1?tr('Tvoja korpa'):tr('Podaci za dostavu')}}</h1>
+<section class="bt-page-head"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Korpa')}}</div><h1>{{step===1?tr('Tegle čekaju adresu.'):tr('Podaci za dostavu')}}</h1>
 <ol class="bt-steps"><li [class.on]="step===1"><span>1</span>{{tr('Korpa')}}</li><li [class.on]="step===2"><span>2</span>{{tr('Podaci za dostavu')}}</li></ol></div></section>
 <section class="bt-sec bt-sec-top0"><div class="bt-wrap">
 
@@ -221,9 +221,9 @@
 <!-- Pregled iznosa -->
 <aside class="panel bt-summary"><h2>{{tr('Pregled')}}</h2>
 <div class="bt-mini" *ngIf="step===2"><div *ngFor="let p of cartProducts"><span>{{quantity(p)}} × {{label(p)}}</span><b>{{p.price*quantity(p)|number:'1.2-2'}} KM</b></div></div>
-<div class="totals"><div><span>{{tr('Proizvodi')}}</span><b>{{subtotal|number:'1.2-2'}} KM</b></div><div><span>{{delivery==='pickup'?tr('Lično preuzimanje'):tr('Dostava brzom poštom')}}<small class="muted" *ngIf="delivery==='post'&&cartCount"> · {{weightKg}} kg</small></span><b>{{shipping===null?tr('javljamo telefonom'):(shipping===0?tr('Besplatno'):(shipping|number:'1.2-2')+' KM')}}</b></div><div class="grand"><span>{{tr('Ukupno')}}</span><b>{{total|number:'1.2-2'}} KM<small *ngIf="shipping===null"> + {{tr('dostava')}}</small></b></div></div>
+<div class="totals"><div><span>{{tr('Proizvodi')}}</span><b>{{subtotal|number:'1.2-2'}} KM</b></div><div><span>{{delivery==='pickup'?tr('Lično preuzimanje'):tr('Dostava brzom poštom')}}<small class="muted" *ngIf="delivery==='post'&&cartCount"> · {{weightKg}} kg</small></span><b>{{shipping===null?tr('javljamo telefonom'):(!cartCount?'—':(shipping===0?tr('Besplatno'):(shipping|number:'1.2-2')+' KM'))}}</b></div><div class="grand"><span>{{tr('Ukupno')}}</span><b>{{total|number:'1.2-2'}} KM<small *ngIf="shipping===null"> + {{tr('dostava')}}</small></b></div></div>
 <button type="button" class="button full" *ngIf="step===1" [disabled]="!cartCount" (click)="goStep(2)">{{tr('Nastavi na podatke za dostavu')}} →</button>
-<div class="bt-eta"><b>{{delivery==='pickup'?tr('Spremno za preuzimanje:'):tr('Očekivana dostava:')}} {{deliveryDays}} {{tr('dana')}}</b><span>{{tr('Uračunato vrijeme izrade svježeg putera.')}}</span></div>
+<div class="bt-eta"><b>{{delivery==='pickup'?tr('Spremno za preuzimanje:'):tr('Očekivana dostava:')}} {{deliveryDays}} {{tr('dana')}}</b><span>{{delivery==='pickup'?tr('Javljamo vam se kad narudžba bude spremna.'):tr('Javljamo vam se kad paket krene.')}}</span></div>
 </aside>
 </div>
 </div></section>

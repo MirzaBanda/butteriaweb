@@ -688,5 +688,8 @@ Object.assign(translations, {
   "Upute do radnje u Google Maps": { "en": "Directions in Google Maps" },
   "Karta radnji": { "en": "Shop map" },
   "Puter pravimo po narudžbi, bez dugog stajanja na polici.": { "en": "We make butter to order, with no long wait on a shelf." },
-  "Polako mljevenje daje glatku, kremastu teksturu.": { "en": "Slow grinding gives a smooth, creamy texture." }
+  "Polako mljevenje daje glatku, kremastu teksturu.": { "en": "Slow grinding gives a smooth, creamy texture." },
+  "Tegle čekaju adresu.": { "en": "Your jars are waiting for an address." },
+  "Javljamo vam se kad narudžba bude spremna.": { "en": "We will let you know when your order is ready." },
+  "Javljamo vam se kad paket krene.": { "en": "We will let you know when your parcel is on its way." }
 });
