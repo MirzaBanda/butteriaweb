@@ -663,5 +663,8 @@ Object.assign(translations, {
   "Pitajte nas:": { "en": "Ask us:" },
   "Prije prve": { "en": "Before the first" },
   "kašike.": { "en": "spoonful." },
-  "Odgovori na ono što nas kupci najčešće pitaju.": { "en": "Answers to what customers ask us most." }
+  "Odgovori na ono što nas kupci najčešće pitaju.": { "en": "Answers to what customers ask us most." },
+  "Izbor kupaca": { "en": "Customers' pick" },
+  "Najčešće u korpi.": { "en": "Most often in the cart." },
+  "Oni koji uvijek prvi odu.": { "en": "The ones that always go first." }
 });
