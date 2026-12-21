@@ -229,7 +229,7 @@
 <div class="message success" *ngIf="reviewSent"><b>{{tr('Hvala ti!')}}</b><p>{{tr('Komentar stiže nama na pregled. Kad ga odobrimo, pojavit će se na stranici.')}}</p></div>
 <form *ngIf="!reviewSent" #revForm="ngForm" (ngSubmit)="$event.preventDefault()">
 <label>{{tr('Koji puter komentarišeš?')}}<select name="product" [(ngModel)]="reviewDraft.product" required><option value="" disabled>{{tr('Izaberi puter')}}</option><option *ngFor="let n of butterNames" [value]="n">{{n}}</option></select></label>
-<label>{{tr('Tvoj komentar')}}<textarea name="text" [(ngModel)]="reviewDraft.text" required maxlength="220" [placeholder]="tr('Npr. Upala mi je kašika u badem puter.')"></textarea><small>{{reviewDraft.text.length}}/220</small></label>
+<label>{{tr('Tvoj komentar')}}<textarea name="text" [(ngModel)]="reviewDraft.text" required maxlength="220"></textarea><small>{{reviewDraft.text.length}}/220</small></label>
 <div class="two"><label>{{tr('Ime i prezime')}}<input name="name" [(ngModel)]="reviewDraft.name" required maxlength="60" autocomplete="name"><small *ngIf="reviewDraft.name.trim()">{{tr('Na stranici:')}} {{shortName(reviewDraft.name)}}</small></label>
 <label>{{tr('Nešto o tebi (opcionalno)')}}<input name="about" [(ngModel)]="reviewDraft.about" maxlength="40" [placeholder]="tr('npr. hobi penzioner')"></label></div>
 <label class="check"><input type="checkbox" name="consent" [(ngModel)]="reviewDraft.consent" required>{{tr('Slažem se da Butteria objavi moj komentar sa skraćenim imenom.')}}</label>
