@@ -559,3 +559,5 @@ h3{letter-spacing:-.015em}
 .bt-claim-ok{display:flex;gap:10px;align-items:flex-start;font-weight:700;cursor:pointer}
 .bt-claim-ok input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--brand,#84461f)}
 .bt-claim-need{margin:8px 0 0;font-size:.9rem}
+
+.bt-hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}

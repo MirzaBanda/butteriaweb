@@ -656,5 +656,8 @@ Object.assign(translations, {
   "Šta ako paket stigne oštećen?": { "en": "What if the parcel arrives damaged?" },
   "Shop · 11 okusa sa kamenog mlina": { "en": "Shop · 11 stone-ground flavours" },
   "Izaberi svoju kašiku.": { "en": "Pick your spoonful." },
-  "Od čistog badema do lješnjaka s kakaom. Odaberite okus i veličinu tegle, ostalo je do kašike.": { "en": "From pure almond to hazelnut with cocoa. Choose the flavour and jar size, the spoon does the rest." }
+  "Od čistog badema do lješnjaka s kakaom. Odaberite okus i veličinu tegle, ostalo je do kašike.": { "en": "From pure almond to hazelnut with cocoa. Choose the flavour and jar size, the spoon does the rest." },
+  "Pošalji komentar": { "en": "Send review" },
+  "Šaljemo…": { "en": "Sending…" },
+  "Komentar nije poslan. Pokušajte ponovo za minutu.": { "en": "The review was not sent. Please try again in a minute." }
 });

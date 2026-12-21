@@ -171,18 +171,20 @@ export class AppComponent implements OnInit, OnDestroy {
   /* ---------- Forma "Napiši svoj komentar": stiže vlasniku na WhatsApp ili email ---------- */
   reviewOpen=false; reviewSent=false;
   reviewDraft={product:'',text:'',name:'',about:'',consent:false};
-  readonly ownerPhone='38762550007'; readonly ownerEmail='butteriabih@gmail.com';
   get butterNames(){return this.groups.map(g=>g.name);}
   openReview(){this.reviewOpen=true;this.reviewSent=false;}
   closeReview(){this.reviewOpen=false;}
   /** Prikaz imena na stranici: "Mirza Banda" -> "Mirza B." */
   shortName(full:string){const p=full.trim().split(/\s+/);return p.length>1?`${p[0]} ${p[p.length-1].charAt(0).toUpperCase()}.`:p[0]??'';}
-  private reviewMessage(){const d=this.reviewDraft;return ['Novi komentar za butteria.ba','',`Puter: ${d.product}`,`Ime i prezime: ${d.name.trim()} (na stranici: ${this.shortName(d.name)})`,`O meni: ${d.about.trim()||'-'}`,`Komentar: ${d.text.trim()}`,'','Kupac se slaže da se komentar objavi na stranici.'].join('\n');}
-  sendReview(channel:'whatsapp'|'email'){
-    const msg=this.reviewMessage();
-    const url=channel==='whatsapp'?`https://wa.me/${this.ownerPhone}?text=${encodeURIComponent(msg)}`:`mailto:${this.ownerEmail}?subject=${encodeURIComponent('Komentar za Butteria')}&body=${encodeURIComponent(msg)}`;
-    if(channel==='whatsapp')window.open(url,'_blank','noopener');else location.href=url;
-    this.reviewSent=true;this.reviewDraft={product:'',text:'',name:'',about:'',consent:false};
+  reviewBusy=false; reviewError=''; reviewHp='';
+  async sendReview(){
+    const d=this.reviewDraft; if(this.reviewBusy||!d.consent||!d.product||!d.text.trim()||!d.name.trim())return;
+    this.reviewBusy=true;this.reviewError='';
+    try{
+      await firstValueFrom(this.api.post(this.base+'/reviews',{product:d.product,text:d.text.trim(),name:d.name.trim(),about:d.about.trim(),consent:true,website:this.reviewHp}));
+      this.reviewSent=true;this.reviewDraft={product:'',text:'',name:'',about:'',consent:false};
+    }catch(e){this.reviewError=errorText(e)||this.tr('Komentar nije poslan. Pokušajte ponovo za minutu.');}
+    finally{this.reviewBusy=false;}
   }
 
   /* ---------- Proizvodi i veličine tegle ---------- */

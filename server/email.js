@@ -75,4 +75,4 @@ const SAMPLE = {
   items: [{ productName: 'Badem puter', weightGrams: 650, quantity: 1, unitPrice: 27.5 }, { productName: 'Kikiriki puter', weightGrams: 200, quantity: 2, unitPrice: 5.5 }],
   shippingPrice: 10, total: 48.5, estimatedDeliveryDate: null, trackingNumber: 'RR123456789BA'
 };
-module.exports = { TOKENS, emailSettings, sendTemplate, values, SAMPLE };
+module.exports = { TOKENS, emailSettings, sendTemplate, values, SAMPLE, send };

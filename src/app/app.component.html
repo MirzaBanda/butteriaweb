@@ -233,8 +233,9 @@
 <div class="two"><label>{{tr('Ime i prezime')}}<input name="name" [(ngModel)]="reviewDraft.name" required maxlength="60" autocomplete="name"><small *ngIf="reviewDraft.name.trim()">{{tr('Na stranici:')}} {{shortName(reviewDraft.name)}}</small></label>
 <label>{{tr('Nešto o tebi (opcionalno)')}}<input name="about" [(ngModel)]="reviewDraft.about" maxlength="40" [placeholder]="tr('npr. hobi penzioner')"></label></div>
 <label class="check"><input type="checkbox" name="consent" [(ngModel)]="reviewDraft.consent" required>{{tr('Slažem se da Butteria objavi moj komentar sa skraćenim imenom.')}}</label>
-<p class="muted">{{tr('Pošalji komentar putem:')}}</p>
-<div class="actions"><button type="button" class="button wa-btn" [disabled]="revForm.invalid||!reviewDraft.consent" (click)="sendReview('whatsapp')">WhatsApp</button><button type="button" class="button secondary" [disabled]="revForm.invalid||!reviewDraft.consent" (click)="sendReview('email')">Email</button></div>
+<input class="bt-hp" name="website" [(ngModel)]="reviewHp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="message bad" *ngIf="reviewError">{{reviewError}}</p>
+<div class="actions"><button type="submit" class="button" [disabled]="revForm.invalid||!reviewDraft.consent||reviewBusy" (click)="sendReview()">{{reviewBusy?tr('Šaljemo…'):tr('Pošalji komentar')}}</button></div>
 </form></div></div>
 
 <!-- ================= GDJE KUPITI? (prozor s mapom) ================= -->

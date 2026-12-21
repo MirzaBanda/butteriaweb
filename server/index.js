@@ -242,6 +242,23 @@ route('GET', PUB + '/products', async () => (await query('select * from products
 route('GET', PUB + '/settings', async () => publicSettings(await getSettings()));
 route('POST', PUB + '/orders', async req => createOrder(req));
 
+/* Komentar kupca s naslovne ("Napiši svoj komentar"): čuva se u bazi i šalje vlasniku na email radnje.
+   Na stranici se ne pojavljuje sam – vlasnik ga pregleda i doda. */
+route('POST', PUB + '/reviews', async req => {
+  limit(req, 'review', 5, 60 * 60e3);
+  const b = await json(req);
+  if (b.website) return { ok: true }; // skriveno polje: popunjavaju ga samo botovi
+  const product = str(b.product, 80), text = str(b.text, 220), name = str(b.name, 60), about = str(b.about, 40) || '';
+  if (!product || !text || !name) throw bad('Popunite puter, komentar i ime.');
+  if (b.consent !== true) throw bad('Potrebna je saglasnost za objavu.');
+  await query(`insert into site_reviews (product, text, name, about) values ($1, $2, $3, $4)`, [product, text, name, about]);
+  const s = await getSettings();
+  const p = name.trim().split(/\s+/), short = p.length > 1 ? `${p[0]} ${p[p.length - 1].charAt(0).toUpperCase()}.` : p[0];
+  const body = ['Novi komentar sa butteria.ba', '', `Puter: ${product}`, `Komentar: ${text}`, '', `Ime i prezime: ${name} (na stranici: ${short})`, `O sebi: ${about || '-'}`, '', 'Kupac se slaže da se komentar objavi na stranici sa skraćenim imenom.'].join('\n');
+  email.send(s.shopEmail, `Novi komentar: ${product} – ${short}`, body, {}).catch(() => {});
+  return { ok: true };
+});
+
 route('POST', '/api/auth/login', async req => {
   limit(req, 'login', 8, 15 * 60e3);
   const b = await json(req);
