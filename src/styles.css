@@ -579,3 +579,13 @@ h3{letter-spacing:-.015em}
 .bt-faq-list details p,.bt-faq-list details ol{margin:0 0 24px 50px;max-width:640px;color:#eadccd}
 .bt-faq-list details ol a{color:#f3c89c}
 @media(max-width:860px){.bt-faq{padding:60px 0}.bt-faq-in{grid-template-columns:1fr;gap:28px}.bt-faq-list details p,.bt-faq-list details ol{margin-left:0}}
+/* Česta pitanja: zbijenije (manje visine i malo manja slova) */
+.bt-faq{padding:60px 0}
+.bt-faq-head h2{font-size:clamp(34px,3.8vw,52px)}
+.bt-faq-head p{font-size:.98rem;margin-bottom:16px}
+.bt-faq-call{padding:12px 20px;font-size:.95rem}
+.bt-faq-list summary{padding:15px 36px 15px 0;font-size:1rem;gap:18px}
+.bt-faq-n{font-size:.85rem;width:24px}
+.bt-faq-list details p,.bt-faq-list details ol{margin:0 0 18px 42px;font-size:.95rem}
+.bt-faq+.bt-stories{padding-top:56px}
+@media(max-width:860px){.bt-faq{padding:48px 0}.bt-faq-list details p,.bt-faq-list details ol{margin-left:0}}
