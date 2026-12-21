@@ -82,14 +82,32 @@ async function uploadedFile(req) {
 
 /* ---------- ograničenje broja pokušaja (zaštita od zloupotrebe) ---------- */
 const hits = new Map();
+/* IP posjetioca: Render dodaje stvarnu adresu NA KRAJ x-forwarded-for, pa uzimamo zadnju (prvu može izmisliti bilo ko). */
+function clientIp(req) {
+  const xff = String(req.headers['x-forwarded-for'] || '').split(',').map(x => x.trim()).filter(Boolean);
+  return xff.length ? xff[xff.length - 1] : String(req.socket.remoteAddress || '');
+}
 function limit(req, key, max, windowMs) {
-  const ip = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const ip = clientIp(req);
   const k = key + ':' + ip, now = Date.now();
   const list = (hits.get(k) || []).filter(t => now - t < windowMs);
   if (list.length >= max) throw new HttpError(429, 'Previše pokušaja. Pokušajte ponovo za nekoliko minuta.');
   list.push(now); hits.set(k, list);
 }
 setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (!v.some(t => now - t < 3600e3)) hits.delete(k); }, 600e3).unref();
+
+/* Opća zaštita od zasipanja zahtjevima (npr. bot koji stalno osvježava stranicu):
+   po jednoj IP adresi najviše 300 zahtjeva u minuti za cijelu stranicu i 120 za /api.
+   Običan posjetilac napravi par desetina zahtjeva pri otvaranju stranice. */
+const flood = new Map();
+function tooMany(req, isApi) {
+  const ip = clientIp(req), minute = Math.floor(Date.now() / 60e3);
+  let e = flood.get(ip);
+  if (!e || e.m !== minute) { e = { m: minute, all: 0, api: 0 }; flood.set(ip, e); }
+  e.all++; if (isApi) e.api++;
+  return e.all > 300 || (isApi && e.api > 120);
+}
+setInterval(() => { const m = Math.floor(Date.now() / 60e3); for (const [k, v] of flood) if (v.m < m) flood.delete(k); }, 60e3).unref();
 
 /* ---------- prijava (admin) ---------- */
 const b64u = b => Buffer.from(b).toString('base64url');
@@ -391,9 +409,18 @@ function serveStatic(req, res, pathname) {
 const server = http.createServer(async (req, res) => {
   res.setHeader('x-content-type-options', 'nosniff');
   res.setHeader('referrer-policy', 'strict-origin-when-cross-origin');
-  const url = new URL(req.url, 'http://local');
+  res.setHeader('x-frame-options', 'SAMEORIGIN');
+  res.setHeader('content-security-policy', "frame-ancestors 'self'; base-uri 'self'; object-src 'none'");
+  res.setHeader('strict-transport-security', 'max-age=31536000');
+  res.setHeader('permissions-policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  let url;
+  try { url = new URL(req.url, 'http://local'); } catch { res.writeHead(400); return res.end(); }
   const p = url.pathname;
   if (p === '/health') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
+  if (tooMany(req, p.startsWith('/api/'))) {
+    res.writeHead(429, { 'content-type': 'application/json; charset=utf-8', 'retry-after': '60' });
+    return res.end(JSON.stringify({ error: 'Previše zahtjeva. Sačekajte minutu pa pokušajte ponovo.' }));
+  }
   if (!p.startsWith('/api/')) {
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
     return serveStatic(req, res, p);
@@ -418,5 +445,7 @@ const server = http.createServer(async (req, res) => {
   await migrateFin();
   await migrateProd();
   await migrateUvoz();
+  // Spore ili beskonačno otvorene veze (napad koji drži konekcije otvorenim) se prekidaju.
+  server.headersTimeout = 15000; server.requestTimeout = 60000; server.keepAliveTimeout = 10000; server.maxHeadersCount = 100;
   server.listen(PORT, () => console.log('Butteria server radi na portu ' + PORT));
 })().catch(e => { console.error(e); process.exit(1); });
