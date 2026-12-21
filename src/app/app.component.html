@@ -50,12 +50,12 @@
 </div></section>
 
 <section class="bt-sec bt-faq"><div class="bt-wrap bt-faq-in">
-<div class="bt-faq-head"><div class="bt-eyebrow">{{tr('Česta pitanja')}}</div><h2>{{tr('Prije prve')}}<br>{{tr('kašike.')}}</h2><p>{{tr('Odgovori na ono što nas kupci najčešće pitaju.')}}</p><a class="bt-faq-call" href="tel:+38762550007">{{tr('Pitajte nas:')}} +387 62 550 007</a></div>
+<div class="bt-faq-head"><div class="bt-eyebrow">{{tr('Česta pitanja')}}</div><h2>{{tr('Pitali ste,')}}<br>{{tr('mi odgovaramo.')}}</h2><p>{{tr('Odgovori na ono što nas kupci najčešće pitaju.')}}</p><a class="bt-faq-call" href="tel:+38762550007">{{tr('Pitajte nas:')}} +387 62 550 007</a></div>
 <div class="bt-faq-list">
 <details><summary><span class="bt-faq-n">01</span><span class="bt-faq-q">{{tr('Kako mogu naručiti i platiti?')}}</span></summary><p>{{tr('Izaberite putere u shopu, dodajte ih u korpu i potvrdite narudžbu. Plaćate pouzećem, kuriru kada vam donese paket. Možete i lično preuzeti narudžbu na našoj adresi i platiti na licu mjesta.')}}</p></details>
 <details><summary><span class="bt-faq-n">02</span><span class="bt-faq-q">{{tr('Koliko traje i koliko košta dostava?')}}</span></summary><p>{{tr('Dostava traje obično')}} {{settings?.deliveryDaysMin??5}}–{{settings?.deliveryDaysMax??7}} {{tr('radnih dana.')}} {{tr('Poštarina je')}} {{priceLight}} KM {{tr('za pakete do')}} {{heavyLimit/1000}} kg, {{tr('a za teže')}} {{priceHeavy}} KM. {{tr('Tačan iznos vidite u korpi prije potvrde.')}}</p></details>
 <details><summary><span class="bt-faq-n">03</span><span class="bt-faq-q">{{tr('Mogu li lično preuzeti narudžbu?')}}</span></summary><p>{{tr('Možete, bez poštarine. U korpi izaberite lično preuzimanje, a narudžba vas čeka na adresi')}} {{pickup.address}}, {{pickup.postalCode}} {{pickup.city}}.</p></details>
-<details><summary><span class="bt-faq-n">04</span><span class="bt-faq-q">{{tr('Na vrhu tegle se izdvojilo malo ulja. Je li to u redu?')}}</span></summary><p>{{tr('Jeste. To je prirodno ulje iz ploda, jer u puter ne dodajemo stabilizatore. Samo ga dobro promiješajte kašikom.')}}</p></details>
+<details><summary><span class="bt-faq-n">04</span><span class="bt-faq-q">{{tr('Na vrhu tegle se izdvojilo malo ulja. Je li to u redu?')}}</span></summary><p>{{tr('Jeste. To je prirodno ulje iz ploda, jer u puter ne dodajemo stabilizatore. Samo ga dobro promiješajte.')}}</p></details>
 <details><summary><span class="bt-faq-n">05</span><span class="bt-faq-q">{{tr('Šta ako paket stigne oštećen?')}}</span></summary><ol class="bt-claim-steps">
 <li><b>{{tr('Otvorite paket odmah po prijemu')}}</b> {{tr('i provjerite da li se nešto oštetilo u dostavi.')}}</li>
 <li><b>{{tr('Ako je oštećen, tražite od dostavljača izjavu o oštećenju.')}}</b> {{tr('Izjava se sačinjava na adresi dostave, dok je dostavljač tu.')}}</li>
@@ -64,7 +64,7 @@
 </div></div></section>
 
 <section class="bt-stories" (mouseenter)="revPause(true)" (mouseleave)="revPause(false)" (focusin)="revPause(true)" (focusout)="revPause(false)"><div class="bt-wrap">
-<div class="bt-stories-head"><h2>{{tr('Rekli su uz kašiku')}}</h2><p>{{tr('Šta kažu oni koji su već zagrabili kašikom.')}}</p></div>
+<div class="bt-stories-head"><h2>{{tr('Rekli su uz kašiku')}}</h2><p>{{tr('Šta kažu oni koji su već probali.')}}</p></div>
 <div class="bt-stories-track" aria-live="polite">
 <figure class="story" *ngFor="let r of reviews; let i=index" [attr.data-pos]="revPos(i)" [style]="revColor(r.product)" [attr.aria-hidden]="revPos(i)!=='0'&&revPos(i)!=='1'&&revPos(i)!=='m1'">
 <div class="story-top"><span class="story-prod">{{r.product}}</span><span class="story-demo" *ngIf="r.demo">{{tr('Primjer')}}</span></div>
@@ -77,7 +77,7 @@
 
 <section class="bt-recband"><div class="bt-recband-in">
 <div class="bt-recband-text"><div class="bt-hero3-eyebrow">{{tr('Recepti')}}</div>
-<h2>{{tr('Kašika ide')}}<br>{{tr('svuda.')}}</h2>
+<h2>{{tr('Puter ide')}}<br>{{tr('svuda.')}}</h2>
 <p>{{tr('Kolači bez pečenja, topli lava kolač, kremasti doručak ili sladoled od banane. Jednostavni recepti u kojima Butteria puter igra glavnu ulogu.')}}</p>
 <div class="bt-hero-actions"><a class="button btn-light" href="#recepti">{{tr('Pogledaj recepte')}} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="button btn-outline-light" href="#shop">{{tr('Idi u shop')}}</a></div></div>
 <div class="bt-recband-collage"><a class="bt-rc bt-rc1" href="#recepti" (click)="openRecipe('cheesecake-kikiriki-dzem',$event)"><img src="img/recepti/cheesecake-kikiriki-dzem.jpg" [alt]="tr('Cheesecake kocke')" loading="lazy"><span>{{tr('Cheesecake kocke')}}</span></a><a class="bt-rc bt-rc2" href="#recepti" (click)="openRecipe('lava-kolac-kikiriki',$event)"><img src="img/recepti/lava-kolac-kikiriki.jpg" [alt]="tr('Lava kolač')" loading="lazy"><span>{{tr('Lava kolač')}}</span></a><a class="bt-rc bt-rc3" href="#recepti" (click)="openRecipe('brownies-badem',$event)"><img src="img/recepti/brownies-badem.jpg" [alt]="tr('Brownies s bademom')" loading="lazy"><span>{{tr('Brownies s bademom')}}</span></a><a class="bt-rc bt-rc4" href="#recepti" (click)="openRecipe('korpice-kikiriki-cokolada',$event)"><img src="img/recepti/korpice-kikiriki-cokolada.jpg" [alt]="tr('Korpice s čokoladom')" loading="lazy"><span>{{tr('Korpice s čokoladom')}}</span></a><a class="bt-rc bt-rc5" href="#recepti" (click)="openRecipe('dorucak-badem',$event)"><img src="img/recepti/kasa-badem.jpg" [alt]="tr('Kaša s bademom')" loading="lazy"><span>{{tr('Kaša s bademom')}}</span></a><a class="bt-rc bt-rc6" href="#recepti" (click)="openRecipe('sladoled-banana-kikiriki',$event)"><img src="img/recepti/sladoled-banana-kikiriki.jpg" [alt]="tr('Sladoled od banane')" loading="lazy"><span>{{tr('Sladoled od banane')}}</span></a></div>
@@ -105,7 +105,7 @@
 
 <!-- ================= SHOP ================= -->
 <ng-container *ngIf="view==='shop'">
-<section class="bt-page-head"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Shop · 11 okusa sa kamenog mlina')}}</div><h1>{{tr('Izaberi svoju kašiku.')}}</h1><p class="lead">{{tr('Od čistog badema do lješnjaka s kakaom. Odaberite okus i veličinu tegle, ostalo je do kašike.')}}</p></div></section>
+<section class="bt-page-head"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Shop · 11 okusa sa kamenog mlina')}}</div><h1>{{tr('Koji je tvoj okus?')}}</h1><p class="lead">{{tr('Od čistog badema do lješnjaka s kakaom. Odaberite okus i veličinu tegle.')}}</p></div></section>
 <section class="bt-sec bt-sec-top0"><div class="bt-wrap">
 <p *ngIf="loading" class="message">{{tr('Učitavamo ponudu…')}}</p><div *ngIf="error&&!loading" class="message bad">{{error}} <button class="link" (click)="refreshStore()">{{tr('Pokušaj ponovo')}}</button></div>
 <div class="bt-grid"><ng-container *ngFor="let g of groups"><ng-container *ngTemplateOutlet="productCard;context:{$implicit:g,full:true}"></ng-container></ng-container></div>

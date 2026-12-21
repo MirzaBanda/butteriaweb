@@ -650,7 +650,7 @@ Object.assign(translations, {
   "Šta je s alergenima?": { "en": "What about allergens?" },
   "Alergeni su navedeni kod svakog proizvoda. Svi puteri se prave u istom prostoru, pa mogu sadržavati kikiriki i orašaste plodove u tragovima.": { "en": "Allergens are listed with each product. All butters are made in the same space, so they may contain traces of peanuts and tree nuts." },
   "Na vrhu tegle se izdvojilo malo ulja. Je li to u redu?": { "en": "A little oil has separated on top. Is that okay?" },
-  "Jeste. To je prirodno ulje iz ploda, jer u puter ne dodajemo stabilizatore. Samo ga dobro promiješajte kašikom.": { "en": "Yes. It is the natural oil from the nut, because we add no stabilisers. Just stir it well with a spoon." },
+  "Jeste. To je prirodno ulje iz ploda, jer u puter ne dodajemo stabilizatore. Samo ga dobro promiješajte.": { "en": "Yes. It is the natural oil from the nut, because we add no stabilisers. Just stir it well with a spoon." },
   "Gdje vas mogu kupiti u radnji?": { "en": "Where can I buy you in a shop?" },
   "Spisak radnji po gradovima je na stranici": { "en": "The list of shops by city is on the page" },
   "Šta ako paket stigne oštećen?": { "en": "What if the parcel arrives damaged?" },
@@ -666,5 +666,11 @@ Object.assign(translations, {
   "Odgovori na ono što nas kupci najčešće pitaju.": { "en": "Answers to what customers ask us most." },
   "Izbor kupaca": { "en": "Customers' pick" },
   "Najčešće u korpi.": { "en": "Most often in the cart." },
-  "Oni koji uvijek prvi odu.": { "en": "The ones that always go first." }
+  "Oni koji uvijek prvi odu.": { "en": "The ones that always go first." },
+  "Pitali ste,": { "en": "You asked," },
+  "mi odgovaramo.": { "en": "we answer." },
+  "Šta kažu oni koji su već probali.": { "en": "What people who have tried it say." },
+  "Puter ide": { "en": "Butter goes" },
+  "Koji je tvoj okus?": { "en": "Which flavour is yours?" },
+  "Od čistog badema do lješnjaka s kakaom. Odaberite okus i veličinu tegle.": { "en": "From pure almond to hazelnut with cocoa. Choose the flavour and jar size." }
 });
