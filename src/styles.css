@@ -647,3 +647,23 @@ h3{letter-spacing:-.015em}
 .bt-thanks-sec .bt-thank-card h3{color:#f3c89c}
 .bt-thanks-sec .bt-thank-card p{color:#eadccd}
 .bt-thanks-sec .heart{color:#e0a46c}
+
+/* ---------- Gdje kupiti: spisak lijevo, karta desno ---------- */
+.bt-near{display:inline-flex;align-items:center;gap:6px;border:1.5px dashed var(--brand,#84461f)!important;color:var(--brand,#84461f)!important;background:#fff!important}
+.bt-geo-msg{margin:12px 0 0;font-weight:600;color:var(--brand,#84461f)}
+.bt-storemap{display:grid;grid-template-columns:360px minmax(0,1fr);gap:28px;align-items:stretch}
+.bt-storelist{display:flex;flex-direction:column;gap:10px}
+.bt-storelist h2{margin:0 0 6px;font-size:clamp(28px,3vw,40px)}
+.bt-storeitem{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;width:100%;padding:16px 18px;border-radius:16px;border:1.5px solid var(--line,#e4d7ca);background:#fff;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
+.bt-storeitem b{font-size:1.08rem}
+.bt-storeitem span{color:var(--muted,#7a6a5c);font-size:.95rem}
+.bt-storeitem small{color:var(--brand,#84461f);font-weight:700}
+.bt-storeitem:hover{border-color:#c98b5a}
+.bt-storeitem.on{background:#2a1b12;border-color:#2a1b12;color:#fff8ef}
+.bt-storeitem.on span{color:#eadccd}.bt-storeitem.on small{color:#f3c89c}
+.bt-storelink{margin-top:4px;font-weight:700;color:var(--brand,#84461f)}
+.bt-mapbox{border-radius:24px;overflow:hidden;box-shadow:0 18px 40px rgba(60,35,20,.12);min-height:520px;background:#e9e2d8}
+.bt-map{width:100%;height:100%;min-height:520px}
+.bt-pin span{display:block;width:100%;height:100%;border-radius:50%;background:#84461f;border:3px solid #fff8ef;box-shadow:0 4px 10px rgba(0,0,0,.35);box-sizing:border-box}
+.bt-pin.on span{background:#e0a46c;border-color:#2a1b12;border-width:4px}
+@media(max-width:860px){.bt-storemap{grid-template-columns:1fr}.bt-mapbox{order:-1;min-height:340px}.bt-map{min-height:340px}}

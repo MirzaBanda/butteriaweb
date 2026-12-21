@@ -15,7 +15,7 @@ import { MUNICIPALITIES, Municipality, plain } from './municipalities';
 import { RAW_RECIPES, JAR_NET } from './sirovine';
 import { STORY, STORY_TITLE, STORY_LEAD, STORY_OUTRO, STORY_THANKS } from './story';
 import { butterColor } from './colors';
-import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -62,7 +62,53 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly year = new Date().getFullYear();
   /** Gradovi redom kako su upisani u locations.ts, sa svojim radnjama. */
   readonly cities:{city:string;shops:{l:typeof LOCATIONS[number];i:number}[]}[] = LOCATIONS.reduce((acc,l,i)=>{let c=acc.find(x=>x.city===l.city);if(!c){c={city:l.city,shops:[]};acc.push(c);}c.shops.push({l,i});return acc;},[] as {city:string;shops:{l:typeof LOCATIONS[number];i:number}[]}[]);
-  cityFilter='';
+  cityFilter='Sarajevo'; activeStore=-1; geoBusy=false; geoMsg='';
+  get cityShops(){return this.cities.find(c=>c.city===this.cityFilter)?.shops??[];}
+  /* ---------- Karta radnji (Leaflet + OpenStreetMap, bez API ključa) ---------- */
+  private map:any=null; private markers:any[]=[];
+  @ViewChild('storeMap') set storeMapEl(el:ElementRef<HTMLElement>|undefined){if(el)this.initMap(el.nativeElement);else{this.map?.remove();this.map=null;this.markers=[];}}
+  private loadLeaflet():Promise<any>{
+    const w=window as any; if(w.L)return Promise.resolve(w.L);
+    return new Promise((res,rej)=>{
+      const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(css);
+      const js=document.createElement('script');js.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';js.onload=()=>res(w.L);js.onerror=rej;document.head.appendChild(js);
+    });
+  }
+  private async initMap(el:HTMLElement){
+    let L:any; try{L=await this.loadLeaflet();}catch{this.geoMsg=this.tr('Karta se nije učitala. Osvježite stranicu.');return;}
+    if(this.map)this.map.remove();
+    this.map=L.map(el,{scrollWheelZoom:false,zoomControl:true});
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(this.map);
+    this.markers=LOCATIONS.map((l,i)=>{
+      if(l.lat==null||l.lng==null)return null;
+      const m=L.marker([l.lat,l.lng],{icon:this.pin(L,false),title:l.name,keyboard:true}).addTo(this.map);
+      m.bindPopup(`<b>${l.name}</b><br>${l.address}, ${l.city}`);
+      m.on('click',()=>{this.activeStore=i;this.cityFilter=l.city;this.refreshPins();});
+      return m;
+    });
+    this.showCity(this.cityFilter);
+  }
+  private pin(L:any,on:boolean){return L.divIcon({className:'bt-pin'+(on?' on':''),html:'<span></span>',iconSize:on?[34,34]:[22,22],iconAnchor:on?[17,17]:[11,11]});}
+  private refreshPins(){const L=(window as any).L;if(!L)return;this.markers.forEach((m,i)=>{if(!m)return;m.setIcon(this.pin(L,i===this.activeStore));m.setZIndexOffset(i===this.activeStore?1000:0);});}
+  showCity(city:string){
+    this.cityFilter=city;this.activeStore=-1;this.refreshPins();
+    const pts=LOCATIONS.filter(l=>l.city===city&&l.lat!=null).map(l=>[l.lat,l.lng]);
+    if(!this.map||!pts.length)return;
+    if(pts.length===1)this.map.setView(pts[0],15);else this.map.fitBounds(pts,{padding:[50,50],maxZoom:15});
+  }
+  focusStore(i:number){
+    const l=LOCATIONS[i];this.cityFilter=l.city;this.activeStore=i;this.refreshPins();
+    if(this.map&&l.lat!=null){this.map.setView([l.lat,l.lng],16,{animate:true});this.markers[i]?.openPopup();}
+  }
+  nearestStore(){
+    if(!navigator.geolocation){this.geoMsg=this.tr('Vaš preglednik ne podržava lokaciju.');return;}
+    this.geoBusy=true;this.geoMsg='';
+    navigator.geolocation.getCurrentPosition(p=>{
+      const {latitude:a,longitude:b}=p.coords;let best=-1,bd=1e9;
+      LOCATIONS.forEach((l,i)=>{if(l.lat==null||l.lng==null)return;const d=Math.hypot(l.lat-a,(l.lng-b)*Math.cos(a*Math.PI/180));if(d<bd){bd=d;best=i;}});
+      this.geoBusy=false;if(best>=0){this.focusStore(best);this.geoMsg=this.tr('Najbliža radnja:')+' '+LOCATIONS[best].name+' ('+Math.round(bd*111)+' km)';}
+    },()=>{this.geoBusy=false;this.geoMsg=this.tr('Lokacija nije dozvoljena. Izaberite grad iznad.');},{timeout:10000,maximumAge:600000});
+  }
   /** Slike radnji koje nisu (još) dodane: kartica tada pokazuje inicijal. */
   missingImg=new Set<number>();
   mapLink(i:number){const l=LOCATIONS[i];if(l.mapsUrl)return l.mapsUrl;return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(`${l.address}, ${l.city}`);}

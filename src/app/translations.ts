@@ -678,5 +678,13 @@ Object.assign(translations, {
   "Prije": { "en": "Before" },
   "Danas": { "en": "Today" },
   "Prve tegle pod imenom Bonsai Natural": { "en": "Our first jars as Bonsai Natural" },
-  "Nova Butteria tegla kikiriki putera": { "en": "The new Butteria peanut butter jar" }
+  "Nova Butteria tegla kikiriki putera": { "en": "The new Butteria peanut butter jar" },
+  "Tražim…": { "en": "Searching…" },
+  "Najbliža meni": { "en": "Nearest to me" },
+  "Najbliža radnja:": { "en": "Nearest shop:" },
+  "Lokacija nije dozvoljena. Izaberite grad iznad.": { "en": "Location not allowed. Pick a city above." },
+  "Vaš preglednik ne podržava lokaciju.": { "en": "Your browser does not support location." },
+  "Karta se nije učitala. Osvježite stranicu.": { "en": "The map did not load. Please refresh the page." },
+  "Upute do radnje u Google Maps": { "en": "Directions in Google Maps" },
+  "Karta radnji": { "en": "Shop map" }
 });

@@ -92,20 +92,21 @@
 <!-- ================= GDJE KUPITI ================= -->
 <ng-container *ngIf="view==='gdje-kupiti'">
 <section class="bt-page-head"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Gdje kupiti?')}}</div><h1>{{tr('Butteria na policama')}}</h1><p class="lead">{{tr('Naše putere pronađite u ovim radnjama širom BiH, ili ih naručite online.')}}</p>
-<div class="bt-cityfilter" role="group" [attr.aria-label]="tr('Grad')"><button type="button" [class.on]="!cityFilter" [attr.aria-pressed]="!cityFilter" (click)="cityFilter=''">{{tr('Svi gradovi')}}</button><button type="button" *ngFor="let c of cities" [class.on]="cityFilter===c.city" [attr.aria-pressed]="cityFilter===c.city" (click)="cityFilter=c.city">{{c.city}} <span>{{c.shops.length}}</span></button></div>
+<div class="bt-cityfilter" role="group" [attr.aria-label]="tr('Grad')"><button type="button" *ngFor="let c of cities" [class.on]="cityFilter===c.city" [attr.aria-pressed]="cityFilter===c.city" (click)="showCity(c.city)">{{c.city}} <span>{{c.shops.length}}</span></button>
+<button type="button" class="bt-near" (click)="nearestStore()" [disabled]="geoBusy"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>{{geoBusy?tr('Tražim…'):tr('Najbliža meni')}}</button></div>
+<p class="bt-geo-msg" *ngIf="geoMsg" role="status">{{geoMsg}}</p>
 </div></section>
-<section class="bt-sec bt-sec-top0"><div class="bt-wrap">
-<div class="bt-city" *ngFor="let c of cities" [hidden]="cityFilter&&cityFilter!==c.city">
-<div class="bt-city-name"><h2>{{c.city}}</h2><small>{{c.shops.length}} {{c.shops.length===1?tr('mjesto'):tr('mjesta')}}</small></div>
-<div class="bt-stores">
-<article class="bt-store" *ngFor="let s of c.shops; let k=index" [class.flip]="k%2===1">
-<div class="bt-store-img"><img *ngIf="s.l.image&&!missingImg.has(s.i);else storeInitial" [src]="s.l.image" [alt]="s.l.name" loading="lazy" (error)="missingImg.add(s.i)"><ng-template #storeInitial><div class="bt-store-ph" aria-hidden="true"><span>{{s.l.name.charAt(0)}}</span></div></ng-template></div>
-<div class="bt-store-body"><h3>{{s.l.name}}</h3><p class="bt-store-addr">{{s.l.address}}, {{s.l.city}}</p><p class="bt-store-note" *ngIf="s.l.note">{{t(s.l.note)}}</p>
-<a class="button ghost small" [href]="mapLink(s.i)" target="_blank" rel="noopener">{{tr('Otvori u Google Maps')}} ↗</a></div>
-</article>
-</div></div>
-<div class="bt-store-online"><div><h2>{{tr('Nema radnje u vašem gradu?')}}</h2><p>{{tr('Naručite online, dostava na adresu i plaćanje pouzećem.')}}</p></div><a class="button big" href="#shop">{{tr('Idi u shop')}} →</a></div>
-</div></section>
+<section class="bt-sec bt-sec-top0"><div class="bt-wrap bt-storemap">
+<div class="bt-storelist">
+<h2>{{cityFilter}}</h2>
+<button type="button" class="bt-storeitem" *ngFor="let s of cityShops" [class.on]="activeStore===s.i" (click)="focusStore(s.i)" [attr.aria-pressed]="activeStore===s.i">
+<b>{{s.l.name}}</b><span>{{s.l.address}}, {{s.l.city}}</span><small *ngIf="s.l.note">{{t(s.l.note)}}</small></button>
+<a class="bt-storelink" *ngIf="activeStore>=0" [href]="mapLink(activeStore)" target="_blank" rel="noopener">{{tr('Upute do radnje u Google Maps')}} ↗</a>
+</div>
+<div class="bt-mapbox"><div #storeMap class="bt-map" role="region" [attr.aria-label]="tr('Karta radnji')"></div></div>
+</div>
+<div class="bt-wrap"><div class="bt-store-online"><div><h2>{{tr('Nema radnje u vašem gradu?')}}</h2><p>{{tr('Naručite online, dostava na adresu i plaćanje pouzećem.')}}</p></div><a class="button big" href="#shop">{{tr('Idi u shop')}} →</a></div></div>
+</section>
 </ng-container>
 
 <!-- ================= SHOP ================= -->
