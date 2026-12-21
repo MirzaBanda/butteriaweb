@@ -108,7 +108,7 @@
 
 <!-- ================= SHOP ================= -->
 <ng-container *ngIf="view==='shop'">
-<section class="bt-page-head"><div class="bt-wrap"><div class="bt-eyebrow">Shop</div><h1>{{tr('Svi Butteria puteri')}}</h1><p class="lead">{{tr('Odaberite okus i veličinu tegle, pa dodajte u korpu.')}}</p></div></section>
+<section class="bt-page-head"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Shop · 11 okusa sa kamenog mlina')}}</div><h1>{{tr('Izaberi svoju kašiku.')}}</h1><p class="lead">{{tr('Od čistog badema do lješnjaka s kakaom. Odaberite okus i veličinu tegle, ostalo je do kašike.')}}</p></div></section>
 <section class="bt-sec bt-sec-top0"><div class="bt-wrap">
 <p *ngIf="loading" class="message">{{tr('Učitavamo ponudu…')}}</p><div *ngIf="error&&!loading" class="message bad">{{error}} <button class="link" (click)="refreshStore()">{{tr('Pokušaj ponovo')}}</button></div>
 <div class="bt-grid"><ng-container *ngFor="let g of groups"><ng-container *ngTemplateOutlet="productCard;context:{$implicit:g,full:true}"></ng-container></ng-container></div>

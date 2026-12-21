@@ -653,5 +653,8 @@ Object.assign(translations, {
   "Jeste. To je prirodno ulje iz ploda, jer u puter ne dodajemo stabilizatore. Samo ga dobro promiješajte kašikom.": { "en": "Yes. It is the natural oil from the nut, because we add no stabilisers. Just stir it well with a spoon." },
   "Gdje vas mogu kupiti u radnji?": { "en": "Where can I buy you in a shop?" },
   "Spisak radnji po gradovima je na stranici": { "en": "The list of shops by city is on the page" },
-  "Šta ako paket stigne oštećen?": { "en": "What if the parcel arrives damaged?" }
+  "Šta ako paket stigne oštećen?": { "en": "What if the parcel arrives damaged?" },
+  "Shop · 11 okusa sa kamenog mlina": { "en": "Shop · 11 stone-ground flavours" },
+  "Izaberi svoju kašiku.": { "en": "Pick your spoonful." },
+  "Od čistog badema do lješnjaka s kakaom. Odaberite okus i veličinu tegle, ostalo je do kašike.": { "en": "From pure almond to hazelnut with cocoa. Choose the flavour and jar size, the spoon does the rest." }
 });
