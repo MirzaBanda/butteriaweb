@@ -61,10 +61,14 @@
 <div class="bt-center bt-stories-cta"><button type="button" class="button ghost" (click)="openReview()">{{tr('Napiši svoj komentar')}}</button></div>
 </div></section>
 
-<section class="bt-hero3 bt-rec-banner"><img [src]="recipeHeroImage" [alt]="tr('Smoothie zdjele s bananom, granolom i kokosom na drvenom stolu')" loading="lazy" width="1920" height="1280">
-<div class="bt-hero3-text"><div class="bt-hero3-eyebrow">{{tr('Recepti')}}</div><h2>{{tr('Čarobni recepti')}}<small>{{tr('sa Butteria puterima')}}</small></h2>
-<p>{{tr('Od brzog doručka do slatkih zalogaja bez pečenja. Jednostavne ideje u kojima puter od orašastih plodova i sjemenki igra glavnu ulogu.')}}</p>
-<div class="bt-hero-actions"><a class="button btn-light" href="#recepti">{{tr('Pogledaj recepte')}} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="button btn-outline-light" href="#shop">{{tr('Idi u shop')}}</a></div></div></section>
+<section class="bt-recfeat"><div class="bt-recfeat-in">
+<div class="bt-recfeat-text"><div class="bt-hero3-eyebrow">{{tr('Recept koji osvaja')}}</div>
+<h2>{{tr('Bez rerne.')}}<br>{{tr('Bez muke.')}}</h2>
+<h3>{{tr('Cheesecake kocke s kikiriki puterom i džemom')}}</h3>
+<p>{{tr('Hrskava podloga od keksa, oblak krema s kikiriki puterom i šare od džema od jagoda. Ne pali se rerna, a frižider preko noći odradi ostalo.')}}</p>
+<div class="bt-hero-actions"><a class="button btn-light" href="#recepti" (click)="openRecipe('cheesecake-kikiriki-dzem',$event)">{{tr('Pogledaj recept')}} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="button btn-outline-light" href="#recepti">{{tr('Svi recepti')}}</a></div></div>
+<figure class="bt-recfeat-img"><img src="img/recepti/cheesecake-kikiriki-dzem.jpg" [alt]="tr('Cheesecake kocke s kikiriki puterom i džemom od jagoda')" loading="lazy" width="733" height="917"></figure>
+</div></section>
 </ng-container>
 
 <!-- ================= GDJE KUPITI ================= -->
@@ -101,7 +105,7 @@
 <ng-container *ngIf="view==='recepti'">
 <section class="bt-page-head"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Recepti')}}</div><h1>{{tr('Ideje za svaki dan')}}</h1><p class="lead">{{tr('Jednostavni recepti s Butteria puterima.')}}</p></div></section>
 <section class="bt-sec bt-sec-top0"><div class="bt-wrap"><div class="bt-recipes">
-<article class="bt-recipe" *ngFor="let r of recipes"><div class="bt-recipe-img"><img *ngIf="r.image;else recipePh" [src]="r.image" [alt]="t(r.title)" loading="lazy"><ng-template #recipePh><div class="placeholder">butteria.</div></ng-template></div>
+<article class="bt-recipe" *ngFor="let r of recipes" [id]="'recept-'+r.id"><div class="bt-recipe-img"><img *ngIf="r.image;else recipePh" [src]="r.image" [alt]="t(r.title)" loading="lazy"><ng-template #recipePh><div class="placeholder">butteria.</div></ng-template></div>
 <div class="bt-recipe-body"><h3>{{t(r.title)}}</h3><p><strong>{{tr('Treba:')}}</strong> {{t(r.ingredients)}}</p><p>{{t(r.steps)}}</p></div></article>
 </div><div class="bt-center bt-shop-cta"><a class="button big" href="#shop">{{tr('Idi u shop')}}</a></div></div></section>
 </ng-container>

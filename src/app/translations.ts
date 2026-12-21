@@ -604,5 +604,13 @@ Object.assign(translations, {
   "mjesta": { "en": "places" },
   "Nema radnje u vašem gradu?": { "en": "No shop in your city?" },
   "Puteri od orašastih plodova i sjemenki, svježe mljeveni na kamenom mlinu.": { "en": "Nut and seed butters, freshly ground on a stone mill." },
-  "Brzi linkovi": { "en": "Quick links" }
+  "Brzi linkovi": { "en": "Quick links" },
+  "Recept koji osvaja": { "en": "A recipe that wins hearts" },
+  "Bez rerne.": { "en": "No oven." },
+  "Bez muke.": { "en": "No fuss." },
+  "Cheesecake kocke s kikiriki puterom i džemom": { "en": "Peanut butter and jam cheesecake bars" },
+  "Hrskava podloga od keksa, oblak krema s kikiriki puterom i šare od džema od jagoda. Ne pali se rerna, a frižider preko noći odradi ostalo.": { "en": "A crunchy biscuit base, a cloud of peanut butter cream and swirls of strawberry jam. No oven needed, the fridge does the rest overnight." },
+  "Pogledaj recept": { "en": "See the recipe" },
+  "Svi recepti": { "en": "All recipes" },
+  "Cheesecake kocke s kikiriki puterom i džemom od jagoda": { "en": "Peanut butter cheesecake bars with strawberry jam" }
 });
