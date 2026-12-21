@@ -4,47 +4,56 @@
    ============================================================ */
 import { LocalText } from './recipes';
 
-export interface StoryStep { mark: LocalText; title: LocalText; text: LocalText; }
+export interface StoryImage { src: string; alt: LocalText; w: number; h: number; }
+export interface StoryStep { mark: LocalText; title: LocalText; text: LocalText; images?: StoryImage[]; compare?: boolean; }
 
 export const STORY_TITLE: LocalText = { bs: 'Krenuli smo po čokoladu, a pronašli puter', en: 'We set out to make chocolate and found butter' };
 export const STORY_LEAD: LocalText = {
-  bs: 'Butteria nije nastala iz poslovnog plana. Nastala je iz jedne velike ideje, jednog kamenog mlina, kesice kikirikija i mnogo ljubavi. Ovo je naša priča, od Bonsai Naturala do Butterie.',
-  en: 'Butteria wasn’t born from a business plan. It was born from one big idea, one stone mill, a bag of peanuts and a lot of love. This is our story, from Bonsai Natural to Butteria.'
+  bs: 'Butteria nije nastala iz poslovnog plana, nego iz jedne velike ideje, jednog kamenog mlina i kesice kikirikija. Ovo je naša priča, od Bonsai Naturala do Butterie.',
+  en: 'Butteria wasn’t born from a business plan, but from one big idea, one stone mill and a bag of peanuts. This is our story, from Bonsai Natural to Butteria.'
 };
 
 export const STORY: StoryStep[] = [
   { mark: { bs: '2019.', en: '2019' },
     title: { bs: 'Ideja: zdrava čokolada od zrna do table', en: 'The idea: healthy bean-to-bar chocolate' },
-    text: { bs: 'Ona iz Travnika, on sa Ilidže, a život nas je tada odveo u Donji Vakuf, gdje je on radio. Nova sredina, daleko od porodice, i jedna velika želja: da pravimo zdravu čokoladu, od zrna kakaa do table. Kupili smo mašine, među njima i kameni mlin. Ali čist kakao kao sirovina bio je preskup za mali početak.',
-            en: 'She is from Travnik, he is from Ilidža, and life had taken us to Donji Vakuf, where he worked. A new town, far from family, and one big wish: to make healthy chocolate, from cocoa bean to bar. We bought the machines, a stone mill among them. But pure cocoa was far too expensive for a small start.' } },
+    text: { bs: 'Život nas je tada odveo u Donji Vakuf. Nova sredina, daleko od porodice, i jedna velika želja: praviti zdravu čokoladu, od zrna kakaa do table. Kupili smo mašine, među njima i kameni mlin. Ali čist kakao bio je preskup za mali početak.',
+            en: 'Life had taken us to Donji Vakuf. A new town, far from family, and one big wish: to make healthy chocolate, from cocoa bean to bar. We bought the machines, a stone mill among them. But pure cocoa was far too expensive for a small start.' } },
   { mark: { bs: 'Uz kafu', en: 'Over coffee' },
-    title: { bs: 'Mašine ne smiju stajati', en: 'The machines can’t stand idle' },
-    text: { bs: 'Mlin je mjesecima čekao svoju svrhu. Onda je, jednog dana uz kafu, pala ideja: hajde da probamo s kikirikijem. Ono što je izašlo iznenadilo je i nas: kremasta, svilenkasta tekstura kakvu do tada nismo vidjeli ni na jednom puteru. Nije trebalo dodavati ni ulje ni bilo šta drugo, samo plod i kamen koji ga polako i strpljivo pretvara u puter. Tako je rođena naša puterizacija.',
-            en: 'For months the mill waited for a purpose. Then one day, over coffee, came the idea: let’s try peanuts. What came out surprised even us: a creamy, silky texture we had never seen in any nut butter. No oil, nothing added, just the nut and the stone slowly and patiently turning it into butter. That is how our “butterization” was born.' } },
+    title: { bs: 'Mlin ne smije stajati', en: 'The mill can’t stand idle' },
+    text: { bs: 'Mlin je mjesecima čekao svoju svrhu. Onda je jednog dana, uz kafu, pala ideja: hajde da probamo s kikirikijem. Ono što je izašlo iznenadilo je i nas: kremasta, svilenkasta tekstura, bez ijedne dodane kapi ulja. Samo plod i kamen koji ga strpljivo pretvara u puter. Tako je počela naša puterizacija.',
+            en: 'For months the mill waited for a purpose. Then one day, over coffee, came the idea: let’s try peanuts. What came out surprised even us: a creamy, silky texture without a single drop of added oil. Just the nut and the stone patiently turning it into butter. That is how our “butterization” began.' },
+    images: [
+      { src: 'img/proces-mlin.jpg', alt: { bs: 'Sipanje ploda u kameni mlin', en: 'Pouring nuts into the stone mill' }, w: 800, h: 800 },
+      { src: 'img/proces-kikiriki.jpg', alt: { bs: 'Kremasti kikiriki puter u kamenom mlinu', en: 'Creamy peanut butter in the stone mill' }, w: 636, h: 1000 }
+    ] },
   { mark: { bs: 'Prvi kupci', en: 'First customers' },
     title: { bs: 'Vjetar u leđa', en: 'Wind in our sails' },
-    text: { bs: 'Prve tegle podijelili smo i prodali prijateljima i poznanicima. Reakcije su bile sjajne, i upravo nam je to dalo hrabrosti da nastavimo.',
-            en: 'We shared and sold our first jars to friends and acquaintances. The feedback was wonderful, and it gave us the courage to keep going.' } },
+    text: { bs: 'Prve tegle otišle su prijateljima i poznanicima. Reakcije su bile toliko dobre da nismo imali izbora: nastavili smo.',
+            en: 'Our first jars went to friends and acquaintances. The feedback was so good that we had no choice: we kept going.' } },
   { mark: { bs: '2020.', en: '2020' },
     title: { bs: 'Rođen je Bonsai Natural', en: 'Bonsai Natural is born' },
-    text: { bs: 'Uz podršku Fondacije Mozaik zvanično smo registrovali biznis i opremili mali, ali sasvim dovoljan prostor za proizvodnju u Donjem Vakufu. Ime Bonsai Natural dobio je po našoj prvoj biljci, malom drvetu koje smo stalno oživljavali jer smo ga zaboravljali zaliti. Sve se dešavalo u jeku pandemije COVID-19 i bojali smo se da niko neće kupovati. Bili smo u krivu: ljudi su se okrenuli zdravijoj ishrani i tegle su počele odlaziti.',
-            en: 'With support from the Mozaik Foundation we officially registered the business and equipped a small but perfectly adequate production space in Donji Vakuf. We named it Bonsai Natural after our first plant, a little tree we kept reviving because we kept forgetting to water it. It all happened at the height of the COVID-19 pandemic and we feared no one would buy. We were wrong: people turned to healthier food and the jars started to sell.' } },
+    text: { bs: 'Uz podršku Fondacije Mozaik registrovali smo biznis i opremili mali prostor za proizvodnju u Donjem Vakufu. Ime Bonsai Natural dali smo po našoj prvoj biljci, malom drvetu koje smo stalno spašavali jer smo ga zaboravljali zaliti. Bila je to godina pandemije i bojali smo se da niko neće kupovati. Desilo se suprotno: ljudi su se okrenuli zdravijoj hrani, a tegle su počele odlaziti.',
+            en: 'With support from the Mozaik Foundation we registered the business and equipped a small production space in Donji Vakuf. We named it Bonsai Natural after our first plant, a little tree we kept rescuing because we kept forgetting to water it. It was the year of the pandemic and we feared no one would buy. The opposite happened: people turned to healthier food and the jars started to sell.' } },
   { mark: { bs: 'Plodovi i sjemenke', en: 'Nuts and seeds' },
-    title: { bs: 'Od kikirikija do orašastih plodova i sjemenki', en: 'From peanuts to nuts and seeds' },
-    text: { bs: 'Kremasta tekstura postala je naš potpis. Kupovali smo nove mašine, a u mlinu su se našli lješnjak, badem, indijski orah, pistacija, susam i bundevine sjemenke, pa i kombinacije s čokoladom, kakaom, cimetom i vanilijom.',
-            en: 'The creamy texture became our signature. We bought more machines, and the mill started grinding hazelnuts, almonds, cashews, pistachios, sesame and pumpkin seeds, and blends with chocolate, cocoa, cinnamon and vanilla.' } },
+    title: { bs: 'Od kikirikija do jedanaest okusa', en: 'From peanuts to eleven flavours' },
+    text: { bs: 'Kremasta tekstura postala je naš potpis. Uz kikiriki su u mlin stigli lješnjak, badem, indijski orah, pistacija, susam i bundevine sjemenke, a onda i kombinacije s čokoladom, kakaom, cimetom i vanilijom.',
+            en: 'The creamy texture became our signature. After peanuts came hazelnuts, almonds, cashews, pistachios, sesame and pumpkin seeds, and then blends with chocolate, cocoa, cinnamon and vanilla.' },
+    images: [
+      { src: 'img/proces-cokolada.jpg', alt: { bs: 'Puter s čokoladom u kamenom mlinu', en: 'Chocolate butter in the stone mill' }, w: 667, h: 1000 }
+    ] },
   { mark: { bs: 'Porodica', en: 'Family' },
     title: { bs: 'Najslađi pomoćnik', en: 'The sweetest little helper' },
-    text: { bs: 'Tim nam se povećao za jednog malog člana. Beba je posao učinila malo težim, ali i najslađim. Tada sam ja, kao suprug, zasukao rukave i uskočio da pomognem supruzi u njenom biznisu. Butteria je i danas ono što je bila od početka: ženski biznis koji gura cijela porodica.',
-            en: 'Our team grew by one tiny member. The baby made the work a little harder, but also the sweetest. That’s when I, as her husband, rolled up my sleeves and stepped in to help my wife with her business. Butteria is still what it was from the start: a woman-owned business carried by the whole family.' } },
+    text: { bs: 'Tim nam se povećao za jednog malog člana. Beba je posao učinila malo težim, ali i najslađim. Podijelili smo uloge, zasukali rukave i Butteria je postala prava porodična priča.',
+            en: 'Our team grew by one tiny member. The baby made the work a little harder, but also the sweetest. We shared the roles, rolled up our sleeves, and Butteria became a true family story.' } },
   { mark: { bs: 'Rebranding', en: 'Rebrand' },
     title: { bs: 'Bonsai Natural postaje Butteria', en: 'Bonsai Natural becomes Butteria' },
-    text: { bs: 'Kad je posao krenuo, odlučili smo se na rebranding, uz podršku Fondacije 787. Novo ime, Butteria, govori tačno ono što radimo, a naše tegle dobile su potpuno nov, privlačniji izgled.',
-            en: 'Once the business took off, we decided to rebrand, with support from Foundation 787. The new name, Butteria, says exactly what we do, and our jars got a completely new, more appealing look.' } },
+    text: { bs: 'Kad je posao stao na noge, uz podršku Fondacije 787 odlučili smo se na rebranding. Novo ime, Butteria, kaže tačno ono što radimo, a tegle su dobile nov, svježiji izgled.',
+            en: 'Once the business found its feet, with support from Foundation 787 we decided to rebrand. The new name, Butteria, says exactly what we do, and the jars got a fresh new look.' },
+    compare: true },
   { mark: { bs: 'Danas', en: 'Today' },
     title: { bs: 'Nazad na Ilidži, bliže vama', en: 'Back in Ilidža, closer to you' },
-    text: { bs: 'Vratili smo se na Ilidžu. Polahko smo ušli u dućane zdrave hrane i prodavali preko interneta, tegla po tegla, kupac po kupac. Sada otvaramo i web shop, da vam svjež puter bude udaljen samo nekoliko klikova. A radimo isto kao prvog dana: nemamo skladište, svaku teglu pravimo po narudžbi, polako, na kamenom mlinu.',
-            en: 'We have moved back to Ilidža. Step by step we made our way into health food shops and sold online, jar by jar, customer by customer. Now we are opening our web shop, so fresh butter is only a few clicks away. And we still work the way we did on day one: no warehouse, every jar made to order, slowly, on a stone mill.' } }
+    text: { bs: 'Vratili smo se na Ilidžu. Tegla po tegla i kupac po kupac, ušli smo u radnje zdrave hrane širom BiH, a sada i u vlastiti web shop. Mlin i dalje radi kao prvog dana: polahko, na kamenu.',
+            en: 'We have moved back to Ilidža. Jar by jar and customer by customer, we found our way into health food shops across Bosnia and Herzegovina, and now into our own web shop. The mill still works the way it did on day one: slowly, on stone.' } }
 ];
 
 export const STORY_THANKS: { name: string; text: LocalText }[] = [

@@ -49,6 +49,11 @@
 <div class="bt-center bt-shop-cta"><a class="button big" href="#shop">{{tr('Idi u shop')}} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
 </div></section>
 
+<section class="bt-sec bt-beige"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Zašto Butteria')}}</div><h2>{{tr('Jednostavno, a drugačije')}}</h2>
+<div class="bt-cards"><div class="bt-card"><div class="num">01</div><h3>{{tr('Uvijek svježe')}}</h3><p>{{tr('Puter pravimo po narudžbi, tek kad ga naručite. Ne držimo velike zalihe na skladištu, pa u teglu stiže svježe samljeven plod, bez čekanja na polici.')}}</p></div>
+<div class="bt-card"><div class="num">02</div><h3>{{tr('Kameni mlin')}}</h3><p>{{tr('Mljevemo na kamenom mlinu, nekomercijalnoj mašini koja radi polako i nježno. Zato su naši puteri glatki, mirisni i s karakterom koji se ne dobije industrijski.')}}</p></div>
+<div class="bt-card"><div class="num">03</div><h3>{{tr('Podržavate ženski biznis')}}</h3><p>{{tr('Iza Butterie stoji žena, a svaka tegla je ručno rađena s pažnjom. Vašom narudžbom podržavate mali, domaći, ženski biznis.')}}</p></div></div></div></section>
+
 <section class="bt-sec bt-faq"><div class="bt-wrap bt-faq-in">
 <div class="bt-faq-head"><div class="bt-eyebrow">{{tr('Česta pitanja')}}</div><h2>{{tr('Pitali ste,')}}<br>{{tr('mi odgovaramo.')}}</h2><p>{{tr('Odgovori na ono što nas kupci najčešće pitaju.')}}</p><a class="bt-faq-call" href="tel:+38762550007">{{tr('Pitajte nas:')}} +387 62 550 007</a></div>
 <div class="bt-faq-list">
@@ -125,35 +130,32 @@
 
 <!-- ================= O NAMA ================= -->
 <ng-container *ngIf="view==='o-nama'">
-<section class="bt-page-head"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Naša priča')}}</div><h1>{{t(storyTitle)}}</h1></div></section>
-<section class="bt-sec bt-sec-top0"><div class="bt-wrap bt-feature-split bt-story-intro">
-<div class="bt-feature-text"><p class="lead">{{t(storyLead)}}</p>
+<section class="bt-about-hero"><div class="bt-wrap bt-about-in">
+<div class="bt-about-text"><div class="bt-eyebrow">{{tr('Naša priča')}}</div><h1>{{t(storyTitle)}}</h1>
+<p class="lead">{{t(storyLead)}}</p>
 <p>{{tr('U naše čiste putere ide samo plod, bez dodanog ulja, soli i drugih namirnica. Ono što stoji na etiketi je ono što je u tegli.')}}</p>
 <a class="button" href="#shop">{{tr('Probaj naše putere')}} →</a></div>
-<figure class="bt-feature-img bt-story-photo"><img src="img/o-nama-radionica.jpg" [alt]="tr('Butteria u radionici, s teglom putera')" loading="lazy" width="745" height="593"><figcaption>{{tr('Svaka tegla prolazi kroz naše ruke.')}}</figcaption></figure></div></section>
-
-<section class="bt-sec bt-story"><div class="bt-wrap bt-story-grid">
-<ol class="bt-timeline"><li *ngFor="let s of story; let i=index" [style.--i]="i"><span class="bt-tl-mark">{{t(s.mark)}}</span><div><h3>{{t(s.title)}}</h3><p>{{t(s.text)}}</p></div></li></ol>
-<aside class="bt-story-aside"><figure class="bt-story-photo"><img src="img/o-nama-prve-tegle.jpg" [alt]="tr('Prve tegle kikiriki i lješnjak putera pod imenom Bonsai Natural')" loading="lazy" width="1400" height="935"><figcaption>{{tr('Naše prve tegle, još pod imenom Bonsai Natural.')}}</figcaption></figure>
-<blockquote class="bt-story-quote">„{{t(storyOutro)}}“<cite>{{tr('Porodica Butteria')}}</cite></blockquote></aside>
+<figure class="bt-about-img"><img src="img/o-nama-radionica.jpg" [alt]="tr('Butteria u radionici, s teglom putera')" width="745" height="593"><figcaption>{{tr('Svaka tegla prolazi kroz naše ruke.')}}</figcaption></figure>
 </div></section>
-<section class="bt-sec bt-beige bt-process"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Puterizacija')}}</div><h2>{{tr('Kamen, plod i strpljenje')}}</h2>
-<p class="bt-process-lead">{{tr('Kameni mlin satima melje plod dok iz njega ne poteče gladak, sjajan puter. Bez dodanog ulja, samo plod i vrijeme.')}}</p>
-<div class="bt-process-grid">
-<figure><img src="img/proces-mlin.jpg" [alt]="tr('Sipanje samljevenog ploda u kameni mlin')" loading="lazy" width="800" height="800"><figcaption>{{tr('1. Plod ide u kameni mlin')}}</figcaption></figure>
-<figure><img src="img/proces-kikiriki.jpg" [alt]="tr('Kremasti kikiriki puter u kamenom mlinu')" loading="lazy" width="636" height="1000"><figcaption>{{tr('2. Kamen ga polako pretvara u krem')}}</figcaption></figure>
-<figure><img src="img/proces-cokolada.jpg" [alt]="tr('Puter s čokoladom u kamenom mlinu')" loading="lazy" width="667" height="1000"><figcaption>{{tr('3. Kombinacije s čokoladom i kakaom')}}</figcaption></figure>
-</div></div></section>
+
+<section class="bt-sec bt-story2"><div class="bt-wrap">
+<ol class="bt-tl2">
+<li *ngFor="let s of story; let last=last" [class.last]="last"><span class="bt-tl2-mark">{{t(s.mark)}}</span>
+<div class="bt-tl2-body"><h3>{{t(s.title)}}</h3><p>{{t(s.text)}}</p>
+<div class="bt-tl2-imgs" *ngIf="s.images?.length"><img *ngFor="let im of s.images" [src]="im.src" [alt]="t(im.alt)" [attr.width]="im.w" [attr.height]="im.h" loading="lazy"></div>
+<div class="bt-compare" *ngIf="s.compare">
+<figure><img src="img/o-nama-prve-tegle.jpg" [alt]="tr('Prve tegle pod imenom Bonsai Natural')" width="1400" height="935" loading="lazy"><figcaption><b>{{tr('Prije')}}</b> Bonsai Natural</figcaption></figure>
+<span class="bt-compare-arrow" aria-hidden="true">→</span>
+<figure><img src="img/proizvodi/kikiriki-200.jpg" [alt]="tr('Nova Butteria tegla kikiriki putera')" loading="lazy"><figcaption><b>{{tr('Danas')}}</b> Butteria</figcaption></figure>
+</div>
+</div></li></ol>
+<blockquote class="bt-story-quote bt-story-quote2">„{{t(storyOutro)}}“<cite>{{tr('Porodica Butteria')}}</cite></blockquote>
+</div></section>
 
 <section class="bt-sec bt-thanks-sec"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Hvala')}}</div><h2>{{tr('Ljudi koji su nas pogurali')}}</h2>
 <p class="bt-process-lead">{{tr('Mali biznis ne raste sam. Od srca hvala organizacijama koje su prepoznale našu ideju i pomogle da tegla postane brend.')}}</p>
 <div class="bt-thank-cards"><div class="bt-thank-card" *ngFor="let f of storyThanks"><span class="heart" aria-hidden="true">♥</span><h3>{{f.name}}</h3><p>{{t(f.text)}}</p></div></div>
 </div></section>
-
-<section class="bt-sec bt-beige"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Zašto Butteria')}}</div><h2>{{tr('Jednostavno, a drugačije')}}</h2>
-<div class="bt-cards"><div class="bt-card"><div class="num">01</div><h3>{{tr('Uvijek svježe')}}</h3><p>{{tr('Puter pravimo po narudžbi, tek kad ga naručite. Ne držimo velike zalihe na skladištu, pa u teglu stiže svježe samljeven plod, bez čekanja na polici.')}}</p></div>
-<div class="bt-card"><div class="num">02</div><h3>{{tr('Kameni mlin')}}</h3><p>{{tr('Mljevemo na kamenom mlinu, nekomercijalnoj mašini koja radi polako i nježno. Zato su naši puteri glatki, mirisni i s karakterom koji se ne dobije industrijski.')}}</p></div>
-<div class="bt-card"><div class="num">03</div><h3>{{tr('Podržavate ženski biznis')}}</h3><p>{{tr('Iza Butterie stoji žena, a svaka tegla je ručno rađena s pažnjom. Vašom narudžbom podržavate mali, domaći, ženski biznis.')}}</p></div></div></div></section>
 
 </ng-container>
 

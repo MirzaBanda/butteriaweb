@@ -674,5 +674,9 @@ Object.assign(translations, {
   "Koji je tvoj okus?": { "en": "Which flavour is yours?" },
   "Od čistog badema do lješnjaka s kakaom. Odaberite okus i veličinu tegle.": { "en": "From pure almond to hazelnut with cocoa. Choose the flavour and jar size." },
   "Rekli su uz kašiku.": { "en": "Said over a spoonful." },
-  "Iskreno, i to sa punim ustima.": { "en": "Honest, and with their mouths full." }
+  "Iskreno, i to sa punim ustima.": { "en": "Honest, and with their mouths full." },
+  "Prije": { "en": "Before" },
+  "Danas": { "en": "Today" },
+  "Prve tegle pod imenom Bonsai Natural": { "en": "Our first jars as Bonsai Natural" },
+  "Nova Butteria tegla kikiriki putera": { "en": "The new Butteria peanut butter jar" }
 });

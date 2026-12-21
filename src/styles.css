@@ -605,3 +605,35 @@ h3{letter-spacing:-.015em}
 .bt-top-head p{margin:0;color:var(--muted,#7a6a5c);font-size:1.05rem}
 
 .bt-stories-head.bt-top-head{display:block}
+
+/* ---------- O nama: uvod (tekst + slika, poravnato, bez praznine) ---------- */
+.bt-about-hero{padding:56px 0 24px}
+.bt-about-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:64px;align-items:center}
+.bt-about-text h1{margin:10px 0 20px;font-size:clamp(36px,4.6vw,60px);line-height:1}
+.bt-about-text .lead{font-size:1.15rem;line-height:1.6;color:var(--ink);margin:0 0 14px}
+.bt-about-text p{color:var(--muted);line-height:1.6;margin:0 0 14px}
+.bt-about-text .button{margin-top:12px}
+.bt-about-img{margin:0}
+.bt-about-img img{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 18px 40px rgba(60,35,20,.16)}
+.bt-about-img figcaption{margin-top:12px;text-align:center;font-weight:700;color:var(--brand)}
+/* ---------- O nama: priča kao jedna linija, slike unutar priče ---------- */
+.bt-story2 .bt-wrap{max-width:900px}
+.bt-tl2{list-style:none;margin:0;padding:0;position:relative}
+.bt-tl2:before{content:"";position:absolute;left:64px;top:10px;bottom:10px;width:2px;background:linear-gradient(var(--brand),#e2cdb8)}
+.bt-tl2 li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:26px;padding:0 0 40px;position:relative}
+.bt-tl2-mark{justify-self:center;align-self:start;position:relative;z-index:1;background:var(--bg,#f7f2ec);border:2px solid var(--brand);color:var(--brand);border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px;text-align:center}
+.bt-tl2 li.last .bt-tl2-mark{background:var(--brand);color:#fff}
+.bt-tl2-body h3{margin:2px 0 8px;font-size:clamp(20px,2.2vw,26px)}
+.bt-tl2-body p{margin:0;line-height:1.75;color:var(--ink)}
+.bt-tl2-imgs{display:flex;gap:14px;margin-top:18px}
+.bt-tl2-imgs img{height:260px;width:auto;max-width:48%;object-fit:cover;border-radius:18px;box-shadow:0 12px 28px rgba(60,35,20,.14)}
+.bt-compare{display:flex;align-items:center;gap:16px;margin-top:20px;padding:18px;border-radius:22px;background:var(--beige,#efe5da)}
+.bt-compare figure{margin:0;flex:1;min-width:0}
+.bt-compare img{display:block;width:100%;height:230px;object-fit:cover;border-radius:16px}
+.bt-compare figcaption{margin-top:10px;font-size:.95rem;color:var(--muted)}
+.bt-compare figcaption b{display:inline-block;margin-right:6px;padding:2px 10px;border-radius:999px;background:var(--brand);color:#fff;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.bt-compare-arrow{flex:none;font-size:28px;font-weight:800;color:var(--brand)}
+.bt-story-quote2{margin-top:8px}
+@media(max-width:860px){.bt-about-in{grid-template-columns:1fr;gap:28px}.bt-about-img{order:-1}}
+@media(max-width:560px){.bt-tl2:before{left:14px}.bt-tl2 li{grid-template-columns:1fr;gap:10px;padding-left:38px}.bt-tl2-mark{justify-self:start}
+ .bt-tl2-imgs img{height:200px}.bt-compare{flex-direction:column}.bt-compare-arrow{transform:rotate(90deg)}}
