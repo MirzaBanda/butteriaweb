@@ -22,7 +22,7 @@ export const LOCATIONS: ShopLocation[] = [
   { name: 'Trgovina ALPO', address: 'Trg ZAVNOBiH-a 17', city: 'Sarajevo', image: 'img/radnje/alpo.jpg', lat: 43.84184, lng: 18.34567 },
   { name: 'Delicije', address: 'Džemala Bijedića 33', city: 'Sarajevo', image: 'img/radnje/delicije.jpg', lat: 43.8503, lng: 18.36991 },
   { name: 'Halva lokum', address: 'Zelenih beretki 28', city: 'Sarajevo', image: 'img/radnje/halva-lokum.jpg', lat: 43.85821, lng: 18.42822 },
-  { name: 'Butteria', address: 'Huseina Đoze 130', city: 'Ilidža', note: { bs: 'Naša adresa, lično preuzimanje', en: 'Our address, pickup' }, mapsUrl: 'https://maps.app.goo.gl/w4SB7vDsm1Rsb2yQ7', image: 'img/radnje/butteria.jpg', lat: 43.81959, lng: 18.31111 },
+  { name: 'Butteria', address: 'Huseina Đoze 130', city: 'Ilidža', note: { bs: 'Naša adresa, lično preuzimanje', en: 'Our address, pickup' }, mapsUrl: 'https://maps.app.goo.gl/w4SB7vDsm1Rsb2yQ7', image: 'img/radnje/butteria.jpg', lat: 43.81473, lng: 18.31922 },
   { name: 'Slatinski vrt & Market Zrno', address: 'Nikole Pašića 51', city: 'Banja Luka', image: 'img/radnje/zrno.jpg', lat: 44.77274, lng: 17.19754 },
   { name: 'Menprom', address: 'Sjenjak', city: 'Tuzla', image: 'img/radnje/menprom.jpg', lat: 44.53288, lng: 18.70167 },
   { name: 'Dnevna soba', address: 'Branilaca grada bb', city: 'Gračanica', image: 'img/radnje/dnevna-soba.jpg', lat: 44.68721, lng: 18.30405 },
