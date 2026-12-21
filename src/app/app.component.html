@@ -49,6 +49,23 @@
 <div class="bt-center bt-shop-cta"><a class="button big" href="#shop">{{tr('Idi u shop')}} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
 </div></section>
 
+<section class="bt-sec bt-faq"><div class="bt-wrap bt-faq-in">
+<div class="bt-faq-head"><div class="bt-eyebrow">{{tr('Česta pitanja')}}</div><h2>{{tr('Prije prve kašike')}}</h2><p>{{tr('Odgovori na ono što nas kupci najčešće pitaju. Niste našli svoje pitanje? Pišite nam.')}}</p><a class="button ghost" href="tel:+38762550007">+387 62 550 007</a></div>
+<div class="bt-faq-list">
+<details><summary>{{tr('Kako mogu naručiti i platiti?')}}</summary><p>{{tr('Izaberite putere u shopu, dodajte ih u korpu i potvrdite narudžbu. Plaćate pouzećem, kuriru kada vam donese paket. Možete i lično preuzeti narudžbu na našoj adresi i platiti na licu mjesta.')}}</p></details>
+<details><summary>{{tr('Koliko traje i koliko košta dostava?')}}</summary><p>{{tr('Dostava traje obično')}} {{settings?.deliveryDaysMin??5}}–{{settings?.deliveryDaysMax??7}} {{tr('radnih dana.')}} {{tr('Poštarina je')}} {{priceLight}} KM {{tr('za pakete do')}} {{heavyLimit/1000}} kg, {{tr('a za teže')}} {{priceHeavy}} KM. {{tr('Tačan iznos vidite u korpi prije potvrde.')}}</p></details>
+<details><summary>{{tr('Mogu li lično preuzeti narudžbu?')}}</summary><p>{{tr('Možete, bez poštarine. U korpi izaberite lično preuzimanje, a narudžba vas čeka na adresi')}} {{pickup.address}}, {{pickup.postalCode}} {{pickup.city}}.</p></details>
+<details><summary>{{tr('Šta je u puterima? Ima li dodanog šećera ili ulja?')}}</summary><p>{{tr('Čisti puteri (badem, lješnjak, pistacija, indijski orah, kikiriki, susam, bundeva) imaju samo jedan sastojak: plod. Kombinacije sadrže i čokoladu, kakao, cimet ili kokosov šećer. Tačan sastav piše kod svakog proizvoda.')}}</p></details>
+<details><summary>{{tr('Šta je s alergenima?')}}</summary><p>{{tr('Alergeni su navedeni kod svakog proizvoda. Svi puteri se prave u istom prostoru, pa mogu sadržavati kikiriki i orašaste plodove u tragovima.')}}</p></details>
+<details><summary>{{tr('Na vrhu tegle se izdvojilo malo ulja. Je li to u redu?')}}</summary><p>{{tr('Jeste. To je prirodno ulje iz ploda, jer u puter ne dodajemo stabilizatore. Samo ga dobro promiješajte kašikom.')}}</p></details>
+<details><summary>{{tr('Gdje vas mogu kupiti u radnji?')}}</summary><p>{{tr('Spisak radnji po gradovima je na stranici')}} <a href="#gdje-kupiti">{{tr('Gdje kupiti?')}}</a></p></details>
+<details><summary>{{tr('Šta ako paket stigne oštećen?')}}</summary><ol class="bt-claim-steps">
+<li><b>{{tr('Otvorite paket odmah po prijemu')}}</b> {{tr('i provjerite da li se nešto oštetilo u dostavi.')}}</li>
+<li><b>{{tr('Ako je oštećen, tražite od dostavljača izjavu o oštećenju.')}}</b> {{tr('Izjava se sačinjava na adresi dostave, dok je dostavljač tu.')}}</li>
+<li><b>{{tr('Javite nam se na')}} <a href="tel:+38762550007">+387 62 550 007</a></b> {{tr('(poziv, WhatsApp ili Viber) i odmah šaljemo novu isporuku.')}}</li>
+</ol></details>
+</div></div></section>
+
 <section class="bt-stories" (mouseenter)="revPause(true)" (mouseleave)="revPause(false)" (focusin)="revPause(true)" (focusout)="revPause(false)"><div class="bt-wrap">
 <div class="bt-stories-head"><h2>{{tr('Rekli su uz kašiku')}}</h2><p>{{tr('Šta kažu oni koji su već zagrabili kašikom.')}}</p></div>
 <div class="bt-stories-track" aria-live="polite">
@@ -186,8 +203,16 @@
 
 <label>{{tr('Napomena (opcionalno)')}}<textarea name="note" [(ngModel)]="checkout.note" maxlength="1500" [placeholder]="delivery==='pickup'?tr('Npr. kada ti najviše odgovara preuzimanje'):tr('Npr. sprat, zvono, kada si kod kuće…')"></textarea></label>
 <div class="cod"><b>{{delivery==='pickup'?tr('Plaćanje pri preuzimanju'):tr('Plaćanje pouzećem')}}</b><span>{{delivery==='pickup'?tr('Plaćaš kada dođeš po narudžbu.'):tr('Plaćaš kuriru kada ti donese paket.')}}</span></div>
+<div class="bt-claim" *ngIf="delivery==='post'"><b class="bt-claim-title">{{tr('Ako paket stigne oštećen')}}</b>
+<ol class="bt-claim-steps">
+<li><b>{{tr('Otvorite paket odmah po prijemu')}}</b> {{tr('i provjerite da li se nešto oštetilo u dostavi.')}}</li>
+<li><b>{{tr('Ako je oštećen, tražite od dostavljača izjavu o oštećenju.')}}</b> {{tr('Izjava se sačinjava na adresi dostave, dok je dostavljač tu.')}}</li>
+<li><b>{{tr('Javite nam se na')}} <a href="tel:+38762550007">+387 62 550 007</a></b> {{tr('(poziv, WhatsApp ili Viber) i odmah šaljemo novu isporuku.')}}</li>
+</ol>
+<label class="check bt-claim-ok"><input type="checkbox" name="claimOk" [(ngModel)]="claimOk" required> <span>{{tr('Pročitao/la sam šta da uradim ako paket stigne oštećen.')}}</span></label></div>
 <p *ngIf="!settings?.isActive" class="muted">{{tr('Naručivanje još nije aktivirano.')}}</p>
-<button class="button full" [disabled]="!canCheckout||busy">{{busy?tr('Šaljemo narudžbu…'):tr('Potvrdi narudžbu')}}</button><p class="message bad" *ngIf="error">{{error}}</p><button type="button" class="link" (click)="goStep(1)">← {{tr('Nazad na korpu')}}</button></form>
+<p class="muted bt-claim-need" *ngIf="delivery==='post'&&!claimOk">{{tr('Označite da ste pročitali korake iznad, pa možete potvrditi narudžbu.')}}</p>
+<button class="button full" [disabled]="!canCheckout||busy||(delivery==='post'&&!claimOk)">{{busy?tr('Šaljemo narudžbu…'):tr('Potvrdi narudžbu')}}</button><p class="message bad" *ngIf="error">{{error}}</p><button type="button" class="link" (click)="goStep(1)">← {{tr('Nazad na korpu')}}</button></form>
 
 <!-- Pregled iznosa -->
 <aside class="panel bt-summary"><h2>{{tr('Pregled')}}</h2>

@@ -536,3 +536,26 @@ h3{letter-spacing:-.015em}
  .bt-rc{position:relative;left:auto!important;top:auto!important;width:auto!important;height:200px!important;transform:none!important;border-width:4px}
  .bt-rc1,.bt-rc6{grid-column:1 / -1;height:260px!important}
 }
+
+/* ---------- Česta pitanja ---------- */
+.bt-faq-in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:start}
+.bt-faq-head{position:sticky;top:110px}
+.bt-faq-head h2{margin:6px 0 12px}
+.bt-faq-head p{margin:0 0 20px;color:var(--muted,#7a6a5c);line-height:1.6;max-width:380px}
+.bt-faq-list{display:flex;flex-direction:column;gap:10px}
+.bt-faq-list details{background:#fffdf9;border:1px solid var(--line,#e4d7ca);border-radius:16px;padding:0 22px}
+.bt-faq-list summary{cursor:pointer;list-style:none;padding:18px 32px 18px 0;font-weight:700;font-size:1.05rem;position:relative}
+.bt-faq-list summary::-webkit-details-marker{display:none}
+.bt-faq-list summary::after{content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:1.5rem;font-weight:500;color:var(--brand,#84461f)}
+.bt-faq-list details[open] summary::after{content:"–"}
+.bt-faq-list details p,.bt-faq-list details ol{margin:0 0 18px;color:#5a4636;line-height:1.6}
+@media(max-width:860px){.bt-faq-in{grid-template-columns:1fr;gap:24px}.bt-faq-head{position:static}}
+
+/* ---------- Korpa: koraci za oštećen paket ---------- */
+.bt-claim{margin:18px 0 6px;padding:16px 18px;border:1.5px solid var(--brand,#84461f);border-radius:14px;background:#fffdf9}
+.bt-claim-title{display:block;margin-bottom:8px;color:var(--brand,#84461f)}
+.bt-claim-steps{margin:0 0 12px;padding-left:20px;display:grid;gap:8px;line-height:1.5}
+.bt-claim-steps a{color:var(--brand,#84461f);font-weight:700}
+.bt-claim-ok{display:flex;gap:10px;align-items:flex-start;font-weight:700;cursor:pointer}
+.bt-claim-ok input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--brand,#84461f)}
+.bt-claim-need{margin:8px 0 0;font-size:.9rem}
