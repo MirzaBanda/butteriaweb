@@ -4,7 +4,7 @@
    Bez ključa se emailovi jednostavno ne šalju (narudžba svejedno prolazi). */
 const { query } = require('./db');
 
-const TOKENS = ['customerName', 'customerEmail', 'phone', 'orderId', 'items', 'shipping', 'total', 'deliveryMethod',
+const TOKENS = ['firstName', 'customerName', 'customerEmail', 'phone', 'orderId', 'items', 'shipping', 'total', 'deliveryMethod',
   'address', 'weight', 'note', 'deliveryInfo', 'estimatedDeliveryDate', 'trackingNumber', 'shopName'];
 
 function emailSettings() {
@@ -23,7 +23,7 @@ const fmtDate = d => d ? String(d).slice(0, 10).split('-').reverse().join('.') +
 function values(o, settings) {
   const pickup = o.deliveryMethod === 'pickup';
   return {
-    customerName: o.customerName, customerEmail: o.customerEmail || '—', phone: o.customerPhone,
+    firstName: String(o.customerName || '').trim().split(/\s+/)[0], customerName: o.customerName, customerEmail: o.customerEmail || '—', phone: o.customerPhone,
     orderId: o.id, shopName: settings.shopName || 'Butteria',
     items: o.items.map(i => `• ${i.quantity} × ${i.productName}${i.weightGrams ? ' ' + i.weightGrams + ' g' : ''} – ${km(i.unitPrice * i.quantity)}`).join('\n'),
     shipping: pickup ? 'besplatno (lično preuzimanje)' : km(o.shippingPrice), total: km(o.total),
@@ -37,24 +37,34 @@ function values(o, settings) {
 }
 const fill = (text, v) => text.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in v ? String(v[k]) : m));
 
-function html(body, tpl) {
+/** Tabela naručenih putera za HTML email: naziv, gramaža, količina i cijena. */
+const ITEMS_MARK = '\u0000';
+function itemsTable(items) {
+  const cell = 'padding:10px 0;border-bottom:1px solid #eee3d8;vertical-align:top';
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px;line-height:1.4">${items.map(i =>
+    `<tr><td style="${cell}"><b>${esc(i.productName)}</b>${i.weightGrams ? `<br><span style="color:#8a7a6e;font-size:13px">tegla ${i.weightGrams} g</span>` : ''}</td><td style="${cell};padding-left:10px;padding-right:10px;text-align:center;white-space:nowrap">${i.quantity} kom</td><td style="${cell};text-align:right;white-space:nowrap">${km(i.unitPrice * i.quantity)}</td></tr>`).join('')}</table>`;
+}
+const LOGO = 'https://www.butteria.ba/img/logo.png';
+
+function html(body, tpl, items) {
   const color = /^#[0-9a-f]{3,8}$/i.test(tpl.primary_color || '') ? tpl.primary_color : '#84461f';
-  const logo = tpl.logo_url && /^https:\/\//.test(tpl.logo_url) ? `<img src="${esc(tpl.logo_url)}" alt="Butteria" style="max-height:48px;margin-bottom:16px">` : `<div style="font:700 26px Georgia,serif;color:${color};margin-bottom:16px">Butteria</div>`;
+  const logo = `<img src="${esc(/^https:\/\//.test(tpl.logo_url || '') ? tpl.logo_url : LOGO)}" alt="Butteria" height="48" style="height:48px;width:auto;margin-bottom:16px;font:700 26px Georgia,serif;color:${color}">`;
+  const content = esc(body).replace(/\n/g, '<br>').replace(ITEMS_MARK, () => itemsTable(items || []));
   return `<!doctype html><html><body style="margin:0;background:#f7f2ec;padding:24px;font-family:Arial,sans-serif;color:#2c2420">
 <div style="max-width:560px;margin:auto;background:#fff;border-radius:14px;padding:28px;border-top:6px solid ${color}">${logo}
-<div style="font-size:15px;line-height:1.6">${esc(body).replace(/\n/g, '<br>')}</div></div>
+<div style="font-size:15px;line-height:1.6">${content}</div></div>
 <p style="text-align:center;font-size:12px;color:#8a7a6e">Butteria · butteria.ba · +387 62 550 007</p></body></html>`;
 }
 
 let lastError = '';
 const getLastError = () => lastError;
-async function send(to, subject, text, tpl) {
+async function send(to, subject, text, tpl, htmlContent = html(text, tpl)) {
   const s = emailSettings();
   if (!s.isEnabled || !to) return false;
   const r = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify({ sender: { name: s.senderName, email: s.senderEmail }, to: [{ email: to }], replyTo: s.replyToEmail ? { email: s.replyToEmail } : undefined, subject, textContent: text, htmlContent: html(text, tpl) }),
+    body: JSON.stringify({ sender: { name: s.senderName, email: s.senderEmail }, to: [{ email: to }], replyTo: s.replyToEmail ? { email: s.replyToEmail } : undefined, subject, textContent: text, htmlContent }),
     signal: AbortSignal.timeout(15000)
   });
   if (!r.ok) { const t = (await r.text()).slice(0, 300); lastError = `Brevo ${r.status}: ${t}`; console.error(lastError); return false; }
@@ -68,7 +78,7 @@ async function sendTemplate(type, order, settings, to) {
     const { rows } = await query('select * from email_templates where template_type = $1', [type]);
     if (!rows[0]) return false;
     const v = values(order, settings);
-    return await send(to, fill(rows[0].subject, v), fill(rows[0].body_text, v), rows[0]);
+    return await send(to, fill(rows[0].subject, v), fill(rows[0].body_text, v), rows[0], html(fill(rows[0].body_text, { ...v, items: ITEMS_MARK }), rows[0], order.items));
   } catch (e) { lastError = 'Greška: ' + e.message; console.error('email', type, e.message); return false; }
 }
 
@@ -78,4 +88,4 @@ const SAMPLE = {
   items: [{ productName: 'Badem puter', weightGrams: 650, quantity: 1, unitPrice: 27.5 }, { productName: 'Kikiriki puter', weightGrams: 200, quantity: 2, unitPrice: 5.5 }],
   shippingPrice: 10, total: 48.5, estimatedDeliveryDate: null, trackingNumber: 'RR123456789BA'
 };
-module.exports = { TOKENS, emailSettings, sendTemplate, values, SAMPLE, send, getLastError };
+module.exports = { TOKENS, emailSettings, sendTemplate, values, SAMPLE, send, getLastError, html, fill, ITEMS_MARK };

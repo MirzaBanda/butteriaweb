@@ -64,6 +64,7 @@ create table if not exists order_items (
 );
 create index if not exists order_items_order on order_items(order_id);
 create index if not exists orders_created on orders(created_at);
+create table if not exists one_time_updates (key text primary key, done_at timestamptz not null default now());
 create table if not exists email_templates (
   template_type text primary key,
   subject text not null,
@@ -118,8 +119,8 @@ const SEED_ALLERGENS = {
 
 const T = (subject, body) => ({ subject, body });
 const DEFAULT_TEMPLATES = {
-  OrderConfirmed: T('Butteria – narudžba #{{orderId}} je zaprimljena',
-    'Draga/i {{customerName}},\n\nhvala na narudžbi! Puter pravimo svjež, tek kad stigne narudžba.\n\nNarudžba #{{orderId}}\n{{items}}\n\nNačin: {{deliveryMethod}}\nDostava: {{shipping}}\nUkupno za platiti: {{total}}\n\n{{deliveryInfo}}\n\nSrdačan pozdrav,\nButteria'),
+  OrderConfirmed: T('Hvala ti, {{firstName}}! Narudžba #{{orderId}} je kod nas',
+    'Zdravo {{firstName}},\n\nhvala ti od srca na narudžbi! Stigla je do nas i mlin se već zagrijava: svaku teglu pravimo svježu, baš za tebe.\n\nBroj narudžbe: {{orderId}}\n\nU tvom paketu:\n{{items}}\n\nNačin preuzimanja: {{deliveryMethod}}\nDostava: {{shipping}}\nUkupno za platiti: {{total}}\n\n{{deliveryInfo}}\n\nAko želiš nešto promijeniti, javi nam se na +387 62 550 007 (poziv, WhatsApp ili Viber).\n\nPuterski pozdrav,\ntvoja Butteria porodica 🤎\nMi meljemo, kamen se vrti, a ti samo spremi kašiku.\n\nP.S. Ako tegla nestane prije nego što stigne do hljeba, ne brini. I kod nas je tako.'),
   OrderShipped: T('Butteria – narudžba #{{orderId}} je na putu',
     'Draga/i {{customerName}},\n\ntvoja narudžba #{{orderId}} je poslana brzom poštom.\nBroj pošiljke: {{trackingNumber}}\n\nZa platiti kuriru: {{total}}\n\nUživaj!\nButteria'),
   OrderCompleted: T('Butteria – hvala ti!',
@@ -152,5 +153,8 @@ async function migrate() {
   for (const [type, t] of Object.entries(DEFAULT_TEMPLATES)) {
     await query(`insert into email_templates (template_type, subject, body_text) values ($1,$2,$3) on conflict (template_type) do nothing`, [type, t.subject, t.body]);
   }
+  // Novi tekst potvrde (22.12.2026.) upiše se jednom i preko starog; izmjene iz admina poslije toga ostaju.
+  const { rows: once } = await query(`insert into one_time_updates (key) values ('order-confirmed-2026-12-22') on conflict (key) do nothing returning key`);
+  if (once.length) await query(`update email_templates set subject = $1, body_text = $2 where template_type = 'OrderConfirmed'`, [DEFAULT_TEMPLATES.OrderConfirmed.subject, DEFAULT_TEMPLATES.OrderConfirmed.body]);
 }
 module.exports = { migrate, DEFAULT_TEMPLATES };
