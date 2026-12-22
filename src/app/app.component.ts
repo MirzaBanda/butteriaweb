@@ -8,7 +8,7 @@ import { PrenosComponent } from './prenos.component';
 import { defaultAllergens, defaultIngredients, TRACES } from './ingredients';
 import { translations } from './translations';
 import { REVIEWS, Review } from './reviews';
-import { RECIPES, RECIPE_HERO_IMAGE, LocalText } from './recipes';
+import { RECIPES, RECIPE_HERO_IMAGE, LocalText, Recipe } from './recipes';
 import { FEATURED_PRODUCTS } from './featured';
 import { LOCATIONS, PICKUP } from './locations';
 import { MUNICIPALITIES, Municipality, plain } from './municipalities';
@@ -62,6 +62,8 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly recipes = RECIPES;
   readonly sugarFreeRecipes = RECIPES.filter(r=>r.sugarFree);
   onlySugarFree=false;
+  /** Otvoreni recept (prozor); null = zatvoreno */
+  recipe:Recipe|null=null;
   readonly story = STORY; readonly storyTitle = STORY_TITLE; readonly storyLead = STORY_LEAD; readonly storyOutro = STORY_OUTRO; readonly storyThanks = STORY_THANKS;
   readonly recipeHeroImage = RECIPE_HERO_IMAGE;
   readonly locations = LOCATIONS;
@@ -134,9 +136,10 @@ export class AppComponent implements OnInit, OnDestroy {
   /* ---------- Stranice (#shop, #recepti, #o-nama, #korpa) ---------- */
   view:View='home'; step:1|2=1; 
   @HostListener('window:hashchange') onHashChange(){this.applyHash();}
-  @HostListener('document:keydown.escape') onEscape(){this.contactOpen=false;this.reviewOpen=false;this.thankYou=null;this.muniOpen=false;this.activeOrder=null;}
+  @HostListener('document:keydown.escape') onEscape(){this.recipe=null;this.contactOpen=false;this.reviewOpen=false;this.thankYou=null;this.muniOpen=false;this.activeOrder=null;}
   private applyHash(){
     const h=location.hash.slice(1);
+    if(h!=='recepti')this.recipe=null;
     if(h==='admin'){if(this.mode!=='admin')void this.openAdmin();return;}
     if(h==='kontakt')return;
     if(this.mode==='admin'){this.mode='store';void this.refreshStore();}
@@ -360,7 +363,7 @@ export class AppComponent implements OnInit, OnDestroy {
   openStore(){this.mode='store';this.view='home';history.replaceState(null,'',location.pathname+location.search);void this.refreshStore();}
   /** Logo i "Početna": uvijek na početnu, na vrh stranice. */
   goHome(e:Event){e.preventDefault();this.openStore();window.scrollTo({top:0});}
-  openRecipe(id:string,ev?:Event){ev?.preventDefault();this.onlySugarFree=false;location.hash='recepti';setTimeout(()=>document.getElementById('recept-'+id)?.scrollIntoView({behavior:'smooth',block:'start'}),200);}
+  openRecipe(id:string,ev?:Event){ev?.preventDefault();this.onlySugarFree=false;location.hash='recepti';this.recipe=RECIPES.find(r=>r.id===id)??null;}
   async openAdmin(){this.mode='admin';location.hash='admin';this.adminError='';if(this.api.isLoggedIn())this.jumpTo();else this.jumpTo('main.admin form.login','main.admin form.login input');if(this.api.isLoggedIn()){try{await this.verifyTenant();this.authenticated=true;await this.loadAdmin();}catch(e){this.logout();this.adminError=errorText(e);}}}
   private async verifyTenant(){const r=await firstValueFrom(this.api.get<{slug:string}>('/api/admin/shop/identity'));if(r.slug!=='butteria')throw new Error(this.tr('Ovaj račun nije administrator Butteria prodavnice.'));}
   async login(){if(this.adminBusy)return;this.adminBusy=true;this.adminError='';try{

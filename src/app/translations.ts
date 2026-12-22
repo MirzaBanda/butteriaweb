@@ -612,6 +612,7 @@ Object.assign(translations, {
   "Cheesecake kocke s kikiriki puterom i džemom": { "en": "Peanut butter and jam cheesecake bars" },
   "Hrskava podloga od keksa, oblak krema s kikiriki puterom i šare od džema od jagoda. Ne pali se rerna, a frižider preko noći odradi ostalo.": { "en": "A crunchy biscuit base, a cloud of peanut butter cream and swirls of strawberry jam. No oven needed, the fridge does the rest overnight." },
   "Pogledaj recept": { "en": "See the recipe" },
+  "Priprema": { "en": "Method" },
   "Bez dodanog šećera": { "en": "No added sugar" },
   "Svi recepti": { "en": "All recipes" },
   "Cheesecake kocke s kikiriki puterom i džemom od jagoda": { "en": "Peanut butter cheesecake bars with strawberry jam" },
