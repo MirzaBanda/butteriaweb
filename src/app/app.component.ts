@@ -155,7 +155,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private api=inject(ApiService);
   private readonly base='/api/public/butteria/shop';
-  mode:'store'|'admin'='store'; tab:'products'|'orders'|'settings'|'reports'|'fakture'|'proizvodnja'|'komentari'='products';
+  mode:'store'|'admin'='store'; tab:'products'|'orders'|'settings'|'reports'|'fakture'|'proizvodnja'|'komentari'='orders';
   reportFrom=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Sarajevo'}).slice(0,7)+'-01';
   reportTo=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Sarajevo'});
   reportLoadedFrom=''; reportLoadedTo=''; reportLoadedGroup='';

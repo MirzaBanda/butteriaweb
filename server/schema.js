@@ -128,7 +128,7 @@ const DEFAULT_TEMPLATES = {
   OrderCancelled: T('Butteria – narudžba #{{orderId}} je otkazana',
     'Draga/i {{customerName}},\n\nnarudžba #{{orderId}} je otkazana. Ako je u pitanju greška, javi nam se na +387 62 550 007.\n\nButteria'),
   OrderAdmin: T('Nova narudžba #{{orderId}} – {{customerName}} ({{total}})',
-    'Nova narudžba #{{orderId}}\n\nKupac: {{customerName}}\nTelefon: {{phone}}\nEmail: {{customerEmail}}\nNačin: {{deliveryMethod}}\nAdresa: {{address}}\nTežina paketa: {{weight}}\n\n{{items}}\n\nDostava: {{shipping}}\nUkupno: {{total}}\n\nNapomena: {{note}}')
+    'Stigla je nova narudžba #{{orderId}}.\n\nNaručeno:\n{{items}}\n\nDostava: {{shipping}}\nUkupno za naplatu: {{total}}\n\nKupac: {{customerName}}\nTelefon: {{phone}}\nEmail: {{customerEmail}}\nNačin: {{deliveryMethod}}\nAdresa: {{address}}\nTežina paketa: {{weight}}\nNapomena kupca: {{customerNote}}\n\n{{adminLink}}')
 };
 
 async function migrate() {
@@ -156,5 +156,8 @@ async function migrate() {
   // Novi tekst potvrde (22.12.2026.) upiše se jednom i preko starog; izmjene iz admina poslije toga ostaju.
   const { rows: once } = await query(`insert into one_time_updates (key) values ('order-confirmed-2026-12-22') on conflict (key) do nothing returning key`);
   if (once.length) await query(`update email_templates set subject = $1, body_text = $2 where template_type = 'OrderConfirmed'`, [DEFAULT_TEMPLATES.OrderConfirmed.subject, DEFAULT_TEMPLATES.OrderConfirmed.body]);
+  // Isto za obavijest vlasniku: spisak proizvoda, podaci kupca i dugme za administraciju.
+  const { rows: admin } = await query(`insert into one_time_updates (key) values ('order-admin-2026-12-22') on conflict (key) do nothing returning key`);
+  if (admin.length) await query(`update email_templates set subject = $1, body_text = $2, primary_color = '#84461f' where template_type = 'OrderAdmin'`, [DEFAULT_TEMPLATES.OrderAdmin.subject, DEFAULT_TEMPLATES.OrderAdmin.body]);
 }
 module.exports = { migrate, DEFAULT_TEMPLATES };
