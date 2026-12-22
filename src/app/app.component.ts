@@ -318,7 +318,7 @@ export class AppComponent implements OnInit, OnDestroy {
     try{this.settings=await firstValueFrom(this.api.get<Settings>(this.base+'/settings'));}catch(e){this.settings=null;if((e as {status?:number}).status!==404)this.error=errorText(e);}
   }catch(e){this.error=errorText(e);this.products=[];this.settings=null;}finally{this.buildGroups();this.loading=false;}}
   async placeOrder(){if(!this.canCheckout||this.busy||(this.delivery==='post'&&!this.claimOk))return;
-    if(this.missing.length){this.tried=true;this.error=this.missing[0]==='phone'&&this.missing.length===1?this.tr('Broj telefona mora početi sa 06 i imati 9 ili 10 cifara.'):this.tr('Popuni sva obavezna polja označena zvjezdicom.');setTimeout(()=>(document.querySelector('.bt-ship-form .bt-invalid input') as HTMLInputElement|null)?.focus());return;}
+    if(this.missing.length){this.tried=true;this.error=this.missing[0]==='phone'&&this.missing.length===1?this.tr('Broj telefona je neispravan.'):this.tr('Popuni sva obavezna polja označena zvjezdicom.');setTimeout(()=>(document.querySelector('.bt-ship-form .bt-invalid input') as HTMLInputElement|null)?.focus());return;}
     this.tried=false;this.busy=true;this.error='';this.receipt=null;try{
     const items=this.cartProducts.map(p=>({productId:p.id,quantity:this.quantity(p)}));
     const c=this.checkout, pickup=this.delivery==='pickup', ship=this.shipping;
