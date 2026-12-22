@@ -226,10 +226,26 @@ export class AppComponent implements OnInit, OnDestroy {
 
   /* ---------- "Rekli su uz kašiku": kružni slajd, 3 u fokusu ---------- */
   revIndex=0; private revTimer:ReturnType<typeof setInterval>|null=null; private revPaused=false;
-  private startReviews(){if(this.reviews.length<2)return;const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;if(reduce)return;this.revTimer=setInterval(()=>{if(!this.revPaused&&this.view==='home'&&!document.hidden)this.revNext();},5000);}
+  private startReviews(){if(this.reviews.length<2)return;const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;if(reduce)return;this.revTimer=setInterval(()=>{if(!this.revPaused&&!this.revDragging&&this.view==='home'&&!document.hidden)this.revNext();},5000);}
   revNext(){this.revIndex=(this.revIndex+1)%this.reviews.length;}
   revPrev(){this.revIndex=(this.revIndex-1+this.reviews.length)%this.reviews.length;}
   revPause(p:boolean){this.revPaused=p;}
+  /** Guranje kartica prstom ili mišem; vertikalni pokret ostaje običan skrol (touch-action:pan-y). */
+  revDx=0; revDragging=false; private revStart:{id:number;x:number}|null=null;
+  revDown(e:PointerEvent){if(this.reviews.length<2||!e.isPrimary||e.button!==0)return;this.revStart={id:e.pointerId,x:e.clientX};}
+  revMove(e:PointerEvent){
+    if(!this.revStart||e.pointerId!==this.revStart.id)return;
+    const dx=e.clientX-this.revStart.x;
+    if(!this.revDragging){if(Math.abs(dx)<6)return;this.revDragging=true;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);}
+    this.revDx=Math.max(-320,Math.min(320,dx));
+  }
+  revUp(e:PointerEvent,cancelled=false){
+    if(!this.revStart||e.pointerId!==this.revStart.id)return;
+    const dx=this.revDx,dragged=this.revDragging;this.revStart=null;this.revDragging=false;this.revDx=0;
+    if(!dragged)return;
+    if(!cancelled&&Math.abs(dx)>=40){if(dx<0)this.revNext();else this.revPrev();}
+    if(this.revTimer){clearInterval(this.revTimer);this.revTimer=null;this.startReviews();}
+  }
   /** Položaj kartice u odnosu na srednju: m2,m1,0,1,2; skrivene čekaju lijevo (xl) ili desno (xr). */
   revPos(i:number){const n=this.reviews.length;let d=(i-this.revIndex+n)%n;if(d>n/2)d-=n;return d<-2?'xl':d>2?'xr':String(d).replace('-','m');}
   revColor(product:string){return '--c:'+butterColor(product);}

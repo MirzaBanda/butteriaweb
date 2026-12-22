@@ -78,7 +78,7 @@
 
 <section class="bt-stories" (mouseenter)="revPause(true)" (mouseleave)="revPause(false)" (focusin)="revPause(true)" (focusout)="revPause(false)"><div class="bt-wrap">
 <div class="bt-stories-head bt-top-head"><div><div class="bt-eyebrow">{{tr('Recenzije')}}</div><h2>{{tr('Rekli su uz kašiku.')}}</h2><p>{{tr('Iskreno, i to sa punim ustima.')}}</p></div></div>
-<div class="bt-stories-track" aria-live="polite">
+<div class="bt-stories-track" aria-live="polite" [class.dragging]="revDragging" [style.--dx]="revDx+'px'" (pointerdown)="revDown($event)" (pointermove)="revMove($event)" (pointerup)="revUp($event)" (pointercancel)="revUp($event,true)">
 <figure class="story" *ngFor="let r of reviews; let i=index" [attr.data-pos]="revPos(i)" [style]="revColor(r.product)" [attr.aria-hidden]="revPos(i)!=='0'&&revPos(i)!=='1'&&revPos(i)!=='m1'">
 <div class="story-top"><span class="story-prod">{{r.product}}</span><span class="story-demo" *ngIf="r.demo">{{tr('Primjer')}}</span></div>
 <blockquote>{{r.text}}</blockquote>
