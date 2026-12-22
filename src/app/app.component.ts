@@ -137,16 +137,19 @@ export class AppComponent implements OnInit, OnDestroy {
     if(h==='kontakt')return;
     if(this.mode==='admin'){this.mode='store';void this.refreshStore();}
     const v:View=(VIEWS as string[]).includes(h)?h as View:'home';
-    if(v!==this.view){this.view=v;if(v==='korpa')this.step=1;window.scrollTo({top:0});}
+    if(v!==this.view){this.view=v;if(v==='korpa')this.step=1;this.jumpTo();}
   }
   /** Zatvara mobilni meni. Ne vraća false, jer Angular tada poništi klik na link. */
   closeNav(t:HTMLInputElement):void{t.checked=false;}
   /** Dodir u zaglavlju zatvara meni, osim na samoj ikoni menija (ona ga otvara i zatvara). */
   headerTap(e:Event,t:HTMLInputElement):void{if(!(e.target as Element).closest('.bt-burger,.bt-toggle'))this.closeNav(t);}
   /** Prelaz između korpe i podataka. Pomjera se tek kad se novi korak iscrta (inače preglednik, naročito na mobitelu, ostane kod dugmeta), i to odmah, bez animacije. */
-  goStep(s:1|2){this.step=s;this.error='';setTimeout(()=>{
-    const form=s===2?document.querySelector('.bt-ship-form'):null, head=document.querySelector('.bt-header')?.getBoundingClientRect().height??0;
-    window.scrollTo({top:form?Math.max(0,form.getBoundingClientRect().top+window.scrollY-head-12):0,behavior:'instant'});});}
+  goStep(s:1|2){this.step=s;this.error='';this.jumpTo(s===2?'.bt-ship-form':'');}
+  /** Odmah pomjeri ekran na element ispod zaglavlja (prazno = vrh stranice), tek kad se novi sadržaj iscrta. */
+  private jumpTo(sel='',focus=''){setTimeout(()=>{
+    if(focus)(document.querySelector(focus) as HTMLElement|null)?.focus({preventScroll:true});
+    const el=sel?document.querySelector(sel):null, head=document.querySelector('.bt-header')?.getBoundingClientRect().height??0;
+    window.scrollTo({top:el?Math.max(0,el.getBoundingClientRect().top+window.scrollY-head-12):0,behavior:'instant'});});}
 
   private api=inject(ApiService);
   private readonly base='/api/public/butteria/shop';
@@ -351,7 +354,7 @@ export class AppComponent implements OnInit, OnDestroy {
   /** Logo i "Početna": uvijek na početnu, na vrh stranice. */
   goHome(e:Event){e.preventDefault();this.openStore();window.scrollTo({top:0});}
   openRecipe(id:string,ev?:Event){ev?.preventDefault();location.hash='recepti';setTimeout(()=>document.getElementById('recept-'+id)?.scrollIntoView({behavior:'smooth',block:'start'}),200);}
-  async openAdmin(){this.mode='admin';location.hash='admin';this.adminError='';window.scrollTo({top:0,behavior:'auto'});if(!this.api.isLoggedIn())setTimeout(()=>(document.querySelector('main.admin input[type=email], main.admin input') as HTMLInputElement|null)?.focus({preventScroll:true}),0);if(this.api.isLoggedIn()){try{await this.verifyTenant();this.authenticated=true;await this.loadAdmin();}catch(e){this.logout();this.adminError=errorText(e);}}}
+  async openAdmin(){this.mode='admin';location.hash='admin';this.adminError='';if(this.api.isLoggedIn())this.jumpTo();else this.jumpTo('main.admin form.login','main.admin form.login input');if(this.api.isLoggedIn()){try{await this.verifyTenant();this.authenticated=true;await this.loadAdmin();}catch(e){this.logout();this.adminError=errorText(e);}}}
   private async verifyTenant(){const r=await firstValueFrom(this.api.get<{slug:string}>('/api/admin/shop/identity'));if(r.slug!=='butteria')throw new Error(this.tr('Ovaj račun nije administrator Butteria prodavnice.'));}
   async login(){if(this.adminBusy)return;this.adminBusy=true;this.adminError='';try{
     const r=await firstValueFrom(this.api.login(this.email,this.password));
