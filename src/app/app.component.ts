@@ -45,6 +45,8 @@ function groupProducts(list:Product[]):ProductGroup[] {
   return [...map.values()];
 }
 const SHOP_EMAIL = 'butteriabih@gmail.com';
+/** Email za poruke kupaca (Česta pitanja). Kad info@butteria.ba počne primati poštu (Cloudflare Email Routing), ovdje upisati 'info@butteria.ba'. */
+const CONTACT_EMAIL = SHOP_EMAIL;
 /** Mobitel: bez razmaka i crtica, +387 / 00387 postaje 0. Ispravan počinje sa 06 i ima 9 ili 10 cifara (isto provjerava server). */
 const cleanPhone = (v:string) => (v||'').replace(/[\s\-\/.()]/g,'').replace(/^(\+|00)387/,'0');
 const phoneOk = (v:string) => /^06\d{7,8}$/.test(cleanPhone(v));
@@ -130,7 +132,7 @@ export class AppComponent implements OnInit, OnDestroy {
   /* ---------- Stranice (#shop, #recepti, #o-nama, #korpa) ---------- */
   view:View='home'; step:1|2=1; 
   @HostListener('window:hashchange') onHashChange(){this.applyHash();}
-  @HostListener('document:keydown.escape') onEscape(){this.reviewOpen=false;this.thankYou=null;this.muniOpen=false;this.activeOrder=null;}
+  @HostListener('document:keydown.escape') onEscape(){this.contactOpen=false;this.reviewOpen=false;this.thankYou=null;this.muniOpen=false;this.activeOrder=null;}
   private applyHash(){
     const h=location.hash.slice(1);
     if(h==='admin'){if(this.mode!=='admin')void this.openAdmin();return;}
@@ -228,6 +230,7 @@ export class AppComponent implements OnInit, OnDestroy {
   revColor(product:string){return '--c:'+butterColor(product);}
 
   /* ---------- Forma "Napiši svoj komentar": stiže vlasniku na WhatsApp ili email ---------- */
+  contactOpen=false; readonly contactEmail=CONTACT_EMAIL;
   reviewOpen=false; reviewSent=false;
   reviewDraft={product:'',text:'',name:'',about:'',consent:false};
   get butterNames(){return this.groups.map(g=>g.name);}

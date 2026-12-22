@@ -716,3 +716,15 @@ h3{letter-spacing:-.015em}
   .orders-panel .table-wrap{overflow:visible;container-type:normal}
   .orders-table .od-row>td{background:#fff;border:0}.od-box{position:static;width:auto;padding:0}
 }
+
+/* Česta pitanja: broj otvara izbor WhatsApp / Viber / poziv, ispod je email */
+.bt-faq-contact{display:grid;gap:14px;justify-items:start}
+button.bt-faq-call{border:0;font-family:inherit;cursor:pointer}
+.bt-faq-mail{display:inline-flex;align-items:center;gap:10px;color:#eadccd;font-size:1rem;line-height:1.4;padding:4px 0}
+.bt-faq-mail svg{flex:none;color:#e0a46c}.bt-faq-mail b{color:#fff;overflow-wrap:anywhere}.bt-faq-mail:hover b{color:#f3c89c}
+.bt-contact-card{width:min(420px,100%)}.bt-contact-card h2{font-size:26px}.bt-contact-card .muted{margin:4px 0 0}
+.bt-contact-list{display:grid;gap:10px}
+.bt-contact-list a{display:flex;align-items:center;gap:14px;padding:13px 16px;border:1px solid var(--line);border-radius:14px;font-weight:700;color:var(--ink);background:var(--bg)}
+.bt-contact-list a:hover{border-color:var(--brand)}.bt-contact-list .chat{width:36px;height:36px;flex:none}.bt-contact-list .chat:hover{transform:none}
+.chat.tel{background:var(--brand)}
+@media(max-width:620px){.bt-contact-card{width:100%;padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
