@@ -11,7 +11,7 @@ function emailSettings() {
   return {
     senderName: process.env.EMAIL_FROM_NAME || 'Butteria',
     senderEmail: process.env.EMAIL_FROM || '',
-    replyToEmail: process.env.EMAIL_REPLY_TO || process.env.EMAIL_FROM || '',
+    replyToEmail: process.env.EMAIL_REPLY_TO || 'butteriabih@gmail.com',
     isEnabled: !!(/^xkeysib-/.test(process.env.BREVO_API_KEY || '') && process.env.EMAIL_FROM) // Brevo ključ počinje sa xkeysib-; npr. "-" znači isključeno
   };
 }

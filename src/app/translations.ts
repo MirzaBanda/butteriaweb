@@ -533,6 +533,7 @@ Object.assign(translations, {
   "Javit ćemo ti se telefonom, WhatsAppom ili Viberom čim bude spreman za preuzimanje.": { "en": "We'll reach you by phone, WhatsApp or Viber as soon as it's ready for pickup." },
   "Javit ćemo ti se čim bude spreman za isporuku.": { "en": "We'll let you know as soon as it's ready to ship." },
   "Broj narudžbe": { "en": "Order number" },
+  "Potvrda je krenula na tvoj email. Ako je nema među primljenim porukama, zaviri u spam: naš puter se zna zalijepiti i tamo gdje ne treba.": { "en": "Your confirmation is on its way to your email. If it is not in your inbox, peek into spam: our butter tends to stick where it shouldn’t." },
   "Za platiti": { "en": "To pay" },
   "Popuni sva obavezna polja označena zvjezdicom.": { "en": "Please fill in all required fields marked with an asterisk." },
   "Upiši ime i prezime.": { "en": "Enter your full name." },

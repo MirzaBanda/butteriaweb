@@ -306,7 +306,7 @@ export class AppComponent implements OnInit, OnDestroy {
     else if(e.key==='Enter'){e.preventDefault();this.pickMuni(list[this.muniActive]??list[0]);}}
   closeMuniSoon(){setTimeout(()=>{this.muniOpen=false;},150);}
 
-  thankYou:{name:string;total:number|null;delivery:'post'|'pickup';id:string}|null=null;
+  thankYou:{name:string;total:number|null;delivery:'post'|'pickup';id:string;emailed:boolean}|null=null;
   closeThankYou(){this.thankYou=null;location.hash='';this.openStore();window.scrollTo({top:0});}
   quantity(p:Product){return this.cart[p.id]||0;}
   add(p:Product){this.cart[p.id]=Math.min(99,this.quantity(p)+1);this.receipt=null;this.saveCart();}
@@ -342,7 +342,7 @@ export class AppComponent implements OnInit, OnDestroy {
     try{this.receipt=await firstValueFrom(this.api.post<Res>(this.base+'/orders',body));}
     catch(e){if(body.customerEmail||(e as {status?:number}).status!==400)throw e;
       this.receipt=await firstValueFrom(this.api.post<Res>(this.base+'/orders',{...body,customerEmail:SHOP_EMAIL,note:body.note+'\n(Kupac nije ostavio email.)'}));}
-    this.thankYou={name:c.customerName.trim().split(/\s+/)[0]||'',total:shownTotal,delivery:this.delivery,id:this.receipt.id};
+    this.thankYou={name:c.customerName.trim().split(/\s+/)[0]||'',total:shownTotal,delivery:this.delivery,id:this.receipt.id,emailed:!!c.customerEmail.trim()&&!!this.receipt.emailSent};
     this.cart={};this.saveCart();this.checkout=blankCheckout();this.phoneLeft=false;this.claimOk=false;this.step=1;
   }catch(e){this.error=errorText(e);}finally{this.busy=false;}}
 

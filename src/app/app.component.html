@@ -253,6 +253,7 @@
 <h2 id="bt-ty-title">{{tr('Hvala')}}{{thankYou.name?', '+thankYou.name:''}}!</h2>
 <p class="lead">{{tr('Tvoja narudžba je zaprimljena.')}}</p>
 <p>{{tr('Svaki puter pravimo svjež, tek kad stigne narudžba – zato malo traje, ali vrijedi.')}} {{thankYou.delivery==='pickup'?tr('Javit ćemo ti se telefonom, WhatsAppom ili Viberom čim bude spreman za preuzimanje.'):tr('Javit ćemo ti se čim bude spreman za isporuku.')}}</p>
+<p class="bt-thanks-mail" *ngIf="thankYou.emailed">✉️ {{tr('Potvrda je krenula na tvoj email. Ako je nema među primljenim porukama, zaviri u spam: naš puter se zna zalijepiti i tamo gdje ne treba.')}}</p>
 <div class="bt-thanks-meta"><span>{{tr('Broj narudžbe')}}: <b>{{thankYou.id}}</b></span><span *ngIf="thankYou.total!==null">{{tr('Za platiti')}}: <b>{{thankYou.total|number:'1.2-2'}} KM</b></span><span>{{thankYou.delivery==='pickup'?tr('Spremno za:'):tr('Očekivana dostava:')}} <b>{{deliveryDays}} {{tr('dana')}}</b></span></div>
 <button type="button" class="button full" (click)="closeThankYou()">{{tr('Nazad na početnu')}}</button></div></div>
 

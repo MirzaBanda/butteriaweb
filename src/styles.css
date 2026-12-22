@@ -358,6 +358,7 @@ h3{font-size:20px}
 .bt-thanks h2{font-family:var(--head);font-size:36px;letter-spacing:0;color:var(--brand);margin:0 0 6px}
 .bt-thanks .lead{font-weight:700;margin-bottom:10px}
 .bt-thanks p{line-height:1.6;color:var(--ink)}
+.bt-thanks-mail{background:var(--beige);border-radius:12px;padding:12px 14px;font-size:.95rem}
 .bt-thanks-meta{display:grid;gap:6px;margin:18px 0 6px;padding:14px;border-radius:12px;background:#f4ece2;font-size:14px}
 @keyframes btPop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
 @media(max-width:620px){.bt-deliv{grid-template-columns:1fr}.bt-modal .bt-thanks{border-radius:22px 22px 0 0}}
