@@ -619,7 +619,7 @@ Object.assign(translations, {
   "Kašika ide": { "en": "A spoon goes" },
   "svuda.": { "en": "everywhere." },
   "Tople rolnice s cimetom za zimske dane, kroasani s lješnjakom i kakaom ili deserti bez dodanog šećera, poput punjenih hurmi. U svakom receptu glavnu ulogu igra Butteria puter.": { "en": "Warm cinnamon rolls for winter days, croissants with hazelnut and cocoa, or desserts with no added sugar such as stuffed dates. Butteria butter plays the lead in every recipe." },
-  "Lješnjak + kakao kroasani": { "en": "Hazelnut cocoa croissants" },
+  "Kroasani s kakaom": { "en": "Cocoa croissants" },
   "Rolnice s cimetom": { "en": "Cinnamon rolls" },
   "Cheesecake": { "en": "Cheesecake" },
   "Chia puding": { "en": "Chia pudding" },
