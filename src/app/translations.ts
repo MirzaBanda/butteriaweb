@@ -619,7 +619,7 @@ Object.assign(translations, {
   "Kašika ide": { "en": "A spoon goes" },
   "svuda.": { "en": "everywhere." },
   "Čokoladni cheesecake, punjene hurme, chia puding ili palačinke s jabukama. Sve bez dodanog šećera, a glavnu ulogu igra Butteria puter.": { "en": "Chocolate cheesecake, stuffed dates, chia pudding or apple crêpes. All with no added sugar, and Butteria butter in the lead role." },
-  "Cheesecake s bademom": { "en": "Almond butter cheesecake" },
+  "Cheesecake": { "en": "Cheesecake" },
   "Chia puding": { "en": "Chia pudding" },
   "Kuglice od hurmi": { "en": "Date balls" },
   "Hurme s pistacijom": { "en": "Pistachio dates" },
