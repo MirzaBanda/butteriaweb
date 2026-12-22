@@ -536,7 +536,7 @@ Object.assign(translations, {
   "Za platiti": { "en": "To pay" },
   "Popuni sva obavezna polja označena zvjezdicom.": { "en": "Please fill in all required fields marked with an asterisk." },
   "Upiši ime i prezime.": { "en": "Enter your full name." },
-  "Upiši broj telefona.": { "en": "Enter your phone number." },
+  "Broj telefona mora početi sa 06 i imati 9 ili 10 cifara.": { "en": "The phone number must start with 06 and have 9 or 10 digits." },
   "Email nije ispravan.": { "en": "The email is not valid." },
   "Upiši ulicu i broj.": { "en": "Enter street and number." },
   "Odaberi općinu.": { "en": "Choose your municipality." },

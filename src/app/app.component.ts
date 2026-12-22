@@ -45,6 +45,9 @@ function groupProducts(list:Product[]):ProductGroup[] {
   return [...map.values()];
 }
 const SHOP_EMAIL = 'butteriabih@gmail.com';
+/** Mobitel: bez razmaka i crtica, +387 / 00387 postaje 0. Ispravan počinje sa 06 i ima 9 ili 10 cifara (isto provjerava server). */
+const cleanPhone = (v:string) => (v||'').replace(/[\s\-\/.()]/g,'').replace(/^(\+|00)387/,'0');
+const phoneOk = (v:string) => /^06\d{7,8}$/.test(cleanPhone(v));
 const blankCheckout = () => ({customerName:'',customerPhone:'',customerEmail:'',address:'',city:'',postalCode:'',note:''});
 const blankSize = (enabled:boolean):SizeDraft => ({enabled,wasActive:false,id:null,price:null,imageUrl:'',file:null});
 const blankProduct = () => ({name:'',description:'',ingredients:'',allergens:'',isActive:true,sizes:{s200:blankSize(true),s650:blankSize(true)} as Record<SizeKey,SizeDraft>});
@@ -274,13 +277,16 @@ export class AppComponent implements OnInit, OnDestroy {
   tried=false;
   get missing():string[]{const c=this.checkout,m:string[]=[];
     if(c.customerName.trim().length<3)m.push('name');
-    if(c.customerPhone.replace(/\D/g,'').length<6)m.push('phone');
+    if(!phoneOk(c.customerPhone))m.push('phone');
     if(c.customerEmail.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.customerEmail.trim()))m.push('email');
     if(this.delivery==='post'){
       if(c.address.trim().length<3)m.push('address');
       if(c.city.trim().length<2)m.push('city');
       if(!/^\d{5}$/.test(c.postalCode.trim()))m.push('postalCode');}
     return m;}
+  /* Pogrešan broj se javlja čim kupac izađe iz polja, ne tek na potvrdi. */
+  phoneLeft=false;
+  get badPhone(){return !phoneOk(this.checkout.customerPhone)&&(this.tried||(this.phoneLeft&&!!this.checkout.customerPhone.trim()));}
   bad(f:string){return this.tried&&this.missing.includes(f);}
   shippingFor(d:'post'|'pickup'){if(d==='pickup')return this.tr('Besplatno');const w=this.weightGrams;return (w<=this.heavyLimit?this.priceLight:this.priceHeavy)+' KM';}
 
@@ -310,7 +316,7 @@ export class AppComponent implements OnInit, OnDestroy {
     try{this.settings=await firstValueFrom(this.api.get<Settings>(this.base+'/settings'));}catch(e){this.settings=null;if((e as {status?:number}).status!==404)this.error=errorText(e);}
   }catch(e){this.error=errorText(e);this.products=[];this.settings=null;}finally{this.buildGroups();this.loading=false;}}
   async placeOrder(){if(!this.canCheckout||this.busy||(this.delivery==='post'&&!this.claimOk))return;
-    if(this.missing.length){this.tried=true;this.error=this.tr('Popuni sva obavezna polja označena zvjezdicom.');setTimeout(()=>(document.querySelector('.bt-ship-form .bt-invalid input') as HTMLInputElement|null)?.focus());return;}
+    if(this.missing.length){this.tried=true;this.error=this.missing[0]==='phone'&&this.missing.length===1?this.tr('Broj telefona mora početi sa 06 i imati 9 ili 10 cifara.'):this.tr('Popuni sva obavezna polja označena zvjezdicom.');setTimeout(()=>(document.querySelector('.bt-ship-form .bt-invalid input') as HTMLInputElement|null)?.focus());return;}
     this.tried=false;this.busy=true;this.error='';this.receipt=null;try{
     const items=this.cartProducts.map(p=>({productId:p.id,quantity:this.quantity(p)}));
     const c=this.checkout, pickup=this.delivery==='pickup', ship=this.shipping;
@@ -321,7 +327,7 @@ export class AppComponent implements OnInit, OnDestroy {
       'Dostava: '+(ship===null?'preko 20 kg – javiti cijenu kupcu':ship.toFixed(2)+' KM'),
       'ZA NAPLATU: '+(ship===null?this.subtotal.toFixed(2)+' KM + dostava':this.total.toFixed(2)+' KM'),
       ...(pickup?[]:['Kupac potvrdio da je pročitao korake za oštećen paket'])].join(' | ');
-    const body={customerName:c.customerName.trim(),customerPhone:c.customerPhone.trim(),customerEmail:c.customerEmail.trim(),
+    const body={customerName:c.customerName.trim(),customerPhone:cleanPhone(c.customerPhone),customerEmail:c.customerEmail.trim(),
       address:pickup?'LIČNO PREUZIMANJE – '+PICKUP.address:c.address.trim(),
       city:pickup?PICKUP.city:c.city.trim(),postalCode:pickup?PICKUP.postalCode:c.postalCode.trim(),
       note:info+(c.note.trim()?'\n\nNapomena kupca: '+c.note.trim():''),deliveryMethod:this.delivery,items};
@@ -332,7 +338,7 @@ export class AppComponent implements OnInit, OnDestroy {
     catch(e){if(body.customerEmail||(e as {status?:number}).status!==400)throw e;
       this.receipt=await firstValueFrom(this.api.post<Res>(this.base+'/orders',{...body,customerEmail:SHOP_EMAIL,note:body.note+'\n(Kupac nije ostavio email.)'}));}
     this.thankYou={name:c.customerName.trim().split(/\s+/)[0]||'',total:shownTotal,delivery:this.delivery,id:this.receipt.id};
-    this.cart={};this.saveCart();this.checkout=blankCheckout();this.claimOk=false;this.step=1;
+    this.cart={};this.saveCart();this.checkout=blankCheckout();this.phoneLeft=false;this.claimOk=false;this.step=1;
   }catch(e){this.error=errorText(e);}finally{this.busy=false;}}
 
   /* ---------- Administracija ---------- */

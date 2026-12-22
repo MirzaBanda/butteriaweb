@@ -174,12 +174,12 @@ async function createOrder(req) {
   const legacyPickup = /^LIČNO PREUZIMANJE/i.test(String(b.address || ''));
   const method = b.deliveryMethod === 'pickup' || legacyPickup ? 'pickup' : 'post';
   const o = {
-    name: str(b.customerName, 150), phone: str(b.customerPhone, 40), email: str(b.customerEmail, 254).toLowerCase(),
+    name: str(b.customerName, 150), phone: str(b.customerPhone, 40).replace(/[\s\-\/.()]/g,'').replace(/^(\+|00)387/,'0'), email: str(b.customerEmail, 254).toLowerCase(),
     address: method === 'pickup' ? '' : str(b.address, 500), city: method === 'pickup' ? '' : str(b.city, 100),
     postal: method === 'pickup' ? '' : str(b.postalCode, 10), note: str(b.note, 2000)
   };
   if (o.name.length < 3) throw bad('Upišite ime i prezime.');
-  if (o.phone.replace(/\D/g, '').length < 6) throw bad('Upišite ispravan broj telefona.');
+  if (!/^06\d{7,8}$/.test(o.phone)) throw bad('Broj telefona mora početi sa 06 i imati 9 ili 10 cifara.');
   if (o.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)) throw bad('Email nije ispravan.');
   if (method === 'post') {
     if (o.address.length < 3) throw bad('Upišite adresu.');
