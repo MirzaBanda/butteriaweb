@@ -664,7 +664,6 @@ Object.assign(translations, {
   "Pitajte nas:": { "en": "Ask us:" },
   "Ili nam pošaljite mejl:": { "en": "Or send us an email:" },
   "Pošaljite nam poruku": { "en": "Send us a message" },
-  "Nazovite nas": { "en": "Call us" },
   "Prije prve": { "en": "Before the first" },
   "kašike.": { "en": "spoonful." },
   "Odgovori na ono što nas kupci najčešće pitaju.": { "en": "Answers to what customers ask us most." },

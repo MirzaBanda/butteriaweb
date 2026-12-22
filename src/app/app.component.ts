@@ -230,6 +230,8 @@ export class AppComponent implements OnInit, OnDestroy {
   revColor(product:string){return '--c:'+butterColor(product);}
 
   /* ---------- Forma "Napiši svoj komentar": stiže vlasniku na WhatsApp ili email ---------- */
+  /** Zatvara izbor tek nakon što link otvori aplikaciju. Ne smije vratiti false (npr. contactOpen=false u predlošku), jer Angular tada poništi klik na link. */
+  closeContact():void{setTimeout(()=>{this.contactOpen=false;},400);}
   contactOpen=false; readonly contactEmail=CONTACT_EMAIL;
   reviewOpen=false; reviewSent=false;
   reviewDraft={product:'',text:'',name:'',about:'',consent:false};
