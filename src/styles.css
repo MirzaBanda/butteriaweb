@@ -695,3 +695,24 @@ h3{letter-spacing:-.015em}
 .button.btn-light,.bt-store-online .button,.bt-faq-call{background:var(--brand,#84461f);color:#fff;border-color:var(--brand,#84461f)}
 .button.btn-light:not(:disabled):hover,.bt-store-online .button:hover,.bt-faq-call:hover{background:#6a3615;border-color:#6a3615;color:#fff}
 .bt-store-online{background:#2a1b12}
+
+/* Narudžbe u adminu: detalji odmah ispod kliknute narudžbe, sitnijim slovima.
+   Širina prati vidljivi dio tabele (cqw), pa se na mobitelu detalji ne moraju pomjerati u stranu. */
+.orders-panel .table-wrap{container-type:inline-size}
+.orders-table .o-row.open>td{background:var(--beige);border-bottom:0}
+.orders-table .od-row>td{padding:0;background:var(--beige)}
+.orders-table .o-row .button{white-space:nowrap;padding:8px 12px;font-size:13px;min-height:0}
+.orders-table .o-row.open .button.secondary,.od-box .button.secondary{background:var(--surface)}
+.od-box{position:sticky;left:0;width:100cqw;box-sizing:border-box;margin:0;padding:14px;font-size:13px;line-height:1.45}
+.od-box h3{font-size:17px;margin:0}
+.od-box table{font-size:12.5px}.od-box th,.od-box td{padding:6px 4px}
+.od-box .address{margin:10px 0;line-height:1.5;overflow-wrap:anywhere}
+.od-box .totals{margin:8px 0}.od-box .totals>div{padding:4px 0}.od-box .totals .grand{font-size:15px}
+.od-box .status-form{margin-top:10px;padding-top:10px}.od-box .status-form label{font-size:12.5px;margin-top:8px}
+.od-box .actions{margin-top:10px}.od-box .button{padding:8px 14px;font-size:13px;min-height:0}
+@media print{
+  .orders-panel{border:0;border-radius:0;padding:0;box-shadow:none}
+  .orders-panel>h2,.orders-table>thead,.orders-table .o-row{display:none!important}
+  .orders-panel .table-wrap{overflow:visible;container-type:normal}
+  .orders-table .od-row>td{background:#fff;border:0}.od-box{position:static;width:auto;padding:0}
+}

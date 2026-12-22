@@ -130,7 +130,7 @@ export class AppComponent implements OnInit, OnDestroy {
   /* ---------- Stranice (#shop, #recepti, #o-nama, #korpa) ---------- */
   view:View='home'; step:1|2=1; 
   @HostListener('window:hashchange') onHashChange(){this.applyHash();}
-  @HostListener('document:keydown.escape') onEscape(){this.reviewOpen=false;this.thankYou=null;this.muniOpen=false;}
+  @HostListener('document:keydown.escape') onEscape(){this.reviewOpen=false;this.thankYou=null;this.muniOpen=false;this.activeOrder=null;}
   private applyHash(){
     const h=location.hash.slice(1);
     if(h==='admin'){if(this.mode!=='admin')void this.openAdmin();return;}
@@ -397,6 +397,21 @@ export class AppComponent implements OnInit, OnDestroy {
   }
   async hideGroup(g:ProductGroup){if(!confirm(this.tr('Ukloniti iz shopa puter')+' '+g.name+'?'))return;this.adminError='';try{for(const v of g.variants)if(v.isActive)await firstValueFrom(this.api.delete('/api/admin/shop/products/'+v.id));if(this.editKey===g.key)this.resetDraft();await this.loadAdmin();void this.refreshStore();}catch(e){this.adminError=errorText(e);}}
   async saveSettings(){if(this.adminBusy||this.settingsDraft.shippingPrice===null)return;this.adminBusy=true;this.adminError='';this.adminNotice='';try{await firstValueFrom(this.api.put('/api/admin/shop/settings',{...this.settingsDraft,freeShippingFrom:null,minimumOrderAmount:0}));this.adminNotice=this.tr('Postavke su sačuvane.');void this.refreshStore();}catch(e){this.adminError=errorText(e);}finally{this.adminBusy=false;}}
+  orderId(_:number,o:Order){return o.id;}
+  /** "Detalji" / "Zatvori" na redu narudžbe. Kliknuti red ostaje na istom mjestu na ekranu i kad se zatvori prethodna narudžba iznad njega. */
+  async toggleOrder(o:Order,e:Event){
+    if(this.activeOrder?.id===o.id){this.activeOrder=null;return;}
+    const row=(e.currentTarget as HTMLElement).closest('tr'), before=row?.getBoundingClientRect().top??0;
+    await this.viewOrder(o);
+    setTimeout(()=>{if(row?.isConnected)window.scrollBy({top:row.getBoundingClientRect().top-before,behavior:'instant'});});
+  }
+  /** Klik bilo gdje van otvorenih detalja zatvara narudžbu (na elementu stranice, jer iPhone klikove ne šalje do document). */
+  @HostListener('click',['$event']) closeOrderOutside(e:Event){
+    if(!this.activeOrder)return;
+    const t=e.target as Element;
+    if(!t.isConnected||t.closest('.od-row,.o-row button')||window.getSelection()?.toString())return;
+    this.activeOrder=null;
+  }
   async viewOrder(o:Order){this.adminError='';try{this.activeOrder=await firstValueFrom(this.api.get<Order>('/api/admin/shop/orders/'+o.id));this.statusDraft=this.activeOrder.status;this.deliveryDraft=this.activeOrder.estimatedDeliveryDate??'';this.trackingDraft=this.activeOrder.trackingNumber??'';}catch(e){this.adminError=errorText(e);}}
   async saveStatus(){const o=this.activeOrder;if(!o||this.adminBusy)return;this.adminBusy=true;this.adminError='';this.adminNotice='';try{
     await firstValueFrom(this.api.patch('/api/admin/shop/orders/'+o.id+'/status',{status:this.statusDraft,estimatedDeliveryDate:this.deliveryDraft||null,trackingNumber:this.trackingDraft||null}));this.adminNotice=this.tr('Status sačuvan. Pri prvom slanju backend pokušava poslati email.');await this.loadAdmin();await this.viewOrder(o);
