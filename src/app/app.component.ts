@@ -143,7 +143,10 @@ export class AppComponent implements OnInit, OnDestroy {
   closeNav(t:HTMLInputElement):void{t.checked=false;}
   /** Dodir u zaglavlju zatvara meni, osim na samoj ikoni menija (ona ga otvara i zatvara). */
   headerTap(e:Event,t:HTMLInputElement):void{if(!(e.target as Element).closest('.bt-burger,.bt-toggle'))this.closeNav(t);}
-  goStep(s:1|2){this.step=s;window.scrollTo({top:0});}
+  /** Prelaz između korpe i podataka. Pomjera se tek kad se novi korak iscrta (inače preglednik, naročito na mobitelu, ostane kod dugmeta), i to odmah, bez animacije. */
+  goStep(s:1|2){this.step=s;this.error='';setTimeout(()=>{
+    const form=s===2?document.querySelector('.bt-ship-form'):null, head=document.querySelector('.bt-header')?.getBoundingClientRect().height??0;
+    window.scrollTo({top:form?Math.max(0,form.getBoundingClientRect().top+window.scrollY-head-12):0,behavior:'instant'});});}
 
   private api=inject(ApiService);
   private readonly base='/api/public/butteria/shop';
