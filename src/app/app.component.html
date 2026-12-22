@@ -1,4 +1,4 @@
-<header class="bt-header no-print"><div class="bt-wrap bt-nav">
+<header class="bt-header no-print" (click)="headerTap($event,navToggle)"><div class="bt-wrap bt-nav">
 <a href="#" class="bt-logo" (click)="goHome($event)" aria-label="Butteria"><img src="img/logo.png" alt="Butteria" width="640" height="212"></a>
 <input #navToggle type="checkbox" id="bt-nav-toggle" class="bt-toggle" [attr.aria-label]="tr('Meni')">
 <nav class="bt-links" [attr.aria-label]="tr('Glavni meni')">
@@ -17,6 +17,8 @@
 <a href="#korpa" class="bt-cart-mobile" *ngIf="mode==='store'" [attr.aria-label]="tr('Korpa')"><span class="bt-cart-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><b *ngIf="cartCount">{{cartCount}}</b></span></a>
 <label for="bt-nav-toggle" class="bt-burger" [attr.aria-label]="tr('Meni')"><span></span><span></span><span></span></label></div>
 </div></header>
+<!-- Prozirni sloj preko stranice dok je mobilni meni otvoren: dodir bilo gdje zatvara meni -->
+<div class="bt-nav-backdrop no-print" aria-hidden="true" (click)="closeNav(navToggle)"></div>
 
 <main class="bt-main" *ngIf="mode==='store'">
 <!-- Kartica proizvoda: jedan puter, prekidač 200 g / 650 g -->

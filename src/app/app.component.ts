@@ -141,6 +141,8 @@ export class AppComponent implements OnInit, OnDestroy {
   }
   /** Zatvara mobilni meni. Ne vraća false, jer Angular tada poništi klik na link. */
   closeNav(t:HTMLInputElement):void{t.checked=false;}
+  /** Dodir u zaglavlju zatvara meni, osim na samoj ikoni menija (ona ga otvara i zatvara). */
+  headerTap(e:Event,t:HTMLInputElement):void{if(!(e.target as Element).closest('.bt-burger,.bt-toggle'))this.closeNav(t);}
   goStep(s:1|2){this.step=s;window.scrollTo({top:0});}
 
   private api=inject(ApiService);
