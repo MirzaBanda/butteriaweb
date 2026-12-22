@@ -131,9 +131,10 @@
 <!-- ================= RECEPTI ================= -->
 <ng-container *ngIf="view==='recepti'">
 <section class="bt-page-head"><div class="bt-wrap"><div class="bt-eyebrow">{{tr('Recepti')}}</div><h1>{{tr('Ideje za svaki dan')}}</h1><p class="lead">{{tr('Jednostavni recepti s Butteria puterima.')}}</p></div></section>
-<section class="bt-sec bt-sec-top0"><div class="bt-wrap"><div class="bt-recipes">
-<article class="bt-recipe" *ngFor="let r of recipes" [id]="'recept-'+r.id"><div class="bt-recipe-img"><img *ngIf="r.image;else recipePh" [src]="r.image" [alt]="t(r.title)" loading="lazy"><ng-template #recipePh><div class="placeholder">butteria.</div></ng-template></div>
-<div class="bt-recipe-body"><h3>{{t(r.title)}}</h3><p><strong>{{tr('Treba:')}}</strong> {{t(r.ingredients)}}</p><p>{{t(r.steps)}}</p></div></article>
+<section class="bt-sec bt-sec-top0"><div class="bt-wrap"><div class="bt-rec-filter" role="group" [attr.aria-label]="tr('Recepti')"><button type="button" [class.on]="!onlySugarFree" [attr.aria-pressed]="!onlySugarFree" (click)="onlySugarFree=false">{{tr('Svi recepti')}}</button><button type="button" [class.on]="onlySugarFree" [attr.aria-pressed]="onlySugarFree" (click)="onlySugarFree=true">{{tr('Bez dodanog šećera')}}</button></div>
+<div class="bt-recipes">
+<article class="bt-recipe" *ngFor="let r of (onlySugarFree?sugarFreeRecipes:recipes)" [id]="'recept-'+r.id"><div class="bt-recipe-img"><img *ngIf="r.image;else recipePh" [src]="r.image" [alt]="t(r.title)" loading="lazy"><ng-template #recipePh><div class="placeholder">butteria.</div></ng-template></div>
+<div class="bt-recipe-body"><span class="bt-rec-tag" *ngIf="r.sugarFree">{{tr('Bez dodanog šećera')}}</span><h3>{{t(r.title)}}</h3><p><strong>{{tr('Treba:')}}</strong> {{t(r.ingredients)}}</p><p>{{t(r.steps)}}</p></div></article>
 </div><div class="bt-center bt-shop-cta"><a class="button big" href="#shop">{{tr('Idi u shop')}}</a></div></div></section>
 </ng-container>
 

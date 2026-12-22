@@ -60,6 +60,8 @@ export class AppComponent implements OnInit, OnDestroy {
   /** Objavljeni komentari iz admina idu prvi, zatim stalni iz reviews.ts. */
   reviews:Review[] = REVIEWS;
   readonly recipes = RECIPES;
+  readonly sugarFreeRecipes = RECIPES.filter(r=>r.sugarFree);
+  onlySugarFree=false;
   readonly story = STORY; readonly storyTitle = STORY_TITLE; readonly storyLead = STORY_LEAD; readonly storyOutro = STORY_OUTRO; readonly storyThanks = STORY_THANKS;
   readonly recipeHeroImage = RECIPE_HERO_IMAGE;
   readonly locations = LOCATIONS;
@@ -358,7 +360,7 @@ export class AppComponent implements OnInit, OnDestroy {
   openStore(){this.mode='store';this.view='home';history.replaceState(null,'',location.pathname+location.search);void this.refreshStore();}
   /** Logo i "Početna": uvijek na početnu, na vrh stranice. */
   goHome(e:Event){e.preventDefault();this.openStore();window.scrollTo({top:0});}
-  openRecipe(id:string,ev?:Event){ev?.preventDefault();location.hash='recepti';setTimeout(()=>document.getElementById('recept-'+id)?.scrollIntoView({behavior:'smooth',block:'start'}),200);}
+  openRecipe(id:string,ev?:Event){ev?.preventDefault();this.onlySugarFree=false;location.hash='recepti';setTimeout(()=>document.getElementById('recept-'+id)?.scrollIntoView({behavior:'smooth',block:'start'}),200);}
   async openAdmin(){this.mode='admin';location.hash='admin';this.adminError='';if(this.api.isLoggedIn())this.jumpTo();else this.jumpTo('main.admin form.login','main.admin form.login input');if(this.api.isLoggedIn()){try{await this.verifyTenant();this.authenticated=true;await this.loadAdmin();}catch(e){this.logout();this.adminError=errorText(e);}}}
   private async verifyTenant(){const r=await firstValueFrom(this.api.get<{slug:string}>('/api/admin/shop/identity'));if(r.slug!=='butteria')throw new Error(this.tr('Ovaj račun nije administrator Butteria prodavnice.'));}
   async login(){if(this.adminBusy)return;this.adminBusy=true;this.adminError='';try{

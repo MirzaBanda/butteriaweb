@@ -727,3 +727,9 @@ button.bt-faq-call{border:0;font-family:inherit;cursor:pointer}
 .bt-contact-list a{display:flex;align-items:center;gap:14px;padding:13px 16px;border:1px solid var(--line);border-radius:14px;font-weight:700;color:var(--ink);background:var(--bg)}
 .bt-contact-list a:hover{border-color:var(--brand)}.bt-contact-list .chat{width:36px;height:36px;flex:none}.bt-contact-list .chat:hover{transform:none}
 @media(max-width:620px){.bt-contact-card{width:100%;padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
+
+/* Recepti: filter i oznaka "Bez dodanog šećera" */
+.bt-rec-filter{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.bt-rec-filter button{padding:11px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:.95rem}
+.bt-rec-filter button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.bt-rec-tag{display:inline-block;margin-bottom:8px;padding:3px 10px;border-radius:999px;background:var(--beige);color:var(--brand);font-weight:700;font-size:.8rem}
