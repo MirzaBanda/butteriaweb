@@ -81,7 +81,7 @@
 <div class="bt-stories-track" aria-live="polite" [class.dragging]="revDragging" [style.--dx]="revDx+'px'" (pointerdown)="revDown($event)" (pointermove)="revMove($event)" (pointerup)="revUp($event)" (pointercancel)="revUp($event,true)">
 <figure class="story" *ngFor="let r of reviews; let i=index" [attr.data-pos]="revPos(i)" [style]="revColor(r.product)" [attr.aria-hidden]="revPos(i)!=='0'&&revPos(i)!=='1'&&revPos(i)!=='m1'">
 <div class="story-top"><span class="story-prod">{{r.product}}</span><span class="story-demo" *ngIf="r.demo">{{tr('Primjer')}}</span></div>
-<blockquote>{{r.text}}</blockquote>
+<blockquote [class.long]="r.text.length>130">{{r.text}}</blockquote>
 <figcaption><span class="story-av">{{r.name.charAt(0)}}</span><span><b>{{r.name}}</b><small *ngIf="r.role">{{r.role}}</small></span></figcaption></figure>
 </div>
 <div class="bt-stories-nav"><button type="button" class="story-arrow" (click)="revPrev()" [attr.aria-label]="tr('Prethodna')">←</button><div class="story-dots"><button type="button" *ngFor="let r of reviews; let i=index" [class.on]="i===revIndex" (click)="revIndex=i" [attr.aria-label]="(i+1)+'/'+reviews.length"></button></div><button type="button" class="story-arrow" (click)="revNext()" [attr.aria-label]="tr('Sljedeća')">→</button></div>
@@ -239,7 +239,7 @@
 <div class="bt-modal-head"><div><div class="bt-eyebrow">{{tr('Rekli su uz kašiku')}}</div><h2 id="bt-rev-title">{{tr('Napiši svoj komentar')}}</h2></div><button type="button" class="bt-close" (click)="closeReview()" [attr.aria-label]="tr('Zatvori')">×</button></div>
 <div class="message success" *ngIf="reviewSent"><b>{{tr('Hvala ti!')}}</b><p>{{tr('Komentar stiže nama na pregled. Kad ga odobrimo, pojavit će se na stranici.')}}</p></div>
 <form *ngIf="!reviewSent" #revForm="ngForm" (ngSubmit)="$event.preventDefault()">
-<label>{{tr('Koji puter komentarišeš?')}}<select name="product" [(ngModel)]="reviewDraft.product" required><option value="" disabled>{{tr('Izaberi puter')}}</option><option *ngFor="let n of butterNames" [value]="n">{{n}}</option></select></label>
+<label>{{tr('Koji puter komentarišeš?')}}<select name="product" [(ngModel)]="reviewDraft.product" required><option value="" disabled>{{tr('Izaberi puter')}}</option><option value="Butteria puteri">{{tr('Svi Butteria puteri')}}</option><option *ngFor="let n of butterNames" [value]="n">{{n}}</option></select></label>
 <label>{{tr('Tvoj komentar')}}<textarea name="text" [(ngModel)]="reviewDraft.text" required maxlength="220"></textarea><small>{{reviewDraft.text.length}}/220</small></label>
 <div class="two"><label>{{tr('Ime i prezime')}}<input name="name" [(ngModel)]="reviewDraft.name" required maxlength="60" autocomplete="name"><small *ngIf="reviewDraft.name.trim()">{{tr('Na stranici:')}} {{shortName(reviewDraft.name)}}</small></label>
 <label>{{tr('Nešto o tebi (opcionalno)')}}<input name="about" [(ngModel)]="reviewDraft.about" maxlength="40" [placeholder]="tr('npr. hobi penzioner')"></label></div>
