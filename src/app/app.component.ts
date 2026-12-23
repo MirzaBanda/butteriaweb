@@ -336,7 +336,7 @@ export class AppComponent implements OnInit, OnDestroy {
   closeMuniSoon(){setTimeout(()=>{this.muniOpen=false;},150);}
 
   thankYou:{name:string;total:number|null;delivery:'post'|'pickup';id:string;emailed:boolean}|null=null;
-  closeThankYou(){this.thankYou=null;location.hash='';this.openStore();window.scrollTo({top:0});}
+  closeThankYou(){this.thankYou=null;location.hash='';this.openStore();this.toTop();}
   quantity(p:Product){return this.cart[p.id]||0;}
   add(p:Product){this.cart[p.id]=Math.min(99,this.quantity(p)+1);this.receipt=null;this.saveCart();}
   remove(p:Product){this.cart[p.id]=Math.max(0,this.quantity(p)-1);this.saveCart();}
@@ -377,8 +377,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
   /* ---------- Administracija ---------- */
   openStore(){this.mode='store';this.view='home';history.replaceState(null,'',location.pathname+location.search);void this.refreshStore();}
-  /** Logo i "Početna": uvijek na početnu, na vrh stranice. */
-  goHome(e:Event){e.preventDefault();this.openStore();window.scrollTo({top:0});}
+  /** Logo i "Početna": uvijek na početnu, na vrh stranice. Skok je trenutan: lagano klizanje se na mobitelu prekine kad se ponuda ponovo učita. */
+  goHome(e:Event){e.preventDefault();this.openStore();this.toTop();}
+  /** Na vrh čim se sadržaj iscrta, i još jednom ako je zamah prsta u međuvremenu povukao stranicu. */
+  private toTop(){this.jumpTo();setTimeout(()=>{if(window.scrollY>0)window.scrollTo({top:0,behavior:'instant'});},150);}
   openRecipe(id:string,ev?:Event){ev?.preventDefault();this.onlySugarFree=false;location.hash='recepti';this.recipe=RECIPES.find(r=>r.id===id)??null;}
   async openAdmin(){this.mode='admin';location.hash='admin';this.adminError='';if(this.api.isLoggedIn())this.jumpTo();else this.jumpTo('main.admin form.login','main.admin form.login input');if(this.api.isLoggedIn()){try{await this.verifyTenant();this.authenticated=true;await this.loadAdmin();}catch(e){this.logout();this.adminError=errorText(e);}}}
   private async verifyTenant(){const r=await firstValueFrom(this.api.get<{slug:string}>('/api/admin/shop/identity'));if(r.slug!=='butteria')throw new Error(this.tr('Ovaj račun nije administrator Butteria prodavnice.'));}
